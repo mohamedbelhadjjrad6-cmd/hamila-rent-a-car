@@ -18,6 +18,7 @@ function SettingsPage() {
   const router = useRouter();
   const [form, setForm] = useState({
     phone: settings?.phone ?? DEFAULT_CONTACT.phone,
+    phone_secondary: settings?.phone_secondary ?? DEFAULT_CONTACT.phoneSecondary,
     whatsapp: settings?.whatsapp ?? DEFAULT_CONTACT.whatsapp,
     facebook_url: settings?.facebook_url ?? DEFAULT_CONTACT.facebook,
   });
@@ -30,6 +31,7 @@ function SettingsPage() {
     setSaving(true);
     const payload = {
       phone: form.phone.trim(),
+      phone_secondary: form.phone_secondary.trim(),
       whatsapp: form.whatsapp.replace(/[^\d]/g, ""),
       facebook_url: form.facebook_url.trim(),
     };
@@ -56,7 +58,15 @@ function SettingsPage() {
       <form onSubmit={save} className="mt-8 space-y-5 border border-border/70 bg-card/30 p-5 md:p-7">
         <div className="flex flex-col gap-2">
           <Label className="label-mono text-[10px]">Téléphone affiché</Label>
-          <Input value={form.phone} onChange={(event) => set("phone", event.target.value)} placeholder="+216 12 345 678" />
+          <Input value={form.phone} onChange={(event) => set("phone", event.target.value)} placeholder="+216 20 444 392" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label className="label-mono text-[10px]">Second numéro de téléphone</Label>
+          <Input
+            value={form.phone_secondary}
+            onChange={(event) => set("phone_secondary", event.target.value)}
+            placeholder="+216 24 940 005"
+          />
         </div>
         <div className="flex flex-col gap-2">
           <Label className="label-mono text-[10px]">Numéro WhatsApp</Label>

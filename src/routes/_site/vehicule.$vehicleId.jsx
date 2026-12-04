@@ -3,6 +3,7 @@ import { getVehicle } from "@/lib/server-fns";
 import VehicleGallery from "@/components/site/VehicleGallery";
 import SpecGrid from "@/components/site/SpecGrid";
 import VehicleContact from "@/components/site/VehicleContact";
+import BookingForm from "@/components/site/BookingForm";
 import { formatDT, vehicleTitle } from "@/lib/vehicle-format";
 
 export const Route = createFileRoute("/_site/vehicule/$vehicleId")({
@@ -74,6 +75,19 @@ function VehiclePage() {
             </p>
           </div>
         </div>
+      </div>
+
+      <div className="mt-14 grid gap-8 border border-border bg-secondary/40 p-6 md:p-10 lg:grid-cols-[1fr_1.2fr]">
+        <div>
+          <p className="label-mono text-[10px]">Réservation</p>
+          <h2 className="mt-3 font-display text-[clamp(1.6rem,3vw,2.25rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-foreground">
+            Réserver cette voiture
+          </h2>
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            Envoyez votre demande : nous confirmons la disponibilité et le tarif par téléphone ou WhatsApp.
+          </p>
+        </div>
+        <BookingForm vehicle={vehicle} />
       </div>
 
       <div className="mt-14">

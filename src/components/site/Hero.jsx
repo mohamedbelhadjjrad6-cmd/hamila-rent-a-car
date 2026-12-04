@@ -9,31 +9,31 @@ export default function Hero() {
   const contact = useSiteContact();
 
   return (
-    <section className="relative isolate overflow-hidden border-b border-border/70">
+    <section className="relative isolate overflow-hidden border-b border-border">
       <Image
         src={HERO_IMAGE}
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-cover opacity-60"
+        className="absolute inset-0 h-full w-full object-cover"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/40" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/70 to-black/35" />
 
       <div className="relative mx-auto flex min-h-[86svh] w-full max-w-[1440px] flex-col justify-end px-5 pb-16 pt-24 md:px-10 md:pb-24">
         <div className="reveal">
-          <p className="label-mono">Location de voitures · Tunisie</p>
-          <h1 className="mt-6 max-w-4xl font-display text-[clamp(2.6rem,7.5vw,6.25rem)] font-semibold leading-[0.92] tracking-[-0.045em] text-foreground">
+          <p className="label-mono text-white/70">Location de voitures · Tunisie</p>
+          <h1 className="mt-6 max-w-4xl font-display text-[clamp(2.6rem,7.5vw,6.25rem)] font-semibold leading-[0.92] tracking-[-0.045em] text-white">
             Trouvez votre voiture
             <br />
-            <span className="text-muted-foreground">idéale en Tunisie</span>
+            <span className="text-white/60">idéale en Tunisie</span>
           </h1>
-          <p className="mt-7 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
+          <p className="mt-7 max-w-xl text-base leading-relaxed text-white/80 md:text-lg">
             Découvrez notre sélection de véhicules pour tous vos déplacements.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <Link
               to="/catalogue"
-              className="inline-flex h-12 items-center bg-foreground px-8 font-mono text-[11px] uppercase tracking-[0.2em] text-background transition-opacity hover:opacity-90"
+              className="inline-flex h-12 items-center bg-white px-8 font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-900 transition-opacity hover:opacity-90"
             >
               Découvrir nos voitures
             </Link>
@@ -41,7 +41,7 @@ export default function Hero() {
               href={whatsappHref(contact.whatsapp, "Bonjour HAMILA RENT A CAR, je souhaite louer une voiture.")}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-12 items-center border border-border px-8 font-mono text-[11px] uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground"
+              className="inline-flex h-12 items-center border border-white/40 px-8 font-mono text-[11px] uppercase tracking-[0.2em] text-white transition-colors hover:border-white"
             >
               WhatsApp
             </a>

@@ -1,0 +1,80 @@
+{
+  "name": "Reservation",
+  "type": "object",
+  "properties": {
+    "vehicle_id": {
+      "type": "string",
+      "title": "Identifiant du v\u00e9hicule"
+    },
+    "vehicle_label": {
+      "type": "string",
+      "title": "V\u00e9hicule"
+    },
+    "full_name": {
+      "type": "string",
+      "title": "Nom complet"
+    },
+    "phone": {
+      "type": "string",
+      "title": "T\u00e9l\u00e9phone"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Date de d\u00e9but"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Date de fin"
+    },
+    "message": {
+      "type": "string",
+      "title": "Message"
+    },
+    "status": {
+      "type": "string",
+      "title": "Statut",
+      "enum": [
+        "nouvelle",
+        "confirm\u00e9e",
+        "annul\u00e9e"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "nouvelle"
+    }
+  },
+  "required": [
+    "full_name",
+    "phone"
+  ],
+  "rls": {
+    "create": {},
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

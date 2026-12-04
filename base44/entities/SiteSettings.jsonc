@@ -6,6 +6,10 @@
       "type": "string",
       "title": "T\u00e9l\u00e9phone affich\u00e9"
     },
+    "phone_secondary": {
+      "type": "string",
+      "title": "Second num\u00e9ro de t\u00e9l\u00e9phone"
+    },
     "whatsapp": {
       "type": "string",
       "title": "Num\u00e9ro WhatsApp (format international, ex. 21612345678)"
@@ -15,6 +19,7 @@
       "title": "Page Facebook"
     }
   },
+  "required": [],
   "rls": {
     "read": {},
     "create": {

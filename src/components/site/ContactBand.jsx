@@ -34,6 +34,12 @@ export default function ContactBand() {
             <Phone className="h-3.5 w-3.5" /> {contact.phone}
           </a>
           <a
+            href={telHref(contact.phoneSecondary)}
+            className="inline-flex h-12 items-center justify-center gap-2 border border-border font-mono text-[11px] uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground"
+          >
+            <Phone className="h-3.5 w-3.5" /> {contact.phoneSecondary}
+          </a>
+          <a
             href={contact.facebook}
             target="_blank"
             rel="noreferrer"

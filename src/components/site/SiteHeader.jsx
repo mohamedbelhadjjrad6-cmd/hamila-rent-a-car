@@ -40,11 +40,17 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
+          <Link
+            to="/compte"
+            className="hidden items-center gap-2 border border-border px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground md:inline-flex"
+          >
+            Mon compte
+          </Link>
           <a
             href={whatsappHref(contact.whatsapp, "Bonjour HAMILA RENT A CAR, je souhaite des informations.")}
             target="_blank"
             rel="noreferrer"
-            className="hidden items-center gap-2 border border-border px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground md:inline-flex"
+            className="hidden items-center gap-2 bg-foreground px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-background transition-opacity hover:opacity-90 md:inline-flex"
           >
             WhatsApp
           </a>
@@ -72,11 +78,18 @@ export default function SiteHeader() {
                 {item.label}
               </Link>
             ))}
+            <Link
+              to="/compte"
+              onClick={() => setOpen(false)}
+              className="label-mono mt-4 border border-border py-3.5 text-center text-foreground"
+            >
+              Mon compte
+            </Link>
             <a
               href={whatsappHref(contact.whatsapp, "Bonjour HAMILA RENT A CAR, je souhaite des informations.")}
               target="_blank"
               rel="noreferrer"
-              className="mt-4 bg-foreground py-3.5 text-center font-mono text-[11px] uppercase tracking-[0.2em] text-background"
+              className="mt-3 bg-foreground py-3.5 text-center font-mono text-[11px] uppercase tracking-[0.2em] text-background"
             >
               WhatsApp
             </a>

@@ -1,0 +1,104 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import SiteLayout from "@/components/site/SiteLayout";
+import { getSiteSettings } from "@/lib/server-fns";
+import { base44 } from "@/api/base44Client";
+import { useAuth } from "@/lib/AuthContext";
+
+export const Route = createFileRoute("/_authed/compte")({
+  staleTime: 0,
+  loader: async () => {
+    const [settings, page] = await Promise.all([
+      getSiteSettings(),
+      base44.entities.Reservation.filter({}, { sort: "-created_date", limit: 50 }),
+    ]);
+    return { settings, reservations: page?.items ?? page ?? [] };
+  },
+  head: () => ({ meta: [{ title: "Mon compte — HAMILA RENT A CAR" }] }),
+  component: AccountPage,
+});
+
+const STATUS = {
+  nouvelle: "border-amber-500/40 bg-amber-500/10 text-amber-700",
+  "confirmée": "border-emerald-500/40 bg-emerald-500/10 text-emerald-700",
+  "annulée": "border-red-500/40 bg-red-500/10 text-red-700",
+};
+
+function formatDay(value) {
+  if (!value) return "—";
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+function AccountPage() {
+  const { settings, reservations } = Route.useLoaderData();
+  const { user } = Route.useRouteContext();
+  const { logout } = useAuth();
+
+  return (
+    <SiteLayout settings={settings}>
+      <div className="mx-auto w-full max-w-[1100px] px-5 py-12 md:px-10 md:py-16">
+        <p className="label-mono">Espace client</p>
+        <h1 className="mt-4 font-display text-[clamp(2rem,4.5vw,3.25rem)] font-semibold leading-[1] tracking-[-0.04em] text-foreground">
+          Bonjour {user?.full_name || user?.email || ""}
+        </h1>
+        <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
+          Retrouvez ici vos demandes de réservation et leur statut.
+        </p>
+
+        <div className="mt-10 flex flex-wrap items-center gap-3">
+          <Link
+            to="/catalogue"
+            className="inline-flex h-11 items-center bg-foreground px-6 font-mono text-[11px] uppercase tracking-[0.2em] text-background"
+          >
+            Voir les voitures
+          </Link>
+          <button
+            type="button"
+            onClick={() => logout()}
+            className="inline-flex h-11 items-center border border-border px-6 font-mono text-[11px] uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground"
+          >
+            Se déconnecter
+          </button>
+        </div>
+
+        <div className="mt-12">
+          <p className="label-mono text-[10px]">Mes réservations</p>
+
+          {reservations.length === 0 ? (
+            <div className="mt-4 border border-border bg-secondary/40 px-6 py-12 text-center">
+              <p className="font-display text-xl font-medium tracking-[-0.02em] text-foreground">
+                Aucune réservation pour le moment
+              </p>
+              <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+                Choisissez une voiture dans le catalogue et envoyez votre demande depuis sa fiche.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-4 divide-y divide-border border border-border">
+              {reservations.map((reservation) => (
+                <div key={reservation.id} className="flex flex-wrap items-center gap-4 p-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-display text-base font-medium text-foreground">
+                      {reservation.vehicle_label || "Véhicule"}
+                    </p>
+                    <p className="label-mono mt-1 text-[10px]">
+                      {formatDay(reservation.start_date)} → {formatDay(reservation.end_date)}
+                    </p>
+                  </div>
+                  <span
+                    className={`border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] ${
+                      STATUS[reservation.status] || STATUS.nouvelle
+                    }`}
+                  >
+                    {reservation.status || "nouvelle"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </SiteLayout>
+  );
+}

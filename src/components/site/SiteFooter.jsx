@@ -33,6 +33,9 @@ export default function SiteFooter() {
               <a href={telHref(contact.phone)} className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
                 <Phone className="h-3.5 w-3.5" /> {contact.phone}
               </a>
+              <a href={telHref(contact.phoneSecondary)} className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
+                <Phone className="h-3.5 w-3.5" /> {contact.phoneSecondary}
+              </a>
               <a href={contact.facebook} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
                 <Facebook className="h-3.5 w-3.5" /> Facebook
               </a>
