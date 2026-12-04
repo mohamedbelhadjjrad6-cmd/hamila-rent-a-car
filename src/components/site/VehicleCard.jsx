@@ -39,6 +39,11 @@ export default function VehicleCard({ vehicle }) {
       <div className="flex flex-1 flex-col p-5">
         <h3 className="font-display text-lg font-medium tracking-[-0.01em] text-foreground">{title}</h3>
         <p className="label-mono mt-2 text-[10px]">{specsLine(vehicle) || "Non renseigné"}</p>
+        {vehicle.description ? (
+          <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+            {vehicle.description}
+          </p>
+        ) : null}
         <div className="mt-auto flex items-end justify-between border-t border-border/70 pt-4">
           <span className="font-display text-xl font-medium tracking-[-0.02em] text-foreground">
             {price || "Non renseigné"}

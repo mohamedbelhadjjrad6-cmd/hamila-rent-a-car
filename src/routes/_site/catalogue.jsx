@@ -1,37 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { listVehicles, getVehicleFacets } from "@/lib/server-fns";
+import { listVehicles } from "@/lib/server-fns";
 import CatalogueGrid from "@/components/site/CatalogueGrid";
-import FilterBar from "@/components/site/FilterBar";
 
 export const Route = createFileRoute("/_site/catalogue")({
   staleTime: 0,
-  validateSearch: (search) => ({
-    brand: typeof search.brand === "string" && search.brand ? search.brand : undefined,
-    model: typeof search.model === "string" && search.model ? search.model : undefined,
-    fuel: typeof search.fuel === "string" && search.fuel ? search.fuel : undefined,
-    transmission: typeof search.transmission === "string" && search.transmission ? search.transmission : undefined,
-    yearMin: search.yearMin ? Number(search.yearMin) || undefined : undefined,
-    priceMax: search.priceMax ? Number(search.priceMax) || undefined : undefined,
-  }),
-  loaderDeps: ({ search }) => ({ ...search }),
-  loader: async ({ deps }) => {
-    const [vehicles, facets] = await Promise.all([
-      listVehicles({ data: { ...deps, limit: 120 } }),
-      getVehicleFacets(),
-    ]);
-    return { vehicles, facets };
-  },
+  loader: () => listVehicles({ data: { limit: 200 } }),
   head: () => ({
     meta: [
       { title: "Catalogue — HAMILA RENT A CAR" },
-      { name: "description", content: "Tous nos véhicules de location en Tunisie : marque, modèle, carburant, transmission, tarif journalier en DT." },
+      { name: "description", content: "Tous nos véhicules de location en Tunisie : photos, description, équipements et tarif journalier en DT." },
     ],
   }),
   component: CataloguePage,
 });
 
 function CataloguePage() {
-  const { vehicles, facets } = Route.useLoaderData();
+  const vehicles = Route.useLoaderData();
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
@@ -40,12 +24,8 @@ function CataloguePage() {
         Nos voitures
       </h1>
       <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
-        Filtrez par marque, modèle, prix, année, carburant ou transmission pour trouver le véhicule adapté à votre séjour.
+        Toute notre flotte disponible à la location : photos, description et tarif journalier en dinars.
       </p>
-
-      <div className="mt-10">
-        <FilterBar facets={facets} />
-      </div>
 
       <CatalogueGrid vehicles={vehicles} />
     </div>

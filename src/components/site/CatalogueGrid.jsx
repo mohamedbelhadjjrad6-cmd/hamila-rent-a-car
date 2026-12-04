@@ -6,10 +6,10 @@ export default function CatalogueGrid({ vehicles }) {
       <div className="mt-10 border border-border/70 bg-card/40 px-6 py-16 text-center">
         <p className="label-mono text-[10px]">Aucun résultat</p>
         <p className="mx-auto mt-5 max-w-md font-display text-2xl font-medium tracking-[-0.02em] text-foreground">
-          Aucun véhicule ne correspond à ces critères.
+          Aucune voiture publiée pour le moment.
         </p>
         <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
-          Modifiez les filtres, ou contactez-nous sur WhatsApp : d'autres modèles peuvent être disponibles sur demande.
+          Contactez-nous sur WhatsApp : d'autres modèles peuvent être disponibles sur demande.
         </p>
       </div>
     );

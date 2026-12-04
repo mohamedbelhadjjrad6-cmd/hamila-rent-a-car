@@ -8,7 +8,7 @@ import { listVehicles } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/_site/")({
   staleTime: 0,
-  loader: () => listVehicles({ data: { limit: 3 } }),
+  loader: () => listVehicles({ data: { limit: 200 } }),
   head: () => ({
     meta: [
       { title: "HAMILA RENT A CAR — Location de voitures en Tunisie" },
