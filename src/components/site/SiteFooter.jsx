@@ -2,9 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { Facebook, Phone } from "lucide-react";
 import { telHref } from "@/lib/contact";
 import { useSiteContact } from "@/lib/SiteContactContext";
+import { useAuth } from "@/lib/AuthContext";
 
 export default function SiteFooter() {
   const contact = useSiteContact();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
 
   return (
     <footer className="border-t border-border/70">
@@ -45,9 +48,11 @@ export default function SiteFooter() {
 
         <div className="mt-12 flex flex-col gap-4 border-t border-border/70 pt-6 md:flex-row md:items-center md:justify-between">
           <p className="label-mono text-[10px]">© {new Date().getFullYear()} HAMILA RENT A CAR</p>
-          <Link to="/admin" className="label-mono text-[10px] transition-colors hover:text-foreground">
-            Espace administrateur
-          </Link>
+          {isAdmin ? (
+            <Link to="/admin" className="label-mono text-[10px] transition-colors hover:text-foreground">
+              Espace administrateur
+            </Link>
+          ) : null}
         </div>
       </div>
     </footer>

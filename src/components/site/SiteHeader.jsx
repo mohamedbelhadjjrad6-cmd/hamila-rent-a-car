@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { whatsappHref } from "@/lib/contact";
 import { useSiteContact } from "@/lib/SiteContactContext";
+import { useAuth } from "@/lib/AuthContext";
 
 const NAV = [
   { label: "Accueil", to: "/" },
@@ -14,6 +15,8 @@ export default function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const contact = useSiteContact();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
 
   useEffect(() => setMounted(true), []);
 
@@ -40,6 +43,14 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
+          {isAdmin ? (
+            <Link
+              to="/admin"
+              className="hidden items-center gap-2 bg-foreground px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-background transition-opacity hover:opacity-90 md:inline-flex"
+            >
+              Administration
+            </Link>
+          ) : null}
           <Link
             to="/compte"
             className="hidden items-center gap-2 border border-border px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground md:inline-flex"
@@ -85,6 +96,15 @@ export default function SiteHeader() {
             >
               Mon compte
             </Link>
+            {isAdmin ? (
+              <Link
+                to="/admin"
+                onClick={() => setOpen(false)}
+                className="mt-3 bg-foreground py-3.5 text-center font-mono text-[11px] uppercase tracking-[0.2em] text-background"
+              >
+                Administration
+              </Link>
+            ) : null}
             <a
               href={whatsappHref(contact.whatsapp, "Bonjour HAMILA RENT A CAR, je souhaite des informations.")}
               target="_blank"
