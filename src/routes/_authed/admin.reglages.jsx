@@ -1,0 +1,81 @@
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { useState } from "react";
+import { toast } from "sonner";
+import { base44 } from "@/api/base44Client";
+import { getSiteSettings } from "@/lib/server-fns";
+import { DEFAULT_CONTACT } from "@/lib/contact";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export const Route = createFileRoute("/_authed/admin/reglages")({
+  loader: () => getSiteSettings(),
+  component: SettingsPage,
+});
+
+function SettingsPage() {
+  const settings = Route.useLoaderData();
+  const router = useRouter();
+  const [form, setForm] = useState({
+    phone: settings?.phone ?? DEFAULT_CONTACT.phone,
+    whatsapp: settings?.whatsapp ?? DEFAULT_CONTACT.whatsapp,
+    facebook_url: settings?.facebook_url ?? DEFAULT_CONTACT.facebook,
+  });
+  const [saving, setSaving] = useState(false);
+
+  const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+
+  const save = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    const payload = {
+      phone: form.phone.trim(),
+      whatsapp: form.whatsapp.replace(/[^\d]/g, ""),
+      facebook_url: form.facebook_url.trim(),
+    };
+    try {
+      if (settings?.id) await base44.entities.SiteSettings.update(settings.id, payload);
+      else await base44.entities.SiteSettings.create(payload);
+      await router.invalidate();
+      toast.success("Coordonnées enregistrées");
+    } catch (err) {
+      toast.error(err?.message || "Enregistrement impossible");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="max-w-2xl">
+      <p className="label-mono text-[10px]">Réglages</p>
+      <h1 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-foreground">Coordonnées</h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Ces informations alimentent le bouton WhatsApp, le numéro de téléphone et le lien Facebook sur tout le site.
+      </p>
+
+      <form onSubmit={save} className="mt-8 space-y-5 border border-border/70 bg-card/30 p-5 md:p-7">
+        <div className="flex flex-col gap-2">
+          <Label className="label-mono text-[10px]">Téléphone affiché</Label>
+          <Input value={form.phone} onChange={(event) => set("phone", event.target.value)} placeholder="+216 12 345 678" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label className="label-mono text-[10px]">Numéro WhatsApp</Label>
+          <Input
+            value={form.whatsapp}
+            onChange={(event) => set("whatsapp", event.target.value)}
+            placeholder="21612345678"
+          />
+          <span className="text-[11px] text-muted-foreground">Format international sans espaces ni « + ».</span>
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label className="label-mono text-[10px]">Page Facebook</Label>
+          <Input value={form.facebook_url} onChange={(event) => set("facebook_url", event.target.value)} />
+        </div>
+
+        <Button type="submit" disabled={saving} className="h-11 rounded-none px-7 font-mono text-[11px] uppercase tracking-[0.2em]">
+          {saving ? "Enregistrement…" : "Enregistrer"}
+        </Button>
+      </form>
+    </div>
+  );
+}

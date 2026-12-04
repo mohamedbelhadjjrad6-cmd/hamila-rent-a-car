@@ -1,0 +1,123 @@
+{
+  "name": "Vehicle",
+  "type": "object",
+  "properties": {
+    "brand": {
+      "type": "string",
+      "title": "Marque"
+    },
+    "model": {
+      "type": "string",
+      "title": "Mod\u00e8le"
+    },
+    "plate": {
+      "type": "string",
+      "title": "Immatriculation"
+    },
+    "plate_key": {
+      "type": "string",
+      "title": "Cl\u00e9 immatriculation (anti-doublon)"
+    },
+    "year": {
+      "type": "number",
+      "title": "Ann\u00e9e"
+    },
+    "engine": {
+      "type": "string",
+      "title": "Motorisation"
+    },
+    "power": {
+      "type": "string",
+      "title": "Puissance du moteur"
+    },
+    "fuel": {
+      "type": "string",
+      "title": "Carburant",
+      "enum": [
+        "Essence",
+        "Diesel",
+        "Hybride",
+        "\u00c9lectrique",
+        "GPL"
+      ],
+      "enumColors": [
+        "blue",
+        "gray",
+        "green",
+        "purple",
+        "yellow"
+      ]
+    },
+    "transmission": {
+      "type": "string",
+      "title": "Transmission",
+      "enum": [
+        "Automatique",
+        "Manuelle"
+      ],
+      "enumColors": [
+        "blue",
+        "gray"
+      ]
+    },
+    "seats": {
+      "type": "number",
+      "title": "Nombre de places"
+    },
+    "doors": {
+      "type": "number",
+      "title": "Nombre de portes"
+    },
+    "air_conditioning": {
+      "type": "boolean",
+      "title": "Climatisation"
+    },
+    "mileage": {
+      "type": "number",
+      "title": "Kilom\u00e9trage"
+    },
+    "price_per_day": {
+      "type": "number",
+      "title": "Prix par jour (DT)"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "available": {
+      "type": "boolean",
+      "title": "Disponible",
+      "default": true
+    },
+    "photos": {
+      "type": "array",
+      "title": "Photos",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "brand",
+    "model",
+    "plate"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

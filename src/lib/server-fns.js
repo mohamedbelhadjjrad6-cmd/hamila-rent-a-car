@@ -1,0 +1,67 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+const vehicleFilters = z.object({
+  brand: z.string().max(80).optional(),
+  model: z.string().max(80).optional(),
+  fuel: z.string().max(40).optional(),
+  transmission: z.string().max(40).optional(),
+  yearMin: z.number().optional(),
+  priceMax: z.number().optional(),
+  onlyAvailable: z.boolean().optional(),
+  limit: z.number().min(1).max(300).optional(),
+});
+
+export const listVehicles = createServerFn({ method: "GET" })
+  .validator(vehicleFilters)
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44();
+    const query = {};
+    if (data.brand) query.brand = data.brand;
+    if (data.model) query.model = data.model;
+    if (data.fuel) query.fuel = data.fuel;
+    if (data.transmission) query.transmission = data.transmission;
+    if (typeof data.yearMin === "number") query.year = { $gte: data.yearMin };
+    if (typeof data.priceMax === "number") query.price_per_day = { $lte: data.priceMax };
+    if (data.onlyAvailable) query.available = true;
+
+    const page = await base44.entities.Vehicle.filter(query, {
+      sort: "-created_date",
+      limit: data.limit ?? 60,
+    });
+    return page?.items ?? page ?? [];
+  });
+
+export const getVehicle = createServerFn({ method: "GET" })
+  .validator(z.object({ id: z.string().min(1).max(80) }))
+  .handler(async ({ data, context }) => {
+    try {
+      return await context.getBase44().entities.Vehicle.get(data.id);
+    } catch (error) {
+      if (error?.status === 404) return null;
+      throw error;
+    }
+  });
+
+export const getVehicleFacets = createServerFn({ method: "GET" }).handler(async ({ context }) => {
+  const page = await context.getBase44().entities.Vehicle.list({ sort: "-created_date", limit: 300 });
+  const items = page?.items ?? page ?? [];
+  const unique = (key) =>
+    [...new Set(items.map((item) => item[key]).filter((value) => value !== null && value !== undefined && value !== ""))].sort();
+  const prices = items.map((item) => item.price_per_day).filter((value) => typeof value === "number");
+  const years = items.map((item) => item.year).filter((value) => typeof value === "number");
+
+  return {
+    brands: unique("brand"),
+    models: unique("model"),
+    years: [...new Set(years)].sort((a, b) => b - a),
+    maxPrice: prices.length ? Math.max(...prices) : null,
+    count: items.length,
+  };
+});
+
+export const getSiteSettings = createServerFn({ method: "GET" }).handler(async ({ context }) => {
+  const page = await context.getBase44().entities.SiteSettings.list({ limit: 1 });
+  const items = page?.items ?? page ?? [];
+  return items[0] ?? null;
+});

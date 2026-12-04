@@ -1,0 +1,36 @@
+{
+  "name": "SiteSettings",
+  "type": "object",
+  "properties": {
+    "phone": {
+      "type": "string",
+      "title": "T\u00e9l\u00e9phone affich\u00e9"
+    },
+    "whatsapp": {
+      "type": "string",
+      "title": "Num\u00e9ro WhatsApp (format international, ex. 21612345678)"
+    },
+    "facebook_url": {
+      "type": "string",
+      "title": "Page Facebook"
+    }
+  },
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
