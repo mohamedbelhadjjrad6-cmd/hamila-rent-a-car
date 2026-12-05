@@ -1,22 +1,17 @@
-import { formatDT, formatKm, show } from "@/lib/vehicle-format";
+import { formatDT, show } from "@/lib/vehicle-format";
 
 export default function SpecGrid({ vehicle }) {
   const rows = [
     ["Marque", show(vehicle.brand)],
     ["Modèle", show(vehicle.model)],
     ["Immatriculation", show(vehicle.plate)],
-    ["Année", show(vehicle.year)],
-    ["Motorisation", show(vehicle.engine)],
-    ["Puissance du moteur", show(vehicle.power)],
     ["Carburant", show(vehicle.fuel)],
     ["Transmission", show(vehicle.transmission)],
     ["Nombre de places", show(vehicle.seats)],
-    ["Nombre de portes", show(vehicle.doors)],
     [
       "Climatisation",
       vehicle.air_conditioning === true ? "Oui" : vehicle.air_conditioning === false ? "Non" : show(null),
     ],
-    ["Kilométrage", formatKm(vehicle.mileage) ?? show(null)],
     ["Prix par jour", formatDT(vehicle.price_per_day) ?? show(null)],
     ["Disponibilité", vehicle.available ? "Disponible" : "Loué"],
   ];

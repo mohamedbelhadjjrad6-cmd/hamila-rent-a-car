@@ -32,6 +32,21 @@
       "type": "string",
       "title": "Message"
     },
+    "airport_pickup": {
+      "type": "boolean",
+      "title": "Transfert a\u00e9roport",
+      "default": false
+    },
+    "with_driver": {
+      "type": "boolean",
+      "title": "Avec chauffeur",
+      "default": false
+    },
+    "baby_seat": {
+      "type": "boolean",
+      "title": "Si\u00e8ge b\u00e9b\u00e9",
+      "default": false
+    },
     "status": {
       "type": "string",
       "title": "Statut",

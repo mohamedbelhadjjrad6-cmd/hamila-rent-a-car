@@ -46,7 +46,6 @@ function VehiclePage() {
             >
               {vehicle.available ? "Disponible" : "Loué"}
             </span>
-            {vehicle.year && <span className="label-mono text-[10px]">{vehicle.year}</span>}
           </div>
 
           <h1 className="mt-5 font-display text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-foreground">

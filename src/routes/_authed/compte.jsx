@@ -30,6 +30,14 @@ function formatDay(value) {
   return date.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
+function optionsLabel(reservation) {
+  const options = [];
+  if (reservation.airport_pickup) options.push("Transfert aéroport");
+  if (reservation.with_driver) options.push("Avec chauffeur");
+  if (reservation.baby_seat) options.push("Siège bébé");
+  return options.join(" · ");
+}
+
 function AccountPage() {
   const { settings, reservations } = Route.useLoaderData();
   const { user } = Route.useRouteContext();
@@ -85,6 +93,9 @@ function AccountPage() {
                     <p className="label-mono mt-1 text-[10px]">
                       {formatDay(reservation.start_date)} → {formatDay(reservation.end_date)}
                     </p>
+                    {optionsLabel(reservation) ? (
+                      <p className="mt-1 text-[11px] text-muted-foreground">{optionsLabel(reservation)}</p>
+                    ) : null}
                   </div>
                   <span
                     className={`border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] ${

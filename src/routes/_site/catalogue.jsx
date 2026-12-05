@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { listVehicles } from "@/lib/server-fns";
+import CatalogueFilter, { ALL } from "@/components/site/CatalogueFilter";
 import CatalogueGrid from "@/components/site/CatalogueGrid";
 
 export const Route = createFileRoute("/_site/catalogue")({
@@ -16,6 +18,12 @@ export const Route = createFileRoute("/_site/catalogue")({
 
 function CataloguePage() {
   const vehicles = Route.useLoaderData();
+  const [brand, setBrand] = useState(ALL);
+  const [model, setModel] = useState(ALL);
+
+  const filtered = vehicles.filter(
+    (vehicle) => (brand === ALL || vehicle.brand === brand) && (model === ALL || vehicle.model === model)
+  );
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
@@ -27,7 +35,18 @@ function CataloguePage() {
         Toute notre flotte disponible à la location : photos, description et tarif journalier en dinars.
       </p>
 
-      <CatalogueGrid vehicles={vehicles} />
+      <CatalogueFilter
+        vehicles={vehicles}
+        brand={brand}
+        model={model}
+        onBrandChange={(value) => {
+          setBrand(value);
+          setModel(ALL);
+        }}
+        onModelChange={setModel}
+      />
+
+      <CatalogueGrid vehicles={filtered} isFiltered={brand !== ALL || model !== ALL} />
     </div>
   );
 }

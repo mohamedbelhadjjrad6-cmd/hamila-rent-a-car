@@ -27,6 +27,14 @@ function formatDay(value) {
   return date.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
+function optionsLabel(reservation) {
+  const options = [];
+  if (reservation.airport_pickup) options.push("Transfert aéroport");
+  if (reservation.with_driver) options.push("Avec chauffeur");
+  if (reservation.baby_seat) options.push("Siège bébé");
+  return options.join(" · ");
+}
+
 function AdminReservations() {
   const reservations = Route.useLoaderData();
   const router = useRouter();
@@ -34,8 +42,16 @@ function AdminReservations() {
   const setStatus = async (reservation, status) => {
     try {
       await base44.entities.Reservation.update(reservation.id, { status });
+      if (reservation.vehicle_id && status === "confirmée") {
+        await base44.entities.Vehicle.update(reservation.vehicle_id, { available: false });
+      }
+      if (reservation.vehicle_id && status === "annulée") {
+        await base44.entities.Vehicle.update(reservation.vehicle_id, { available: true });
+      }
       await router.invalidate();
-      toast.success("Statut mis à jour");
+      toast.success(
+        status === "confirmée" ? "Réservée : la voiture passe en « Loué »" : "Statut mis à jour"
+      );
     } catch (err) {
       toast.error(err?.message || "Mise à jour impossible");
     }
@@ -67,6 +83,9 @@ function AdminReservations() {
                 <p className="label-mono mt-1 text-[10px]">
                   {formatDay(reservation.start_date)} → {formatDay(reservation.end_date)}
                 </p>
+                {optionsLabel(reservation) ? (
+                  <p className="mt-1 text-[11px] font-medium text-foreground">{optionsLabel(reservation)}</p>
+                ) : null}
                 {reservation.message ? (
                   <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">{reservation.message}</p>
                 ) : null}

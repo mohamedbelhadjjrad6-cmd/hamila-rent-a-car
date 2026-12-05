@@ -23,5 +23,5 @@ export function formatKm(value) {
 
 export function specsLine(vehicle) {
   if (!vehicle) return "";
-  return [vehicle.year, vehicle.fuel, vehicle.transmission].filter(Boolean).join(" · ");
+  return [vehicle.fuel, vehicle.transmission].filter(Boolean).join(" · ");
 }

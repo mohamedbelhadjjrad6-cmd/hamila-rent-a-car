@@ -37,15 +37,10 @@ export default function VehicleForm({ vehicle }) {
     brand: vehicle?.brand ?? "",
     model: vehicle?.model ?? "",
     plate: vehicle?.plate ?? "",
-    year: vehicle?.year ?? "",
-    engine: vehicle?.engine ?? "",
-    power: vehicle?.power ?? "",
     fuel: vehicle?.fuel ?? "",
     transmission: vehicle?.transmission ?? "",
     seats: vehicle?.seats ?? "",
-    doors: vehicle?.doors ?? "",
     air_conditioning: vehicle?.air_conditioning ?? false,
-    mileage: vehicle?.mileage ?? "",
     price_per_day: vehicle?.price_per_day ?? "",
     description: vehicle?.description ?? "",
     available: vehicle?.available ?? true,
@@ -83,15 +78,10 @@ export default function VehicleForm({ vehicle }) {
         model: form.model.trim(),
         plate: form.plate.trim().toUpperCase(),
         plate_key: plateKey,
-        year: toNumber(form.year),
-        engine: form.engine.trim() || null,
-        power: form.power.trim() || null,
         fuel: form.fuel || null,
         transmission: form.transmission || null,
         seats: toNumber(form.seats),
-        doors: toNumber(form.doors),
         air_conditioning: form.air_conditioning,
-        mileage: toNumber(form.mileage),
         price_per_day: toNumber(form.price_per_day),
         description: form.description.trim() || null,
         available: form.available,
@@ -135,17 +125,8 @@ export default function VehicleForm({ vehicle }) {
       </section>
 
       <section className="border border-border/70 bg-card/30 p-5 md:p-7">
-        <p className="label-mono text-[10px]">Mécanique</p>
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
-          <Field label="Année">
-            <Input type="number" inputMode="numeric" value={form.year} onChange={(event) => set("year", event.target.value)} placeholder="2022" />
-          </Field>
-          <Field label="Motorisation">
-            <Input value={form.engine} onChange={(event) => set("engine", event.target.value)} placeholder="1.6 TDI" />
-          </Field>
-          <Field label="Puissance du moteur">
-            <Input value={form.power} onChange={(event) => set("power", event.target.value)} placeholder="115 ch" />
-          </Field>
+        <p className="label-mono text-[10px]">Carburant & transmission</p>
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
           <Field label="Carburant">
             <Select value={form.fuel} onValueChange={(value) => set("fuel", value)}>
               <SelectTrigger><SelectValue placeholder="Non renseigné" /></SelectTrigger>
@@ -166,9 +147,6 @@ export default function VehicleForm({ vehicle }) {
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Kilométrage">
-            <Input type="number" inputMode="numeric" value={form.mileage} onChange={(event) => set("mileage", event.target.value)} placeholder="45000" />
-          </Field>
         </div>
       </section>
 
@@ -177,9 +155,6 @@ export default function VehicleForm({ vehicle }) {
         <div className="mt-5 grid gap-4 md:grid-cols-3">
           <Field label="Nombre de places">
             <Input type="number" inputMode="numeric" value={form.seats} onChange={(event) => set("seats", event.target.value)} placeholder="5" />
-          </Field>
-          <Field label="Nombre de portes">
-            <Input type="number" inputMode="numeric" value={form.doors} onChange={(event) => set("doors", event.target.value)} placeholder="5" />
           </Field>
           <Field label="Prix par jour (DT)">
             <Input
