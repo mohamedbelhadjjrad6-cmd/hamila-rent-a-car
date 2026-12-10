@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { dtToEurCents, resolveEurRate } from "@/lib/currency";
-import { sendBookingNotification } from "@/lib/notify.server";
 
 const APP_ID = "6b127c1d98adf92949e4c93a";
 const CURRENCY = "eur";
@@ -108,6 +107,7 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
     await serviceRole.entities.Reservation.update(reservation.id, { stripe_session_id: session.id });
 
     try {
+      const { sendBookingNotification } = await import("@/lib/notify.server");
       await sendBookingNotification(serviceRole, "location", reservation);
     } catch (error) {
       console.error("E-mail de notification location", error?.message);
