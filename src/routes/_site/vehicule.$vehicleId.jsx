@@ -40,7 +40,7 @@ function VehiclePage() {
       </Link>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
-        <VehicleGallery photos={vehicle.photos ?? []} title={title} />
+        <VehicleGallery photos={vehicle.photos ?? []} videos={vehicle.videos ?? []} title={title} />
 
         <div>
           <div className="flex flex-wrap items-center gap-3">

@@ -95,6 +95,13 @@
       "items": {
         "type": "string"
       }
+    },
+    "videos": {
+      "type": "array",
+      "title": "Vid\u00e9os (liens YouTube, Vimeo ou .mp4)",
+      "items": {
+        "type": "string"
+      }
     }
   },
   "required": [

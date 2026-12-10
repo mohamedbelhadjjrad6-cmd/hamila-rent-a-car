@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import PhotoUploader from "@/components/admin/PhotoUploader";
+import { parseVideoLinks } from "@/lib/video";
 
 const FUELS = ["Essence", "Diesel", "Hybride", "Électrique", "GPL"];
 const TRANSMISSIONS = ["Automatique", "Manuelle"];
@@ -45,6 +46,7 @@ export default function VehicleForm({ vehicle }) {
     description: vehicle?.description ?? "",
     available: vehicle?.available ?? true,
     photos: vehicle?.photos ?? [],
+    videos: (vehicle?.videos ?? []).join("\n"),
   });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -86,6 +88,7 @@ export default function VehicleForm({ vehicle }) {
         description: form.description.trim() || null,
         available: form.available,
         photos: form.photos,
+        videos: parseVideoLinks(form.videos),
       };
 
       if (vehicle?.id) {
@@ -180,6 +183,23 @@ export default function VehicleForm({ vehicle }) {
         <p className="label-mono text-[10px]">Photos</p>
         <div className="mt-5">
           <PhotoUploader photos={form.photos} onChange={(photos) => set("photos", photos)} />
+        </div>
+      </section>
+
+      <section className="border border-border/70 bg-card/30 p-5 md:p-7">
+        <p className="label-mono text-[10px]">Vidéos</p>
+        <div className="mt-5">
+          <Field
+            label="Liens des vidéos"
+            hint="Un lien par ligne : YouTube, Vimeo ou fichier .mp4. La vidéo se lit directement sur la fiche du véhicule."
+          >
+            <Textarea
+              rows={3}
+              value={form.videos}
+              onChange={(event) => set("videos", event.target.value)}
+              placeholder="https://www.youtube.com/watch?v=..."
+            />
+          </Field>
         </div>
       </section>
 
