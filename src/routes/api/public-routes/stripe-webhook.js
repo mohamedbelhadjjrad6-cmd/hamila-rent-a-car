@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { notifyOwner } from "@/lib/booking-notify.server";
 
 async function computeSignature(payload, timestamp, secret) {
   const key = await crypto.subtle.importKey(
@@ -93,12 +92,10 @@ export const Route = createFileRoute("/api/public-routes/stripe-webhook")({
             return Response.json({ received: true });
           }
 
-          const paidTransfer = await base44.entities.TransferReservation.update(transfer.id, {
+          await base44.entities.TransferReservation.update(transfer.id, {
             status: "payée",
             stripe_session_id: session.id,
           });
-
-          await notifyOwner(base44, "transfer", paidTransfer || transfer);
 
           return Response.json({ received: true });
         }
@@ -125,12 +122,10 @@ export const Route = createFileRoute("/api/public-routes/stripe-webhook")({
           return Response.json({ received: true });
         }
 
-        const paidReservation = await base44.entities.Reservation.update(reservation.id, {
+        await base44.entities.Reservation.update(reservation.id, {
           status: "payée",
           stripe_session_id: session.id,
         });
-
-        await notifyOwner(base44, "reservation", paidReservation || reservation);
 
         if (reservation.vehicle_id) {
           try {
