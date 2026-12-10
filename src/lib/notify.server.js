@@ -37,16 +37,23 @@ function transferDetails(record) {
     .join(" · ");
 }
 
-// Prévient l'agence par e-mail après chaque paiement confirmé.
+// Prévient l'agence par e-mail à chaque nouvelle réservation et à chaque paiement confirmé.
 export async function sendBookingNotification(base44, type, record) {
   const isTransfer = type === "transfert";
+  const paid = record.status === "payée";
+  const label = isTransfer ? "transfert" : "location";
 
   await base44.integrations.Core.SendEmail({
     to: ADMIN_EMAIL,
     template_name: "NouvelleReservation",
     category: "transactional",
     variables: {
-      titre: isTransfer ? "Nouveau transfert payé" : "Nouvelle location payée",
+      titre: paid ? `Nouveau ${label} payé` : `Nouvelle demande de ${label}`,
+      intro: paid
+        ? "Paiement confirmé sur le site. Voici le détail à traiter."
+        : "Demande enregistrée sur le site, paiement encore en attente.",
+      statut: paid ? "Payée" : "En attente de paiement",
+      montant_label: paid ? "Montant payé" : "Montant à payer",
       nom: record.full_name || "—",
       telephone: record.phone || "—",
       vehicule: record.vehicle_label || "—",

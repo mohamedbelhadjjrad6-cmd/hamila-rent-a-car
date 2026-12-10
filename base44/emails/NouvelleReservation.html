@@ -23,7 +23,7 @@
     <mj-section padding="40px 32px 8px">
       <mj-column>
         <mj-text font-size="30px" font-weight="700" line-height="1.15">{{titre}}</mj-text>
-        <mj-text color="#6e7072" font-size="15px" padding="10px 0 0">Paiement confirmé sur le site. Voici le détail à traiter.</mj-text>
+        <mj-text color="#6e7072" font-size="15px" padding="10px 0 0">{{intro}}</mj-text>
       </mj-column>
     </mj-section>
 
@@ -37,7 +37,9 @@
         <mj-text mj-class="value" padding="4px 0 16px">{{vehicule}}</mj-text>
         <mj-text mj-class="label" padding="0">Détails</mj-text>
         <mj-text mj-class="value" padding="4px 0 16px">{{details}}</mj-text>
-        <mj-text mj-class="label" padding="0">Montant payé</mj-text>
+        <mj-text mj-class="label" padding="0">Statut</mj-text>
+        <mj-text mj-class="value" padding="4px 0 16px">{{statut}}</mj-text>
+        <mj-text mj-class="label" padding="0">{{montant_label}}</mj-text>
         <mj-text mj-class="value" padding="4px 0 0">{{montant}}</mj-text>
       </mj-column>
     </mj-section>

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { dtToEurCents, resolveEurRate } from "@/lib/currency";
+import { sendBookingNotification } from "@/lib/notify.server";
 
 const APP_ID = "6b127c1d98adf92949e4c93a";
 const CURRENCY = "eur";
@@ -103,9 +104,14 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
       throw new Error(session?.error?.message || "Le paiement n'a pas pu être lancé.");
     }
 
-    await context
-      .getBase44()
-      .asServiceRole.entities.Reservation.update(reservation.id, { stripe_session_id: session.id });
+    const serviceRole = context.getBase44().asServiceRole;
+    await serviceRole.entities.Reservation.update(reservation.id, { stripe_session_id: session.id });
+
+    try {
+      await sendBookingNotification(serviceRole, "location", reservation);
+    } catch (error) {
+      console.error("E-mail de notification location", error?.message);
+    }
 
     return { url: session.url };
   });
