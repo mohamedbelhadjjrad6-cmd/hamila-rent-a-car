@@ -84,10 +84,6 @@ export default function TransferForm({ zones, vehicle }) {
 
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-      <p className="label-mono text-[10px] sm:col-span-2">
-        Voiture : {vehicle.brand} {vehicle.model} · {vehicle.plate}
-      </p>
-
       <div className="flex flex-col gap-2 sm:col-span-2">
         <Label className="label-mono text-[10px]">Destination</Label>
         <Select value={form.zone_id} onValueChange={(value) => set("zone_id", value)}>

@@ -6,6 +6,7 @@ import VehicleContact from "@/components/site/VehicleContact";
 import BookingForm from "@/components/site/BookingForm";
 import TransferForm from "@/components/site/TransferForm";
 import { formatDT, vehicleTitle } from "@/lib/vehicle-format";
+import { useAuth } from "@/lib/AuthContext";
 
 export const Route = createFileRoute("/_site/vehicule/$vehicleId")({
   loader: async ({ params }) => {
@@ -27,6 +28,8 @@ export const Route = createFileRoute("/_site/vehicule/$vehicleId")({
 
 function VehiclePage() {
   const { vehicle, zones } = Route.useLoaderData();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const title = vehicleTitle(vehicle);
   const price = formatDT(vehicle.price_per_day);
 
@@ -112,10 +115,20 @@ function VehiclePage() {
             {zones.length > 0 ? (
               <TransferForm zones={zones} vehicle={vehicle} />
             ) : (
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Les tarifs de transfert arrivent bientôt. Contactez-nous sur WhatsApp pour organiser votre transfert dès
-                maintenant.
-              </p>
+              <div>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  Les tarifs de transfert arrivent bientôt. Contactez-nous sur WhatsApp pour organiser votre transfert dès
+                  maintenant.
+                </p>
+                {isAdmin ? (
+                  <Link
+                    to="/admin/transferts"
+                    className="mt-4 inline-flex h-11 items-center bg-foreground px-6 font-mono text-[11px] uppercase tracking-[0.2em] text-background"
+                  >
+                    Ajouter mes tarifs
+                  </Link>
+                ) : null}
+              </div>
             )}
           </div>
         </div>
