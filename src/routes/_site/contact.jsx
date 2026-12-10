@@ -1,17 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSiteContact } from "@/lib/SiteContactContext";
 import { telHref, whatsappHref } from "@/lib/contact";
 import { Facebook, Phone } from "lucide-react";
 import LocationBlock from "@/components/site/LocationBlock";
-import TransferForm from "@/components/site/TransferForm";
-import { getSiteSettings, listTransferZones } from "@/lib/server-fns";
-import { resolveEurRate } from "@/lib/currency";
 
 export const Route = createFileRoute("/_site/contact")({
-  loader: async () => {
-    const [zones, settings] = await Promise.all([listTransferZones(), getSiteSettings()]);
-    return { zones, eurRate: resolveEurRate(settings) };
-  },
   head: () => ({
     meta: [
       { title: "Contact — HAMILA RENT A CAR" },
@@ -23,7 +16,6 @@ export const Route = createFileRoute("/_site/contact")({
 
 function ContactPage() {
   const contact = useSiteContact();
-  const { zones, eurRate } = Route.useLoaderData();
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-5 py-12 md:px-10 md:py-20">
@@ -84,16 +76,12 @@ function ContactPage() {
           Un chauffeur vous attend à l'aéroport. Réservez uniquement votre transfert : destination, date et heure, nombre
           de passagers et de bagages.
         </p>
-        <div className="mt-6">
-          {zones.length > 0 ? (
-            <TransferForm zones={zones} eurRate={eurRate} />
-          ) : (
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Les tarifs de transfert arrivent bientôt. Contactez-nous sur WhatsApp pour organiser votre transfert dès
-              maintenant.
-            </p>
-          )}
-        </div>
+        <Link
+          to="/transfert"
+          className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-primary px-7 font-body text-[11px] uppercase tracking-[0.14em] text-primary-foreground transition-opacity hover:opacity-90"
+        >
+          Réserver un transfert
+        </Link>
       </div>
 
       <div className="mt-4 border border-border/70 p-7 md:p-10">

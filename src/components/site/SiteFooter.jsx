@@ -26,6 +26,7 @@ export default function SiteFooter() {
             <div className="mt-4 flex flex-col gap-3">
               <Link to="/" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Accueil</Link>
               <Link to="/catalogue" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Catalogue</Link>
+              <Link to="/transfert" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Transfert</Link>
               <Link to="/contact" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Contact</Link>
             </div>
           </div>
