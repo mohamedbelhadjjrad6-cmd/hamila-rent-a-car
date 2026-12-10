@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { createReservationCheckout } from "@/lib/reservation-checkout";
 import { formatDT } from "@/lib/vehicle-format";
@@ -14,9 +13,6 @@ const EMPTY = {
   phone: "",
   start_date: "",
   end_date: "",
-  message: "",
-  airport_pickup: false,
-  with_driver: false,
   baby_seat: false,
 };
 
@@ -61,9 +57,6 @@ export default function BookingForm({ vehicle }) {
           phone: form.phone.trim(),
           start_date: form.start_date,
           end_date: form.end_date,
-          message: form.message.trim(),
-          airport_pickup: form.airport_pickup,
-          with_driver: form.with_driver,
           baby_seat: form.baby_seat,
         },
       });
@@ -83,7 +76,7 @@ export default function BookingForm({ vehicle }) {
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
       <div className="flex flex-col gap-2">
-        <Label htmlFor="booking-name" className="label-mono text-[10px]">Nom complet</Label>
+        <Label htmlFor="booking-name" className="label-mono text-[10px]">Nom et prénom</Label>
         <Input
           id="booking-name"
           required
@@ -123,35 +116,10 @@ export default function BookingForm({ vehicle }) {
         />
       </div>
 
-      <div className="flex flex-col gap-3 border border-border bg-background/70 p-4 sm:col-span-2">
-        <p className="label-mono text-[10px]">Options</p>
-        <label className="flex cursor-pointer items-center gap-3 text-sm text-foreground">
-          <Checkbox
-            checked={form.airport_pickup}
-            onCheckedChange={(value) => set("airport_pickup", value === true)}
-          />
-          Transfert aéroport (prise en charge à l'aéroport)
-        </label>
-        <label className="flex cursor-pointer items-center gap-3 text-sm text-foreground">
-          <Checkbox checked={form.with_driver} onCheckedChange={(value) => set("with_driver", value === true)} />
-          Avec chauffeur
-        </label>
-        <label className="flex cursor-pointer items-center gap-3 text-sm text-foreground">
-          <Checkbox checked={form.baby_seat} onCheckedChange={(value) => set("baby_seat", value === true)} />
-          Siège bébé (gratuit)
-        </label>
-      </div>
-
-      <div className="flex flex-col gap-2 sm:col-span-2">
-        <Label htmlFor="booking-message" className="label-mono text-[10px]">Message (optionnel)</Label>
-        <Textarea
-          id="booking-message"
-          rows={3}
-          value={form.message}
-          onChange={(event) => set("message", event.target.value)}
-          placeholder="Lieu de prise en charge, durée, questions…"
-        />
-      </div>
+      <label className="flex cursor-pointer items-center gap-3 border border-border bg-background/70 p-4 text-sm text-foreground sm:col-span-2">
+        <Checkbox checked={form.baby_seat} onCheckedChange={(value) => set("baby_seat", value === true)} />
+        Siège bébé (gratuit, avec la voiture)
+      </label>
 
       <div className="flex items-end justify-between gap-4 border-t border-border pt-4 sm:col-span-2">
         <span className="label-mono text-[10px]">

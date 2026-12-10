@@ -21,7 +21,7 @@ export default function AgencyBlock() {
         <div>
           <p className="font-body text-[10px] uppercase tracking-[0.16em] text-background/45">Agence HAMILA</p>
           <p className="mt-4 font-display text-[clamp(2rem,4vw,3.5rem)] font-semibold uppercase leading-[0.95] tracking-[0.01em] text-background">
-            Des véhicules entretenus, avec ou sans chauffeur.
+            Des véhicules entretenus, prêts à prendre la route.
           </p>
           <a
             href={telHref(contact.phone)}

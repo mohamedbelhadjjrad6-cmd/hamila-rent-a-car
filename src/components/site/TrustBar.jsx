@@ -1,7 +1,7 @@
 const ITEMS = [
   { label: "Flotte", value: "Véhicules entretenus" },
   { label: "Tarifs", value: "Prix clairs en DT" },
-  { label: "Options", value: "Avec ou sans chauffeur" },
+  { label: "Option", value: "Siège bébé offert" },
   { label: "Réservation", value: "En ligne, 24h/24" },
 ];
 

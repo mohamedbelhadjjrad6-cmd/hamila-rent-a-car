@@ -80,12 +80,21 @@ function VehiclePage() {
         <div>
           <p className="label-mono text-[10px]">Réservation</p>
           <h2 className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.75rem)] font-semibold uppercase leading-[0.95] tracking-[0.01em] text-foreground">
-            Réservez en ligne
+            Payer et réserver
           </h2>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Choisissez vos dates et vos options, puis validez votre réservation directement ici. Pour toute
-            information, appelez-nous ou écrivez-nous sur WhatsApp.
+            Toutes les informations sont déjà là : choisissez vos dates, indiquez votre nom et payez. La voiture est
+            réservée immédiatement.
           </p>
+          <p className="mt-5 max-w-sm text-xs leading-relaxed text-muted-foreground">
+            Transfert aéroport avec chauffeur : service séparé, réservé à part.
+          </p>
+          <Link
+            to="/contact"
+            className="label-mono mt-2 inline-block text-[10px] underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+          >
+            Demander un transfert aéroport
+          </Link>
         </div>
         <BookingForm vehicle={vehicle} />
       </div>

@@ -65,6 +65,28 @@ function ContactPage() {
       </div>
 
       <div className="mt-12 border border-border/70 p-7 md:p-10">
+        <p className="label-mono text-[10px]">Service séparé</p>
+        <h2 className="mt-4 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-[1] tracking-[-0.02em] text-foreground">
+          Transfert aéroport avec chauffeur
+        </h2>
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          Un chauffeur vous attend à l'aéroport et vous conduit à votre destination. Ce service se réserve à part, en
+          dehors de la location d'une voiture : indiquez-nous votre vol, l'heure d'arrivée et votre destination.
+        </p>
+        <a
+          href={whatsappHref(
+            contact.whatsapp,
+            "Bonjour HAMILA RENT A CAR, je souhaite réserver un transfert aéroport avec chauffeur."
+          )}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-primary px-7 font-body text-[11px] uppercase tracking-[0.14em] text-primary-foreground transition-opacity hover:opacity-90"
+        >
+          Demander un transfert
+        </a>
+      </div>
+
+      <div className="mt-4 border border-border/70 p-7 md:p-10">
         <p className="label-mono text-[10px]">Informations pratiques</p>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Indiquez-nous le modèle souhaité, les dates de location et le lieu de prise en charge. Nous confirmons la

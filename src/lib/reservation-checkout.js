@@ -10,9 +10,6 @@ const Input = z.object({
   phone: z.string().min(5).max(40),
   start_date: z.string().min(8).max(20),
   end_date: z.string().min(8).max(20),
-  message: z.string().max(800).optional(),
-  airport_pickup: z.boolean().optional(),
-  with_driver: z.boolean().optional(),
   baby_seat: z.boolean().optional(),
 });
 
@@ -60,9 +57,6 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
       phone: data.phone.trim(),
       start_date: data.start_date,
       end_date: data.end_date,
-      message: data.message?.trim() || "",
-      airport_pickup: data.airport_pickup === true,
-      with_driver: data.with_driver === true,
       baby_seat: data.baby_seat === true,
       amount_total: amount,
       currency: CURRENCY.toUpperCase(),
