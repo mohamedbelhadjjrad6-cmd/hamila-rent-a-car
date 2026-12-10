@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Facebook, Phone } from "lucide-react";
+import { Facebook, MapPin, Phone } from "lucide-react";
 import { telHref } from "@/lib/contact";
 import { useSiteContact } from "@/lib/SiteContactContext";
 import { useAuth } from "@/lib/AuthContext";
@@ -39,6 +39,11 @@ export default function SiteFooter() {
               <a href={telHref(contact.phoneSecondary)} className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
                 <Phone className="h-3.5 w-3.5" /> {contact.phoneSecondary}
               </a>
+              {contact.map ? (
+                <a href={contact.map} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
+                  <MapPin className="h-3.5 w-3.5" /> {contact.address || "Nous trouver"}
+                </a>
+              ) : null}
               <a href={contact.facebook} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
                 <Facebook className="h-3.5 w-3.5" /> Facebook
               </a>

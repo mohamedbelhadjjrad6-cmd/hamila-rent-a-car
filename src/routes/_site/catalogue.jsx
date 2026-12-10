@@ -20,9 +20,16 @@ function CataloguePage() {
   const vehicles = Route.useLoaderData();
   const [brand, setBrand] = useState(ALL);
   const [model, setModel] = useState(ALL);
+  const [budget, setBudget] = useState("");
+
+  const budgetValue = Number(String(budget).replace(",", "."));
+  const hasBudget = String(budget).trim() !== "" && Number.isFinite(budgetValue) && budgetValue > 0;
 
   const filtered = vehicles.filter(
-    (vehicle) => (brand === ALL || vehicle.brand === brand) && (model === ALL || vehicle.model === model)
+    (vehicle) =>
+      (brand === ALL || vehicle.brand === brand) &&
+      (model === ALL || vehicle.model === model) &&
+      (!hasBudget || (typeof vehicle.price_per_day === "number" && vehicle.price_per_day <= budgetValue))
   );
 
   return (
@@ -39,14 +46,22 @@ function CataloguePage() {
         vehicles={vehicles}
         brand={brand}
         model={model}
+        budget={budget}
         onBrandChange={(value) => {
           setBrand(value);
           setModel(ALL);
         }}
         onModelChange={setModel}
+        onBudgetChange={setBudget}
       />
 
-      <CatalogueGrid vehicles={filtered} isFiltered={brand !== ALL || model !== ALL} />
+      {hasBudget ? (
+        <p className="mt-5 text-sm text-muted-foreground">
+          {filtered.length} véhicule{filtered.length > 1 ? "s" : ""} dans votre budget de {budgetValue} DT par jour.
+        </p>
+      ) : null}
+
+      <CatalogueGrid vehicles={filtered} isFiltered={brand !== ALL || model !== ALL || hasBudget} />
     </div>
   );
 }

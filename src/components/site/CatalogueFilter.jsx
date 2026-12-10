@@ -1,4 +1,5 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 
 export const ALL = "all";
 
@@ -6,7 +7,7 @@ function unique(values) {
   return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
 }
 
-export default function CatalogueFilter({ vehicles, brand, model, onBrandChange, onModelChange }) {
+export default function CatalogueFilter({ vehicles, brand, model, budget, onBrandChange, onModelChange, onBudgetChange }) {
   const brands = unique(vehicles.map((vehicle) => vehicle.brand));
   const models = unique(
     vehicles.filter((vehicle) => brand === ALL || vehicle.brand === brand).map((vehicle) => vehicle.model)
@@ -48,11 +49,23 @@ export default function CatalogueFilter({ vehicles, brand, model, onBrandChange,
         </Select>
       </div>
 
+      <div className="flex min-w-[170px] flex-1 flex-col gap-2">
+        <span className="label-mono text-[10px]">Mon budget par jour (DT)</span>
+        <Input
+          value={budget}
+          onChange={(event) => onBudgetChange(event.target.value)}
+          inputMode="decimal"
+          placeholder="Ex. 80"
+          className="h-9 rounded-md"
+        />
+      </div>
+
       <button
         type="button"
         onClick={() => {
           onBrandChange(ALL);
           onModelChange(ALL);
+          onBudgetChange("");
         }}
         className="label-mono h-9 border border-border px-4 text-[10px] text-foreground transition-colors hover:border-foreground"
       >

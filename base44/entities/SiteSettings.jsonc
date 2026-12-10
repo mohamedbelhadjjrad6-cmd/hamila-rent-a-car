@@ -21,6 +21,14 @@
     "eur_rate": {
       "type": "number",
       "title": "Taux de change (1 EUR = \u2026 DT)"
+    },
+    "address": {
+      "type": "string",
+      "title": "Adresse de l'agence"
+    },
+    "map_url": {
+      "type": "string",
+      "title": "Lien Google Maps de l'agence"
     }
   },
   "required": [],

@@ -10,6 +10,8 @@ export default function SiteLayout({ settings, children }) {
     phoneSecondary: settings?.phone_secondary || DEFAULT_CONTACT.phoneSecondary,
     whatsapp: settings?.whatsapp || DEFAULT_CONTACT.whatsapp,
     facebook: settings?.facebook_url || DEFAULT_CONTACT.facebook,
+    address: settings?.address || DEFAULT_CONTACT.address,
+    map: settings?.map_url || DEFAULT_CONTACT.map,
   };
 
   return (

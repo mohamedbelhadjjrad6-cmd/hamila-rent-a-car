@@ -23,6 +23,8 @@ function SettingsPage() {
     whatsapp: settings?.whatsapp ?? DEFAULT_CONTACT.whatsapp,
     facebook_url: settings?.facebook_url ?? DEFAULT_CONTACT.facebook,
     eur_rate: String(resolveEurRate(settings)),
+    address: settings?.address ?? DEFAULT_CONTACT.address,
+    map_url: settings?.map_url ?? DEFAULT_CONTACT.map,
   });
   const [saving, setSaving] = useState(false);
 
@@ -37,6 +39,8 @@ function SettingsPage() {
       whatsapp: form.whatsapp.replace(/[^\d]/g, ""),
       facebook_url: form.facebook_url.trim(),
       eur_rate: resolveEurRate({ eur_rate: Number(String(form.eur_rate).replace(",", ".")) }),
+      address: form.address.trim(),
+      map_url: form.map_url.trim(),
     };
     try {
       if (settings?.id) await base44.entities.SiteSettings.update(settings.id, payload);
@@ -83,6 +87,28 @@ function SettingsPage() {
         <div className="flex flex-col gap-2">
           <Label className="label-mono text-[10px]">Page Facebook</Label>
           <Input value={form.facebook_url} onChange={(event) => set("facebook_url", event.target.value)} />
+        </div>
+
+        <div className="border-t border-border/70 pt-5">
+          <div className="flex flex-col gap-2">
+            <Label className="label-mono text-[10px]">Adresse de l'agence</Label>
+            <Input
+              value={form.address}
+              onChange={(event) => set("address", event.target.value)}
+              placeholder="Ex. Avenue Habib Bourguiba, Kalaa Kebira"
+            />
+          </div>
+          <div className="mt-5 flex flex-col gap-2">
+            <Label className="label-mono text-[10px]">Lien Google Maps</Label>
+            <Input
+              value={form.map_url}
+              onChange={(event) => set("map_url", event.target.value)}
+              placeholder="https://maps.google.com/?q=35.7346146,10.5765429"
+            />
+            <span className="text-[11px] text-muted-foreground">
+              Collez le lien de localisation Google Maps : la carte s'affiche sur la page Contact.
+            </span>
+          </div>
         </div>
 
         <div className="border-t border-border/70 pt-5">

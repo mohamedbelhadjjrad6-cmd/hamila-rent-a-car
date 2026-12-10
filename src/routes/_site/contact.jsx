@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSiteContact } from "@/lib/SiteContactContext";
 import { telHref, whatsappHref } from "@/lib/contact";
 import { Facebook, Phone } from "lucide-react";
+import LocationBlock from "@/components/site/LocationBlock";
 
 export const Route = createFileRoute("/_site/contact")({
   head: () => ({
@@ -63,6 +64,8 @@ function ContactPage() {
           <p className="mt-2 text-sm text-muted-foreground">Suivez nos véhicules et nos actualités</p>
         </a>
       </div>
+
+      <LocationBlock />
 
       <div className="mt-12 border border-border/70 p-7 md:p-10">
         <p className="label-mono text-[10px]">Avec la même voiture</p>
