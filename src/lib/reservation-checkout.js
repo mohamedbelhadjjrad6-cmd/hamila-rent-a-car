@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { dtToEurCents, resolveEurRate } from "@/lib/currency";
 
 const APP_ID = "6b127c1d98adf92949e4c93a";
 const CURRENCY = "eur";
@@ -47,7 +48,13 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
       throw new Error("Le tarif de ce véhicule n'est pas encore renseigné.");
     }
 
-    const amount = Math.round(vehicle.price_per_day * days * 100);
+    const settingsPage = await base44.entities.SiteSettings.list({ limit: 1 });
+    const rate = resolveEurRate((settingsPage?.items ?? [])[0]);
+    const amountDT = vehicle.price_per_day * days;
+    const amount = dtToEurCents(amountDT, rate);
+    if (amount < 50) {
+      throw new Error("Le montant à payer est trop faible. Vérifiez le tarif du véhicule.");
+    }
     const label = [vehicle.brand, vehicle.model].filter(Boolean).join(" ") || "Véhicule";
 
     const reservation = await base44.entities.Reservation.create({
@@ -74,6 +81,7 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
       "line_items[0][price_data][product_data][name]",
       `Location ${label} — ${days} jour${days > 1 ? "s" : ""}`
     );
+    params.set("line_items[0][price_data][product_data][description]", `Prix affiché : ${amountDT} DT`);
     params.set("metadata[reservation_id]", reservation.id);
     params.set("metadata[vehicle_id]", vehicle.id);
     params.set("metadata[base44_app_id]", APP_ID);

@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { createTransferCheckout } from "@/lib/transfer-checkout";
 import { formatDT } from "@/lib/vehicle-format";
+import { formatEurFromDT } from "@/lib/currency";
 
 const DIRECTIONS = [
   { value: "arrivée", label: "Arrivée (aéroport → destination)" },
@@ -30,7 +31,7 @@ const EMPTY = {
   phone: "",
 };
 
-export default function TransferForm({ zones, vehicle }) {
+export default function TransferForm({ zones, vehicle, eurRate }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const startCheckout = useServerFn(createTransferCheckout);
@@ -40,6 +41,7 @@ export default function TransferForm({ zones, vehicle }) {
   const zone = zones.find((item) => item.id === form.zone_id) || null;
   const trips = form.direction === "aller-retour" ? 2 : 1;
   const total = zone && typeof zone.price === "number" ? zone.price * trips : null;
+  const totalEur = total ? formatEurFromDT(total, eurRate) : null;
 
   const submit = async (event) => {
     event.preventDefault();
@@ -175,8 +177,15 @@ export default function TransferForm({ zones, vehicle }) {
         <span className="label-mono text-[10px]">
           {zone ? `${zone.name} · ${form.direction}` : "Choisissez une destination"}
         </span>
-        <span className="font-display text-[1.75rem] font-bold leading-none text-foreground">
-          {total ? formatDT(total) : "—"}
+        <span className="text-right">
+          <span className="block font-display text-[1.75rem] font-bold leading-none text-foreground">
+            {total ? formatDT(total) : "—"}
+          </span>
+          {totalEur ? (
+            <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+              soit {totalEur} débités
+            </span>
+          ) : null}
         </span>
       </div>
 
@@ -189,7 +198,8 @@ export default function TransferForm({ zones, vehicle }) {
           {saving ? "Redirection vers le paiement…" : "Payer et réserver"}
         </Button>
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-          Le paiement se fait en ligne, de façon sécurisée. Nous vous contactons pour confirmer l'heure exacte.
+          Le paiement se fait en ligne, de façon sécurisée, et le montant est débité en euros (EUR). Nous vous
+          contactons pour confirmer l'heure exacte.
         </p>
       </div>
     </form>

@@ -17,6 +17,10 @@
     "facebook_url": {
       "type": "string",
       "title": "Page Facebook"
+    },
+    "eur_rate": {
+      "type": "number",
+      "title": "Taux de change (1 EUR = \u2026 DT)"
     }
   },
   "required": [],

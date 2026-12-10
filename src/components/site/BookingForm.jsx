@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { createReservationCheckout } from "@/lib/reservation-checkout";
 import { formatDT } from "@/lib/vehicle-format";
+import { formatEurFromDT } from "@/lib/currency";
 
 const EMPTY = {
   full_name: "",
@@ -16,7 +17,7 @@ const EMPTY = {
   baby_seat: false,
 };
 
-export default function BookingForm({ vehicle }) {
+export default function BookingForm({ vehicle, eurRate }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const startCheckout = useServerFn(createReservationCheckout);
@@ -33,6 +34,7 @@ export default function BookingForm({ vehicle }) {
 
   const total =
     days > 0 && typeof vehicle.price_per_day === "number" ? days * vehicle.price_per_day : null;
+  const totalEur = total ? formatEurFromDT(total, eurRate) : null;
 
   const submit = async (event) => {
     event.preventDefault();
@@ -125,8 +127,15 @@ export default function BookingForm({ vehicle }) {
         <span className="label-mono text-[10px]">
           {days > 0 ? `${days} jour${days > 1 ? "s" : ""} de location` : "Choisissez vos dates"}
         </span>
-        <span className="font-display text-[1.75rem] font-bold leading-none text-foreground">
-          {total ? formatDT(total) : "Tarif sur demande"}
+        <span className="text-right">
+          <span className="block font-display text-[1.75rem] font-bold leading-none text-foreground">
+            {total ? formatDT(total) : "Tarif sur demande"}
+          </span>
+          {totalEur ? (
+            <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+              soit {totalEur} débités
+            </span>
+          ) : null}
         </span>
       </div>
 
@@ -139,7 +148,8 @@ export default function BookingForm({ vehicle }) {
           {saving ? "Redirection vers le paiement…" : "Payer et réserver"}
         </Button>
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-          Le paiement se fait en ligne, de façon sécurisée. La voiture est bloquée dès le paiement confirmé.
+          Le paiement se fait en ligne, de façon sécurisée, et le montant est débité en euros (EUR). La voiture est
+          bloquée dès le paiement confirmé.
         </p>
       </div>
     </form>

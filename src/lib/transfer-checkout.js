@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { dtToEurCents, resolveEurRate } from "@/lib/currency";
 
 const APP_ID = "6b127c1d98adf92949e4c93a";
 const CURRENCY = "eur";
@@ -46,7 +47,13 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
     const vehicleLabel = `${vehicle.brand ?? ""} ${vehicle.model ?? ""}`.trim();
 
     const trips = data.direction === "aller-retour" ? 2 : 1;
-    const amount = Math.round(zone.price * trips * 100);
+    const settingsPage = await base44.entities.SiteSettings.list({ limit: 1 });
+    const rate = resolveEurRate((settingsPage?.items ?? [])[0]);
+    const amountDT = zone.price * trips;
+    const amount = dtToEurCents(amountDT, rate);
+    if (amount < 50) {
+      throw new Error("Le montant à payer est trop faible. Vérifiez le tarif du transfert.");
+    }
 
     const transfer = await base44.entities.TransferReservation.create({
       full_name: data.full_name.trim(),
@@ -75,6 +82,7 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
       "line_items[0][price_data][product_data][name]",
       `Transfert aéroport ${vehicleLabel} — ${zone.name} (${data.direction})`
     );
+    params.set("line_items[0][price_data][product_data][description]", `Prix affiché : ${amountDT} DT`);
     params.set("metadata[transfer_reservation_id]", transfer.id);
     params.set("metadata[base44_app_id]", APP_ID);
 

@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { formatDT } from "@/lib/vehicle-format";
+import { formatEurFromCents } from "@/lib/currency";
 
 const STATUSES = ["en attente", "payée", "annulée"];
 
@@ -63,7 +63,7 @@ export default function TransferList({ transfers }) {
                 </p>
                 {typeof transfer.amount_total === "number" ? (
                   <p className="mt-1 text-[11px] font-medium text-foreground">
-                    {formatDT(transfer.amount_total / 100)}
+                    {formatEurFromCents(transfer.amount_total)}
                   </p>
                 ) : null}
               </div>
