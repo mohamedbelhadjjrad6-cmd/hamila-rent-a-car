@@ -1,0 +1,93 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+const APP_ID = "6b127c1d98adf92949e4c93a";
+const CURRENCY = "eur";
+const DIRECTIONS = ["arrivée", "départ", "aller-retour"];
+
+const Input = z.object({
+  zone_id: z.string().min(1).max(80),
+  direction: z.enum(DIRECTIONS),
+  transfer_date: z.string().min(8).max(20),
+  transfer_time: z.string().min(3).max(10),
+  passengers: z.number().int().min(1).max(8),
+  full_name: z.string().min(2).max(120),
+  phone: z.string().min(5).max(40),
+});
+
+export const createTransferCheckout = createServerFn({ method: "POST" })
+  .validator(Input)
+  .handler(async ({ data, context }) => {
+    const { getRequestHeader } = await import("@tanstack/react-start/server");
+    const { secrets } = await import("base44:runtime");
+
+    const appUrl = getRequestHeader("base44-api-url");
+    if (!appUrl) {
+      throw new Error("Paiement indisponible pour le moment. Réessayez plus tard.");
+    }
+
+    const secretKey = secrets.get("STRIPE_SECRET_KEY");
+    if (!secretKey) {
+      throw new Error("Le paiement en ligne n'est pas encore configuré.");
+    }
+
+    const base44 = context.getBase44();
+    const zone = await base44.entities.TransferZone.get(data.zone_id);
+    if (!zone || typeof zone.price !== "number" || zone.price <= 0) {
+      throw new Error("Le tarif de ce transfert n'est pas encore renseigné.");
+    }
+
+    const trips = data.direction === "aller-retour" ? 2 : 1;
+    const amount = Math.round(zone.price * trips * 100);
+
+    const transfer = await base44.entities.TransferReservation.create({
+      full_name: data.full_name.trim(),
+      phone: data.phone.trim(),
+      zone_id: zone.id,
+      zone_label: zone.name,
+      direction: data.direction,
+      transfer_date: data.transfer_date,
+      transfer_time: data.transfer_time,
+      passengers: data.passengers,
+      amount_total: amount,
+      currency: CURRENCY.toUpperCase(),
+      status: "en attente",
+    });
+
+    const params = new URLSearchParams();
+    params.set("mode", "payment");
+    params.set("success_url", `${appUrl}/transfert/succes?session_id={CHECKOUT_SESSION_ID}`);
+    params.set("cancel_url", `${appUrl}/transfert`);
+    params.set("line_items[0][quantity]", "1");
+    params.set("line_items[0][price_data][currency]", CURRENCY);
+    params.set("line_items[0][price_data][unit_amount]", String(amount));
+    params.set(
+      "line_items[0][price_data][product_data][name]",
+      `Transfert aéroport — ${zone.name} (${data.direction})`
+    );
+    params.set("metadata[transfer_reservation_id]", transfer.id);
+    params.set("metadata[base44_app_id]", APP_ID);
+
+    const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${secretKey}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Idempotency-Key": `transfer-${transfer.id}`,
+        "Stripe-Version": "2025-10-29.clover",
+      },
+      body: params.toString(),
+    });
+
+    const session = await response.json();
+    if (!response.ok) {
+      console.error("Stripe transfer checkout error", session?.error?.message);
+      throw new Error(session?.error?.message || "Le paiement n'a pas pu être lancé.");
+    }
+
+    await context
+      .getBase44()
+      .asServiceRole.entities.TransferReservation.update(transfer.id, { stripe_session_id: session.id });
+
+    return { url: session.url };
+  });

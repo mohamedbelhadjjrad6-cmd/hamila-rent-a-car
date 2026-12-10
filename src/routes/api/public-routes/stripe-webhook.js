@@ -71,12 +71,40 @@ export const Route = createFileRoute("/api/public-routes/stripe-webhook")({
           return Response.json({ received: true });
         }
 
+        const base44 = context.getBase44().asServiceRole;
+        const transferId = session.metadata?.transfer_reservation_id;
+
+        if (transferId) {
+          let transfer;
+          try {
+            transfer = await base44.entities.TransferReservation.get(transferId);
+          } catch (error) {
+            console.error("Webhook: transfert introuvable", transferId, error?.message);
+            return Response.json({ received: true });
+          }
+
+          const transferAmountMatches = Number(session.amount_total) === Number(transfer.amount_total);
+          const transferCurrencyMatches =
+            String(session.currency || "").toLowerCase() === String(transfer.currency || "").toLowerCase();
+
+          if (!transferAmountMatches || !transferCurrencyMatches) {
+            console.error("Webhook: montant transfert incohérent", transferId, session.amount_total, session.currency);
+            return Response.json({ received: true });
+          }
+
+          await base44.entities.TransferReservation.update(transfer.id, {
+            status: "payée",
+            stripe_session_id: session.id,
+          });
+
+          return Response.json({ received: true });
+        }
+
         const reservationId = session.metadata?.reservation_id;
         if (!reservationId) {
           return Response.json({ received: true });
         }
 
-        const base44 = context.getBase44().asServiceRole;
         let reservation;
         try {
           reservation = await base44.entities.Reservation.get(reservationId);

@@ -1,0 +1,196 @@
+import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { createTransferCheckout } from "@/lib/transfer-checkout";
+import { formatDT } from "@/lib/vehicle-format";
+
+const DIRECTIONS = [
+  { value: "arrivée", label: "Arrivée (aéroport → destination)" },
+  { value: "départ", label: "Départ (destination → aéroport)" },
+  { value: "aller-retour", label: "Aller-retour" },
+];
+
+const EMPTY = {
+  zone_id: "",
+  direction: "arrivée",
+  transfer_date: "",
+  transfer_time: "",
+  passengers: "1",
+  full_name: "",
+  phone: "",
+};
+
+export default function TransferForm({ zones }) {
+  const [form, setForm] = useState(EMPTY);
+  const [saving, setSaving] = useState(false);
+  const startCheckout = useServerFn(createTransferCheckout);
+
+  const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+
+  const zone = zones.find((item) => item.id === form.zone_id) || null;
+  const trips = form.direction === "aller-retour" ? 2 : 1;
+  const total = zone && typeof zone.price === "number" ? zone.price * trips : null;
+
+  const submit = async (event) => {
+    event.preventDefault();
+
+    const isFramed = window.self !== window.top;
+    let checkoutTab = null;
+    if (isFramed) {
+      checkoutTab = window.open("", "_blank");
+      if (!checkoutTab) {
+        toast.error("Autorisez les fenêtres pop-up pour continuer vers le paiement.");
+        return;
+      }
+      checkoutTab.opener = null;
+    }
+
+    setSaving(true);
+    try {
+      const result = await startCheckout({
+        data: {
+          zone_id: form.zone_id,
+          direction: form.direction,
+          transfer_date: form.transfer_date,
+          transfer_time: form.transfer_time,
+          passengers: Number(form.passengers),
+          full_name: form.full_name.trim(),
+          phone: form.phone.trim(),
+        },
+      });
+
+      if (checkoutTab) {
+        checkoutTab.location.replace(result.url);
+      } else {
+        window.location.assign(result.url);
+      }
+    } catch (err) {
+      checkoutTab?.close();
+      setSaving(false);
+      toast.error(err?.message || "Paiement indisponible, réessayez.");
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+      <div className="flex flex-col gap-2 sm:col-span-2">
+        <Label className="label-mono text-[10px]">Destination</Label>
+        <Select value={form.zone_id} onValueChange={(value) => set("zone_id", value)}>
+          <SelectTrigger className="h-11">
+            <SelectValue placeholder="Choisissez votre destination" />
+          </SelectTrigger>
+          <SelectContent>
+            {zones.map((item) => (
+              <SelectItem key={item.id} value={item.id}>
+                {item.name} — {formatDT(item.price)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex flex-col gap-2 sm:col-span-2">
+        <Label className="label-mono text-[10px]">Sens du transfert</Label>
+        <Select value={form.direction} onValueChange={(value) => set("direction", value)}>
+          <SelectTrigger className="h-11">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {DIRECTIONS.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="transfer-date" className="label-mono text-[10px]">Date</Label>
+        <Input
+          id="transfer-date"
+          type="date"
+          required
+          value={form.transfer_date}
+          onChange={(event) => set("transfer_date", event.target.value)}
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="transfer-time" className="label-mono text-[10px]">Heure</Label>
+        <Input
+          id="transfer-time"
+          type="time"
+          required
+          value={form.transfer_time}
+          onChange={(event) => set("transfer_time", event.target.value)}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="transfer-passengers" className="label-mono text-[10px]">Passagers</Label>
+        <Input
+          id="transfer-passengers"
+          type="number"
+          min={1}
+          max={8}
+          required
+          value={form.passengers}
+          onChange={(event) => set("passengers", event.target.value)}
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="transfer-phone" className="label-mono text-[10px]">Téléphone</Label>
+        <Input
+          id="transfer-phone"
+          required
+          value={form.phone}
+          onChange={(event) => set("phone", event.target.value)}
+          placeholder="+216 ..."
+        />
+      </div>
+
+      <div className="flex flex-col gap-2 sm:col-span-2">
+        <Label htmlFor="transfer-name" className="label-mono text-[10px]">Nom et prénom</Label>
+        <Input
+          id="transfer-name"
+          required
+          value={form.full_name}
+          onChange={(event) => set("full_name", event.target.value)}
+          placeholder="Votre nom"
+        />
+      </div>
+
+      <div className="flex items-end justify-between gap-4 border-t border-border pt-4 sm:col-span-2">
+        <span className="label-mono text-[10px]">
+          {zone ? `${zone.name} · ${form.direction}` : "Choisissez une destination"}
+        </span>
+        <span className="font-display text-[1.75rem] font-bold leading-none text-foreground">
+          {total ? formatDT(total) : "—"}
+        </span>
+      </div>
+
+      <div className="sm:col-span-2">
+        <Button
+          type="submit"
+          disabled={saving || !total}
+          className="h-12 w-full rounded-full px-7 font-body text-[11px] uppercase tracking-[0.14em] sm:w-auto"
+        >
+          {saving ? "Redirection vers le paiement…" : "Payer et réserver"}
+        </Button>
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+          Le paiement se fait en ligne, de façon sécurisée. Nous vous contactons pour confirmer l'heure exacte.
+        </p>
+      </div>
+    </form>
+  );
+}

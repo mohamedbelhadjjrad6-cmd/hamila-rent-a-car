@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSiteContact } from "@/lib/SiteContactContext";
 import { telHref, whatsappHref } from "@/lib/contact";
 import { Facebook, Phone } from "lucide-react";
@@ -73,17 +73,12 @@ function ContactPage() {
           Un chauffeur vous attend à l'aéroport et vous conduit à votre destination. Ce service se réserve à part, en
           dehors de la location d'une voiture : indiquez-nous votre vol, l'heure d'arrivée et votre destination.
         </p>
-        <a
-          href={whatsappHref(
-            contact.whatsapp,
-            "Bonjour HAMILA RENT A CAR, je souhaite réserver un transfert aéroport avec chauffeur."
-          )}
-          target="_blank"
-          rel="noreferrer"
+        <Link
+          to="/transfert"
           className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-primary px-7 font-body text-[11px] uppercase tracking-[0.14em] text-primary-foreground transition-opacity hover:opacity-90"
         >
-          Demander un transfert
-        </a>
+          Réserver un transfert
+        </Link>
       </div>
 
       <div className="mt-4 border border-border/70 p-7 md:p-10">

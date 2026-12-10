@@ -60,6 +60,13 @@ export const getVehicleFacets = createServerFn({ method: "GET" }).handler(async 
   };
 });
 
+export const listTransferZones = createServerFn({ method: "GET" }).handler(async ({ context }) => {
+  const page = await context
+    .getBase44()
+    .entities.TransferZone.filter({ active: true }, { sort: "price", limit: 100 });
+  return page?.items ?? page ?? [];
+});
+
 export const getSiteSettings = createServerFn({ method: "GET" }).handler(async ({ context }) => {
   const page = await context.getBase44().entities.SiteSettings.list({ limit: 1 });
   const items = page?.items ?? page ?? [];

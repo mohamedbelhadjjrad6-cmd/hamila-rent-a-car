@@ -90,10 +90,10 @@ function VehiclePage() {
             Transfert aéroport avec chauffeur : service séparé, réservé à part.
           </p>
           <Link
-            to="/contact"
+            to="/transfert"
             className="label-mono mt-2 inline-block text-[10px] underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
           >
-            Demander un transfert aéroport
+            Réserver un transfert aéroport
           </Link>
         </div>
         <BookingForm vehicle={vehicle} />

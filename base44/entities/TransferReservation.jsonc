@@ -1,0 +1,99 @@
+{
+  "name": "TransferReservation",
+  "type": "object",
+  "properties": {
+    "full_name": {
+      "type": "string",
+      "title": "Nom et pr\u00e9nom"
+    },
+    "phone": {
+      "type": "string",
+      "title": "T\u00e9l\u00e9phone"
+    },
+    "zone_id": {
+      "type": "string",
+      "title": "Identifiant de la destination"
+    },
+    "zone_label": {
+      "type": "string",
+      "title": "Destination"
+    },
+    "direction": {
+      "type": "string",
+      "title": "Sens du transfert",
+      "enum": [
+        "arriv\u00e9e",
+        "d\u00e9part",
+        "aller-retour"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green"
+      ],
+      "default": "arriv\u00e9e"
+    },
+    "transfer_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Date du transfert"
+    },
+    "transfer_time": {
+      "type": "string",
+      "title": "Heure du transfert"
+    },
+    "passengers": {
+      "type": "number",
+      "title": "Passagers"
+    },
+    "amount_total": {
+      "type": "number",
+      "title": "Montant pay\u00e9 (centimes)"
+    },
+    "currency": {
+      "type": "string",
+      "title": "Devise"
+    },
+    "stripe_session_id": {
+      "type": "string",
+      "title": "Session de paiement"
+    },
+    "status": {
+      "type": "string",
+      "title": "Statut",
+      "enum": [
+        "en attente",
+        "pay\u00e9e",
+        "annul\u00e9e"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "en attente"
+    }
+  },
+  "required": [
+    "full_name",
+    "phone"
+  ],
+  "rls": {
+    "create": {},
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

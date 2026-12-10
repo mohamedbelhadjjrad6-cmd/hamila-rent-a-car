@@ -8,6 +8,7 @@ export const Route = createFileRoute("/_authed/admin")({
 const NAV = [
   { label: "Catalogue", to: "/admin" },
   { label: "Réservations", to: "/admin/reservations" },
+  { label: "Transferts", to: "/admin/transferts" },
   { label: "Réglages", to: "/admin/reglages" },
 ];
 
