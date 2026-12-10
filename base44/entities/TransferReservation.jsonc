@@ -12,11 +12,11 @@
     },
     "vehicle_id": {
       "type": "string",
-      "title": "Identifiant du v\u00e9hicule"
+      "title": "Identifiant du v\u00e9hicule (optionnel)"
     },
     "vehicle_label": {
       "type": "string",
-      "title": "V\u00e9hicule"
+      "title": "V\u00e9hicule (optionnel)"
     },
     "zone_id": {
       "type": "string",
@@ -53,6 +53,10 @@
     "passengers": {
       "type": "number",
       "title": "Passagers"
+    },
+    "bags": {
+      "type": "number",
+      "title": "Bagages"
     },
     "amount_total": {
       "type": "number",

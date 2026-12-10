@@ -8,12 +8,13 @@ const CURRENCY = "eur";
 const DIRECTIONS = ["arrivée", "départ", "aller-retour"];
 
 const Input = z.object({
-  vehicle_id: z.string().min(1).max(80),
+  vehicle_id: z.string().min(1).max(80).optional(),
   zone_id: z.string().min(1).max(80),
   direction: z.enum(DIRECTIONS),
   transfer_date: z.string().min(8).max(20),
   transfer_time: z.string().min(3).max(10),
   passengers: z.number().int().min(1).max(8),
+  bags: z.number().int().min(0).max(20).optional(),
   full_name: z.string().min(2).max(120),
   phone: z.string().min(5).max(40),
 });
@@ -35,17 +36,18 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
     }
 
     const base44 = context.getBase44();
-    const [zone, vehicle] = await Promise.all([
-      base44.entities.TransferZone.get(data.zone_id),
-      base44.entities.Vehicle.get(data.vehicle_id),
-    ]);
+    const zone = await base44.entities.TransferZone.get(data.zone_id);
     if (!zone || typeof zone.price !== "number" || zone.price <= 0) {
       throw new Error("Le tarif de ce transfert n'est pas encore renseigné.");
     }
-    if (!vehicle || vehicle.available === false) {
-      throw new Error("Cette voiture est louée : choisissez une voiture disponible.");
+    let vehicle = null;
+    if (data.vehicle_id) {
+      vehicle = await base44.entities.Vehicle.get(data.vehicle_id);
+      if (!vehicle || vehicle.available === false) {
+        throw new Error("Cette voiture est louée : choisissez une voiture disponible.");
+      }
     }
-    const vehicleLabel = `${vehicle.brand ?? ""} ${vehicle.model ?? ""}`.trim();
+    const vehicleLabel = vehicle ? `${vehicle.brand ?? ""} ${vehicle.model ?? ""}`.trim() : "";
 
     const trips = data.direction === "aller-retour" ? 2 : 1;
     const settingsPage = await base44.entities.SiteSettings.list({ limit: 1 });
@@ -59,14 +61,15 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
     const transfer = await base44.entities.TransferReservation.create({
       full_name: data.full_name.trim(),
       phone: data.phone.trim(),
-      vehicle_id: vehicle.id,
-      vehicle_label: vehicleLabel,
+      vehicle_id: vehicle?.id,
+      vehicle_label: vehicleLabel || undefined,
       zone_id: zone.id,
       zone_label: zone.name,
       direction: data.direction,
       transfer_date: data.transfer_date,
       transfer_time: data.transfer_time,
       passengers: data.passengers,
+      bags: data.bags ?? 0,
       amount_total: amount,
       currency: CURRENCY.toUpperCase(),
       status: "en attente",
@@ -75,13 +78,15 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
     const params = new URLSearchParams();
     params.set("mode", "payment");
     params.set("success_url", `${appUrl}/transfert/succes?session_id={CHECKOUT_SESSION_ID}`);
-    params.set("cancel_url", `${appUrl}/vehicule/${vehicle.id}`);
+    params.set("cancel_url", vehicle ? `${appUrl}/vehicule/${vehicle.id}` : `${appUrl}/contact`);
     params.set("line_items[0][quantity]", "1");
     params.set("line_items[0][price_data][currency]", CURRENCY);
     params.set("line_items[0][price_data][unit_amount]", String(amount));
     params.set(
       "line_items[0][price_data][product_data][name]",
-      `Transfert aéroport ${vehicleLabel} — ${zone.name} (${data.direction})`
+      vehicleLabel
+        ? `Transfert aéroport ${vehicleLabel} — ${zone.name} (${data.direction})`
+        : `Transfert aéroport — ${zone.name} (${data.direction})`
     );
     params.set("line_items[0][price_data][product_data][description]", `Prix affiché : ${amountDT} DT`);
     params.set("metadata[transfer_reservation_id]", transfer.id);

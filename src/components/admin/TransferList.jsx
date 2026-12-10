@@ -59,7 +59,8 @@ export default function TransferList({ transfers }) {
                 ) : null}
                 <p className="label-mono mt-1 text-[10px]">
                   {formatDay(transfer.transfer_date)} {transfer.transfer_time} ·{" "}
-                  {transfer.passengers || 1} passager{(transfer.passengers || 1) > 1 ? "s" : ""}
+                  {transfer.passengers || 1} passager{(transfer.passengers || 1) > 1 ? "s" : ""} ·{" "}
+                  {transfer.bags ?? 0} bagage{(transfer.bags ?? 0) > 1 ? "s" : ""}
                 </p>
                 {typeof transfer.amount_total === "number" ? (
                   <p className="mt-1 text-[11px] font-medium text-foreground">

@@ -27,11 +27,12 @@ const EMPTY = {
   transfer_date: "",
   transfer_time: "",
   passengers: "1",
+  bags: "1",
   full_name: "",
   phone: "",
 };
 
-export default function TransferForm({ zones, vehicle, eurRate }) {
+export default function TransferForm({ zones, vehicle = null, eurRate }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const startCheckout = useServerFn(createTransferCheckout);
@@ -61,12 +62,13 @@ export default function TransferForm({ zones, vehicle, eurRate }) {
     try {
       const result = await startCheckout({
         data: {
-          vehicle_id: vehicle.id,
+          vehicle_id: vehicle?.id,
           zone_id: form.zone_id,
           direction: form.direction,
           transfer_date: form.transfer_date,
           transfer_time: form.transfer_time,
           passengers: Number(form.passengers),
+          bags: Number(form.bags),
           full_name: form.full_name.trim(),
           phone: form.phone.trim(),
         },
@@ -151,6 +153,19 @@ export default function TransferForm({ zones, vehicle, eurRate }) {
           onChange={(event) => set("passengers", event.target.value)}
         />
       </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="transfer-bags" className="label-mono text-[10px]">Bagages</Label>
+        <Input
+          id="transfer-bags"
+          type="number"
+          min={0}
+          max={20}
+          required
+          value={form.bags}
+          onChange={(event) => set("bags", event.target.value)}
+        />
+      </div>
+
       <div className="flex flex-col gap-2">
         <Label htmlFor="transfer-phone" className="label-mono text-[10px]">Téléphone</Label>
         <Input

@@ -32,6 +32,7 @@ function transferDetails(record) {
     record.zone_label || "Destination non précisée",
     record.direction || null,
     record.passengers ? `${record.passengers} passager${record.passengers > 1 ? "s" : ""}` : null,
+    typeof record.bags === "number" ? `${record.bags} bagage${record.bags > 1 ? "s" : ""}` : null,
   ]
     .filter(Boolean)
     .join(" · ");

@@ -1,10 +1,17 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useSiteContact } from "@/lib/SiteContactContext";
 import { telHref, whatsappHref } from "@/lib/contact";
 import { Facebook, Phone } from "lucide-react";
 import LocationBlock from "@/components/site/LocationBlock";
+import TransferForm from "@/components/site/TransferForm";
+import { getSiteSettings, listTransferZones } from "@/lib/server-fns";
+import { resolveEurRate } from "@/lib/currency";
 
 export const Route = createFileRoute("/_site/contact")({
+  loader: async () => {
+    const [zones, settings] = await Promise.all([listTransferZones(), getSiteSettings()]);
+    return { zones, eurRate: resolveEurRate(settings) };
+  },
   head: () => ({
     meta: [
       { title: "Contact — HAMILA RENT A CAR" },
@@ -16,6 +23,7 @@ export const Route = createFileRoute("/_site/contact")({
 
 function ContactPage() {
   const contact = useSiteContact();
+  const { zones, eurRate } = Route.useLoaderData();
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-5 py-12 md:px-10 md:py-20">
@@ -36,7 +44,7 @@ function ContactPage() {
           className="group border border-border/70 bg-card/40 p-7 transition-colors hover:border-foreground/40"
         >
           <p className="label-mono text-[10px]">WhatsApp</p>
-          <p className="mt-4 font-display text-xl font-medium tracking-[-0.02em] text-foreground">Écrire sur WhatsApp</p>
+          <p className="mt-4 font-display text-xl font-medium tracking-[-0.02em] text-foreground">WhatsApp</p>
           <p className="mt-2 text-sm text-muted-foreground">{contact.whatsapp}</p>
         </a>
 
@@ -68,20 +76,24 @@ function ContactPage() {
       <LocationBlock />
 
       <div className="mt-12 border border-border/70 p-7 md:p-10">
-        <p className="label-mono text-[10px]">Avec la même voiture</p>
+        <p className="label-mono text-[10px]">Sans location de voiture</p>
         <h2 className="mt-4 font-display text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-[1] tracking-[-0.02em] text-foreground">
           Transfert aéroport avec chauffeur
         </h2>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Un chauffeur vous attend à l'aéroport avec la voiture choisie. Le transfert se réserve directement sur la fiche
-          du véhicule, si celui-ci est disponible.
+          Un chauffeur vous attend à l'aéroport. Réservez uniquement votre transfert : destination, date et heure, nombre
+          de passagers et de bagages.
         </p>
-        <Link
-          to="/catalogue"
-          className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-primary px-7 font-body text-[11px] uppercase tracking-[0.14em] text-primary-foreground transition-opacity hover:opacity-90"
-        >
-          Réserver un transfert
-        </Link>
+        <div className="mt-6">
+          {zones.length > 0 ? (
+            <TransferForm zones={zones} eurRate={eurRate} />
+          ) : (
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Les tarifs de transfert arrivent bientôt. Contactez-nous sur WhatsApp pour organiser votre transfert dès
+              maintenant.
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="mt-4 border border-border/70 p-7 md:p-10">
