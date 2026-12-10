@@ -1,0 +1,58 @@
+<mjml>
+  <mj-head>
+    <mj-title>{{titre}}</mj-title>
+    <mj-preview>{{titre}} — {{nom}}</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Inter, Arial, sans-serif" />
+      <mj-text color="#141414" font-size="15px" line-height="1.6" padding="0" />
+      <mj-button background-color="#141414" color="#ffffff" border-radius="6px" font-weight="700" inner-padding="14px 28px" align="left" />
+      <mj-class name="label" color="#6e7072" font-size="11px" letter-spacing="1px" text-transform="uppercase" />
+      <mj-class name="value" color="#141414" font-size="16px" font-weight="600" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#f2f1ee">
+    <mj-section background-color="#141414" padding="22px 32px">
+      <mj-column>
+        <mj-text padding="0">
+          <img src="https://media.base44.com/images/public/6b127c1d98adf92949e4c93a/77a4444c0ba592ea12587716baa5563f_logo.png" alt="HAMILA RENT A CAR" height="40" style="display:inline-block;vertical-align:middle;" />
+          <span style="color:#ffffff;font-size:16px;font-weight:700;letter-spacing:1px;margin-left:12px;vertical-align:middle;">HAMILA RENT A CAR</span>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="40px 32px 8px">
+      <mj-column>
+        <mj-text font-size="30px" font-weight="700" line-height="1.15">{{titre}}</mj-text>
+        <mj-text color="#6e7072" font-size="15px" padding="10px 0 0">Paiement confirmé sur le site. Voici le détail à traiter.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="24px 32px 0">
+      <mj-column background-color="#f9f8f6" border="1px solid #d9d8d3" border-radius="6px" padding="24px">
+        <mj-text mj-class="label" padding="0">Client</mj-text>
+        <mj-text mj-class="value" padding="4px 0 16px">{{nom}}</mj-text>
+        <mj-text mj-class="label" padding="0">Téléphone</mj-text>
+        <mj-text mj-class="value" padding="4px 0 16px">{{telephone}}</mj-text>
+        <mj-text mj-class="label" padding="0">Véhicule</mj-text>
+        <mj-text mj-class="value" padding="4px 0 16px">{{vehicule}}</mj-text>
+        <mj-text mj-class="label" padding="0">Détails</mj-text>
+        <mj-text mj-class="value" padding="4px 0 16px">{{details}}</mj-text>
+        <mj-text mj-class="label" padding="0">Montant payé</mj-text>
+        <mj-text mj-class="value" padding="4px 0 0">{{montant}}</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="28px 32px 8px">
+      <mj-column>
+        <mj-button href="{{lien}}">Ouvrir l'administration</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="16px 32px 40px">
+      <mj-column>
+        <mj-text color="#6e7072" font-size="12px" padding="0">Référence : {{reference}}</mj-text>
+        <mj-text color="#6e7072" font-size="12px" padding="6px 0 0">Notification automatique — HAMILA RENT A CAR</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

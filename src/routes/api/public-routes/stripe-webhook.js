@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { sendBookingNotification } from "@/lib/notify.server";
 
 async function computeSignature(payload, timestamp, secret) {
   const key = await crypto.subtle.importKey(
@@ -92,10 +93,16 @@ export const Route = createFileRoute("/api/public-routes/stripe-webhook")({
             return Response.json({ received: true });
           }
 
-          await base44.entities.TransferReservation.update(transfer.id, {
+          const paidTransfer = await base44.entities.TransferReservation.update(transfer.id, {
             status: "payée",
             stripe_session_id: session.id,
           });
+
+          try {
+            await sendBookingNotification(base44, "transfert", paidTransfer || transfer);
+          } catch (error) {
+            console.error("Webhook: e-mail de notification transfert", error?.message);
+          }
 
           return Response.json({ received: true });
         }
@@ -122,10 +129,16 @@ export const Route = createFileRoute("/api/public-routes/stripe-webhook")({
           return Response.json({ received: true });
         }
 
-        await base44.entities.Reservation.update(reservation.id, {
+        const paidReservation = await base44.entities.Reservation.update(reservation.id, {
           status: "payée",
           stripe_session_id: session.id,
         });
+
+        try {
+          await sendBookingNotification(base44, "location", paidReservation || reservation);
+        } catch (error) {
+          console.error("Webhook: e-mail de notification location", error?.message);
+        }
 
         if (reservation.vehicle_id) {
           try {

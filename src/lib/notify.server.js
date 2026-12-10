@@ -1,0 +1,59 @@
+const ADMIN_EMAIL = "hamilarentcar@gmail.com";
+const APP_URL = "https://hamila-drive-tunis.base44.app";
+
+function formatDay(value) {
+  if (!value) return "—";
+  const date = new Date(`${String(value).slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
+}
+
+function formatAmount(cents) {
+  if (typeof cents !== "number") return "—";
+  return `${(cents / 100).toFixed(2).replace(".", ",")} €`;
+}
+
+function rentalDetails(record) {
+  const days = (() => {
+    const start = new Date(`${record.start_date}T00:00:00Z`).getTime();
+    const end = new Date(`${record.end_date}T00:00:00Z`).getTime();
+    if (Number.isNaN(start) || Number.isNaN(end) || end < start) return null;
+    return Math.max(1, Math.round((end - start) / 86400000));
+  })();
+  const parts = [`Du ${formatDay(record.start_date)} au ${formatDay(record.end_date)}`];
+  if (days) parts.push(`${days} jour${days > 1 ? "s" : ""}`);
+  if (record.baby_seat) parts.push("Siège bébé");
+  return parts.join(" · ");
+}
+
+function transferDetails(record) {
+  return [
+    `${formatDay(record.transfer_date)}${record.transfer_time ? ` à ${record.transfer_time}` : ""}`,
+    record.zone_label || "Destination non précisée",
+    record.direction || null,
+    record.passengers ? `${record.passengers} passager${record.passengers > 1 ? "s" : ""}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+// Prévient l'agence par e-mail après chaque paiement confirmé.
+export async function sendBookingNotification(base44, type, record) {
+  const isTransfer = type === "transfert";
+
+  await base44.integrations.Core.SendEmail({
+    to: ADMIN_EMAIL,
+    template_name: "NouvelleReservation",
+    category: "transactional",
+    variables: {
+      titre: isTransfer ? "Nouveau transfert payé" : "Nouvelle location payée",
+      nom: record.full_name || "—",
+      telephone: record.phone || "—",
+      vehicule: record.vehicle_label || "—",
+      details: isTransfer ? transferDetails(record) : rentalDetails(record),
+      montant: formatAmount(record.amount_total),
+      reference: record.id || "—",
+      lien: isTransfer ? `${APP_URL}/admin/transferts` : `${APP_URL}/admin/reservations`,
+    },
+  });
+}
