@@ -57,6 +57,7 @@ export async function sendBookingNotification(base44, type, record) {
       montant_label: paid ? "Montant payé" : "Montant à payer",
       nom: record.full_name || "—",
       telephone: record.phone || "—",
+      email: record.email || "—",
       vehicule: record.vehicle_label || "—",
       details: isTransfer ? transferDetails(record) : rentalDetails(record),
       montant: formatAmount(record.amount_total),

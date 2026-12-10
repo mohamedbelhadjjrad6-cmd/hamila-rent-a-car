@@ -30,6 +30,7 @@ const EMPTY = {
   bags: "1",
   full_name: "",
   phone: "",
+  email: "",
 };
 
 export default function TransferForm({ zones, vehicle = null, eurRate }) {
@@ -71,6 +72,7 @@ export default function TransferForm({ zones, vehicle = null, eurRate }) {
           bags: Number(form.bags),
           full_name: form.full_name.trim(),
           phone: form.phone.trim(),
+          email: form.email.trim(),
         },
       });
 
@@ -174,6 +176,18 @@ export default function TransferForm({ zones, vehicle = null, eurRate }) {
           value={form.phone}
           onChange={(event) => set("phone", event.target.value)}
           placeholder="+216 ..."
+        />
+      </div>
+
+      <div className="flex flex-col gap-2 sm:col-span-2">
+        <Label htmlFor="transfer-email" className="label-mono text-[10px]">E-mail</Label>
+        <Input
+          id="transfer-email"
+          type="email"
+          required
+          value={form.email}
+          onChange={(event) => set("email", event.target.value)}
+          placeholder="vous@exemple.com"
         />
       </div>
 

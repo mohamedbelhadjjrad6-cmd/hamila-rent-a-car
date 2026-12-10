@@ -77,6 +77,14 @@ export default function TransferList({ transfers }) {
                 >
                   {transfer.phone}
                 </a>
+                {transfer.email ? (
+                  <a
+                    href={`mailto:${transfer.email}`}
+                    className="block truncate text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {transfer.email}
+                  </a>
+                ) : null}
               </div>
 
               <div className="w-[150px]">

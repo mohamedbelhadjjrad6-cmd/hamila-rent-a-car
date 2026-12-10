@@ -16,6 +16,7 @@ const Input = z.object({
   bags: z.number().int().min(0).max(20).optional(),
   full_name: z.string().min(2).max(120),
   phone: z.string().min(5).max(40),
+  email: z.string().email().max(160),
 });
 
 export const createTransferCheckout = createServerFn({ method: "POST" })
@@ -60,6 +61,7 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
     const transfer = await base44.entities.TransferReservation.create({
       full_name: data.full_name.trim(),
       phone: data.phone.trim(),
+      email: data.email.trim(),
       vehicle_id: vehicle?.id,
       vehicle_label: vehicleLabel || undefined,
       zone_id: zone.id,
