@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import Hero from "@/components/site/Hero";
 import TrustBar from "@/components/site/TrustBar";
 import FleetPreview from "@/components/site/FleetPreview";
+import AgencyBlock from "@/components/site/AgencyBlock";
 import ProcessSection from "@/components/site/ProcessSection";
 import ContactBand from "@/components/site/ContactBand";
 import { listVehicles } from "@/lib/server-fns";
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/_site/")({
       {
         name: "description",
         content:
-          "Trouvez votre voiture idéale en Tunisie. Découvrez notre sélection de véhicules pour tous vos déplacements, avec réservation directe par WhatsApp.",
+          "Louez votre voiture idéale en Tunisie. Découvrez notre sélection de véhicules pour tous vos déplacements, avec réservation en ligne.",
       },
     ],
   }),
@@ -30,6 +31,7 @@ function HomePage() {
       <Hero />
       <TrustBar />
       <FleetPreview vehicles={vehicles} />
+      <AgencyBlock />
       <ProcessSection />
       <ContactBand />
     </>

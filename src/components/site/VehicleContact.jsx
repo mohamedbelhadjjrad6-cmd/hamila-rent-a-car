@@ -15,9 +15,9 @@ export default function VehicleContact({ vehicle, compact = false }) {
         href={whatsappHref(contact.whatsapp, message)}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex h-11 items-center bg-foreground px-6 font-mono text-[11px] uppercase tracking-[0.2em] text-background"
+        className="inline-flex h-11 items-center rounded-full border border-foreground px-6 font-body text-[11px] uppercase tracking-[0.14em] text-foreground"
       >
-        Réserver
+        Infos
       </a>
     );
   }
@@ -28,13 +28,13 @@ export default function VehicleContact({ vehicle, compact = false }) {
         href={whatsappHref(contact.whatsapp, message)}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex h-12 items-center justify-center bg-foreground px-7 font-mono text-[11px] uppercase tracking-[0.2em] text-background transition-opacity hover:opacity-90"
+        className="inline-flex h-12 items-center justify-center rounded-full border border-border px-7 font-body text-[11px] uppercase tracking-[0.14em] text-foreground transition-colors hover:border-foreground"
       >
-        Réserver sur WhatsApp
+        Poser une question sur WhatsApp
       </a>
       <a
         href={telHref(contact.phone)}
-        className="inline-flex h-12 items-center justify-center border border-border px-7 font-mono text-[11px] uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground"
+        className="inline-flex h-12 items-center justify-center rounded-full border border-border px-7 font-body text-[11px] uppercase tracking-[0.14em] text-foreground transition-colors hover:border-foreground"
       >
         Appeler {contact.phone}
       </a>

@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authed/admin/reservations")({
   component: AdminReservations,
 });
 
-const STATUSES = ["nouvelle", "confirmée", "annulée"];
+const STATUSES = ["en attente", "payée", "annulée"];
 
 function formatDay(value) {
   if (!value) return "—";
@@ -42,7 +42,7 @@ function AdminReservations() {
   const setStatus = async (reservation, status) => {
     try {
       await base44.entities.Reservation.update(reservation.id, { status });
-      if (reservation.vehicle_id && status === "confirmée") {
+      if (reservation.vehicle_id && status === "payée") {
         await base44.entities.Vehicle.update(reservation.vehicle_id, { available: false });
       }
       if (reservation.vehicle_id && status === "annulée") {
@@ -50,7 +50,7 @@ function AdminReservations() {
       }
       await router.invalidate();
       toast.success(
-        status === "confirmée" ? "Réservée : la voiture passe en « Loué »" : "Statut mis à jour"
+        status === "payée" ? "Payée : la voiture passe en « Loué »" : "Statut mis à jour"
       );
     } catch (err) {
       toast.error(err?.message || "Mise à jour impossible");
@@ -103,7 +103,7 @@ function AdminReservations() {
 
               <div className="w-[150px]">
                 <Select
-                  value={reservation.status || "nouvelle"}
+                  value={reservation.status || "en attente"}
                   onValueChange={(value) => setStatus(reservation, value)}
                 >
                   <SelectTrigger className="h-9">

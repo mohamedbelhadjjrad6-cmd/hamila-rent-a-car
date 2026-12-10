@@ -47,12 +47,24 @@
       "title": "Si\u00e8ge b\u00e9b\u00e9",
       "default": false
     },
+    "amount_total": {
+      "type": "number",
+      "title": "Montant pay\u00e9 (centimes)"
+    },
+    "currency": {
+      "type": "string",
+      "title": "Devise"
+    },
+    "stripe_session_id": {
+      "type": "string",
+      "title": "Session de paiement"
+    },
     "status": {
       "type": "string",
       "title": "Statut",
       "enum": [
-        "nouvelle",
-        "confirm\u00e9e",
+        "en attente",
+        "pay\u00e9e",
         "annul\u00e9e"
       ],
       "enumColors": [
@@ -60,7 +72,7 @@
         "green",
         "red"
       ],
-      "default": "nouvelle"
+      "default": "en attente"
     }
   },
   "required": [

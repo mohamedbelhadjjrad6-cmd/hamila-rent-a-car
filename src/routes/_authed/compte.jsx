@@ -18,8 +18,8 @@ export const Route = createFileRoute("/_authed/compte")({
 });
 
 const STATUS = {
-  nouvelle: "border-amber-500/40 bg-amber-500/10 text-amber-700",
-  "confirmée": "border-emerald-500/40 bg-emerald-500/10 text-emerald-700",
+  "en attente": "border-amber-500/40 bg-amber-500/10 text-amber-700",
+  "payée": "border-emerald-500/40 bg-emerald-500/10 text-emerald-700",
   "annulée": "border-red-500/40 bg-red-500/10 text-red-700",
 };
 
@@ -99,10 +99,10 @@ function AccountPage() {
                   </div>
                   <span
                     className={`border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] ${
-                      STATUS[reservation.status] || STATUS.nouvelle
+                      STATUS[reservation.status] || STATUS["en attente"]
                     }`}
                   >
-                    {reservation.status || "nouvelle"}
+                    {reservation.status || "en attente"}
                   </span>
                 </div>
               ))}

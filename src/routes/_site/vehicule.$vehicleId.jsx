@@ -79,11 +79,12 @@ function VehiclePage() {
       <div className="mt-14 grid gap-8 border border-border bg-secondary/40 p-6 md:p-10 lg:grid-cols-[1fr_1.2fr]">
         <div>
           <p className="label-mono text-[10px]">Réservation</p>
-          <h2 className="mt-3 font-display text-[clamp(1.6rem,3vw,2.25rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-foreground">
-            Réserver cette voiture
+          <h2 className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.75rem)] font-semibold uppercase leading-[0.95] tracking-[0.01em] text-foreground">
+            Réservez en ligne
           </h2>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Envoyez votre demande : nous confirmons la disponibilité et le tarif par téléphone ou WhatsApp.
+            Choisissez vos dates et vos options, puis validez votre réservation directement ici. Pour toute
+            information, appelez-nous ou écrivez-nous sur WhatsApp.
           </p>
         </div>
         <BookingForm vehicle={vehicle} />

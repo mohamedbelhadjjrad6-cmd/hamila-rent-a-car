@@ -1,52 +1,69 @@
-import { Facebook, Phone } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { telHref, whatsappHref } from "@/lib/contact";
 import { useSiteContact } from "@/lib/SiteContactContext";
 
 export default function ContactBand() {
   const contact = useSiteContact();
 
-  return (
-    <section className="mx-auto w-full max-w-[1440px] px-5 py-16 md:px-10 md:py-24">
-      <div className="grid gap-10 border border-border/70 bg-card/50 px-6 py-12 md:grid-cols-[1.2fr_1fr] md:items-center md:px-14 md:py-16">
-        <div>
-          <p className="label-mono">Contact</p>
-          <h2 className="mt-4 font-display text-[clamp(1.9rem,3.5vw,3rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-foreground">
-            Parlons de votre prochain trajet
-          </h2>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
-            Une question sur un modèle, une durée ou un tarif ? Écrivez-nous sur WhatsApp, nous répondons rapidement.
-          </p>
-        </div>
+  const links = [
+    {
+      label: "WhatsApp",
+      value: contact.phone,
+      href: whatsappHref(contact.whatsapp, "Bonjour HAMILA RENT A CAR, je souhaite des informations."),
+      external: true,
+      highlight: true,
+    },
+    {
+      label: "Téléphone",
+      value: contact.phoneSecondary,
+      href: telHref(contact.phoneSecondary),
+      external: false,
+      highlight: false,
+    },
+    {
+      label: "Facebook",
+      value: "HAMILA Rent a Car",
+      href: contact.facebook,
+      external: true,
+      highlight: false,
+    },
+  ];
 
-        <div className="flex flex-col gap-3">
-          <a
-            href={whatsappHref(contact.whatsapp, "Bonjour HAMILA RENT A CAR, je souhaite louer une voiture.")}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex h-12 items-center justify-center bg-foreground px-7 font-mono text-[11px] uppercase tracking-[0.2em] text-background transition-opacity hover:opacity-90"
-          >
-            WhatsApp
-          </a>
-          <a
-            href={telHref(contact.phone)}
-            className="inline-flex h-12 items-center justify-center gap-2 border border-border font-mono text-[11px] uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground"
-          >
-            <Phone className="h-3.5 w-3.5" /> {contact.phone}
-          </a>
-          <a
-            href={telHref(contact.phoneSecondary)}
-            className="inline-flex h-12 items-center justify-center gap-2 border border-border font-mono text-[11px] uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground"
-          >
-            <Phone className="h-3.5 w-3.5" /> {contact.phoneSecondary}
-          </a>
-          <a
-            href={contact.facebook}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex h-12 items-center justify-center gap-2 border border-border font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
-          >
-            <Facebook className="h-3.5 w-3.5" /> Facebook
-          </a>
+  return (
+    <section className="bg-foreground text-background">
+      <div className="mx-auto w-full max-w-[1440px] px-5 py-16 md:px-10 md:py-24">
+        <p className="font-body text-[10px] uppercase tracking-[0.16em] text-background/45">Contact</p>
+        <h2 className="mt-4 max-w-3xl font-display text-[clamp(2.5rem,6vw,5rem)] font-semibold uppercase leading-[0.92] tracking-[0.01em] text-background">
+          Parlons de votre prochain trajet
+        </h2>
+        <p className="mt-5 max-w-md text-sm leading-relaxed text-background/70">
+          Une question sur un modèle, une durée ou un tarif ? Écrivez-nous sur WhatsApp, nous répondons rapidement.
+        </p>
+
+        <div className="mt-12 grid divide-y divide-background/15 border-t border-background/15 md:grid-cols-3 md:divide-x md:divide-y-0">
+          {links.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              target={link.external ? "_blank" : undefined}
+              rel={link.external ? "noreferrer" : undefined}
+              className="group flex items-center justify-between gap-4 px-0 py-6 md:px-8 md:py-8"
+            >
+              <span>
+                <span className="block font-body text-[10px] uppercase tracking-[0.16em] text-background/45">
+                  {link.label}
+                </span>
+                <span
+                  className={`mt-2 block font-display text-[clamp(1.5rem,2.6vw,2.25rem)] font-medium leading-none tracking-[0.01em] text-background transition-colors group-hover:text-brand ${
+                    link.highlight ? "underline decoration-brand decoration-2 underline-offset-8" : ""
+                  }`}
+                >
+                  {link.value}
+                </span>
+              </span>
+              <ArrowUpRight className="h-5 w-5 shrink-0 text-background/50 transition-colors group-hover:text-brand" />
+            </a>
+          ))}
         </div>
       </div>
     </section>

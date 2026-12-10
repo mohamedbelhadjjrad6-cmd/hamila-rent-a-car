@@ -8,51 +8,42 @@ export default function VehicleCard({ vehicle }) {
   const price = formatDT(vehicle.price_per_day);
 
   return (
-    <Link
-      to="/vehicule/$vehicleId"
-      params={{ vehicleId: vehicle.id }}
-      className="group flex flex-col border border-border/70 bg-card/40 transition-colors hover:border-foreground/40"
-    >
-      <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
+    <Link to="/vehicule/$vehicleId" params={{ vehicleId: vehicle.id }} className="group flex flex-col">
+      <div className="relative overflow-hidden rounded-md bg-secondary">
         {photo ? (
           <Image
             src={photo}
             alt={title}
-            className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04]"
+            className={`aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] ${
+              vehicle.available ? "" : "opacity-60"
+            }`}
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center">
+          <div className="flex aspect-[4/3] w-full items-center justify-center">
             <span className="label-mono text-[10px]">Photo à venir</span>
           </div>
         )}
-        <span
-          className={
-            vehicle.available
-              ? "absolute left-4 top-4 border border-foreground/30 bg-background/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground"
-              : "absolute left-4 top-4 border border-border bg-background/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground"
-          }
-        >
+        <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-background/95 px-3 py-1 font-body text-[10px] uppercase tracking-[0.14em] text-foreground">
+          <span
+            className={`h-2 w-2 rounded-full ${vehicle.available ? "bg-brand" : "bg-muted-foreground"}`}
+          />
           {vehicle.available ? "Disponible" : "Loué"}
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="font-display text-lg font-medium tracking-[-0.01em] text-foreground">{title}</h3>
-        <p className="label-mono mt-2 text-[10px]">{specsLine(vehicle) || "Non renseigné"}</p>
-        {vehicle.description ? (
-          <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-            {vehicle.description}
-          </p>
-        ) : null}
-        <div className="mt-auto flex items-end justify-between border-t border-border/70 pt-4">
-          <span className="font-display text-xl font-medium tracking-[-0.02em] text-foreground">
-            {price || "Non renseigné"}
-            {price && <span className="label-mono ml-2 text-[10px]">/ jour</span>}
-          </span>
-          <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground transition-colors group-hover:text-foreground">
-            Détails
-          </span>
-        </div>
+      <h3 className="mt-5 font-display text-[clamp(1.6rem,2.6vw,2.25rem)] font-semibold uppercase leading-none tracking-[0.01em] text-foreground">
+        {title}
+      </h3>
+      <p className="mt-2 font-body text-sm text-muted-foreground">{specsLine(vehicle) || "Non renseigné"}</p>
+
+      <div className="mt-5 flex items-end justify-between gap-4 border-t border-border pt-4">
+        <span className="font-display text-[2rem] font-bold leading-none text-foreground">
+          {price || "Sur demande"}
+          {price && <span className="ml-2 font-body text-[10px] uppercase tracking-[0.14em] text-muted-foreground">/ jour</span>}
+        </span>
+        <span className="font-body text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors group-hover:text-foreground">
+          Détails →
+        </span>
       </div>
     </Link>
   );
