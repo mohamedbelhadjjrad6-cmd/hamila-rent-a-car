@@ -30,7 +30,7 @@ const EMPTY = {
   phone: "",
 };
 
-export default function TransferForm({ zones }) {
+export default function TransferForm({ zones, vehicle }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const startCheckout = useServerFn(createTransferCheckout);
@@ -59,6 +59,7 @@ export default function TransferForm({ zones }) {
     try {
       const result = await startCheckout({
         data: {
+          vehicle_id: vehicle.id,
           zone_id: form.zone_id,
           direction: form.direction,
           transfer_date: form.transfer_date,
@@ -83,6 +84,10 @@ export default function TransferForm({ zones }) {
 
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+      <p className="label-mono text-[10px] sm:col-span-2">
+        Voiture : {vehicle.brand} {vehicle.model} · {vehicle.plate}
+      </p>
+
       <div className="flex flex-col gap-2 sm:col-span-2">
         <Label className="label-mono text-[10px]">Destination</Label>
         <Select value={form.zone_id} onValueChange={(value) => set("zone_id", value)}>

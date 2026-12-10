@@ -10,6 +10,14 @@
       "type": "string",
       "title": "T\u00e9l\u00e9phone"
     },
+    "vehicle_id": {
+      "type": "string",
+      "title": "Identifiant du v\u00e9hicule"
+    },
+    "vehicle_label": {
+      "type": "string",
+      "title": "V\u00e9hicule"
+    },
     "zone_id": {
       "type": "string",
       "title": "Identifiant de la destination"

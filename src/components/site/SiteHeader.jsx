@@ -8,7 +8,6 @@ import { useAuth } from "@/lib/AuthContext";
 const NAV = [
   { label: "Accueil", to: "/" },
   { label: "Catalogue", to: "/catalogue" },
-  { label: "Transfert aéroport", to: "/transfert" },
   { label: "Contact", to: "/contact" },
 ];
 

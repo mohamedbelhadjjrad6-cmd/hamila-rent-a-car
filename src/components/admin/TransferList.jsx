@@ -54,6 +54,9 @@ export default function TransferList({ transfers }) {
                 <p className="font-display text-base font-medium text-foreground">
                   {transfer.zone_label || "Transfert"} · {transfer.direction}
                 </p>
+                {transfer.vehicle_label ? (
+                  <p className="mt-1 text-[11px] text-muted-foreground">{transfer.vehicle_label}</p>
+                ) : null}
                 <p className="label-mono mt-1 text-[10px]">
                   {formatDay(transfer.transfer_date)} {transfer.transfer_time} ·{" "}
                   {transfer.passengers || 1} passager{(transfer.passengers || 1) > 1 ? "s" : ""}

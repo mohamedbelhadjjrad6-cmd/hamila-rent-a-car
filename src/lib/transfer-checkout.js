@@ -6,6 +6,7 @@ const CURRENCY = "eur";
 const DIRECTIONS = ["arrivée", "départ", "aller-retour"];
 
 const Input = z.object({
+  vehicle_id: z.string().min(1).max(80),
   zone_id: z.string().min(1).max(80),
   direction: z.enum(DIRECTIONS),
   transfer_date: z.string().min(8).max(20),
@@ -32,10 +33,17 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
     }
 
     const base44 = context.getBase44();
-    const zone = await base44.entities.TransferZone.get(data.zone_id);
+    const [zone, vehicle] = await Promise.all([
+      base44.entities.TransferZone.get(data.zone_id),
+      base44.entities.Vehicle.get(data.vehicle_id),
+    ]);
     if (!zone || typeof zone.price !== "number" || zone.price <= 0) {
       throw new Error("Le tarif de ce transfert n'est pas encore renseigné.");
     }
+    if (!vehicle || vehicle.available === false) {
+      throw new Error("Cette voiture est louée : choisissez une voiture disponible.");
+    }
+    const vehicleLabel = `${vehicle.brand ?? ""} ${vehicle.model ?? ""}`.trim();
 
     const trips = data.direction === "aller-retour" ? 2 : 1;
     const amount = Math.round(zone.price * trips * 100);
@@ -43,6 +51,8 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
     const transfer = await base44.entities.TransferReservation.create({
       full_name: data.full_name.trim(),
       phone: data.phone.trim(),
+      vehicle_id: vehicle.id,
+      vehicle_label: vehicleLabel,
       zone_id: zone.id,
       zone_label: zone.name,
       direction: data.direction,
@@ -57,13 +67,13 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
     const params = new URLSearchParams();
     params.set("mode", "payment");
     params.set("success_url", `${appUrl}/transfert/succes?session_id={CHECKOUT_SESSION_ID}`);
-    params.set("cancel_url", `${appUrl}/transfert`);
+    params.set("cancel_url", `${appUrl}/vehicule/${vehicle.id}`);
     params.set("line_items[0][quantity]", "1");
     params.set("line_items[0][price_data][currency]", CURRENCY);
     params.set("line_items[0][price_data][unit_amount]", String(amount));
     params.set(
       "line_items[0][price_data][product_data][name]",
-      `Transfert aéroport — ${zone.name} (${data.direction})`
+      `Transfert aéroport ${vehicleLabel} — ${zone.name} (${data.direction})`
     );
     params.set("metadata[transfer_reservation_id]", transfer.id);
     params.set("metadata[base44_app_id]", APP_ID);

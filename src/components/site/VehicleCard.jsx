@@ -35,6 +35,11 @@ export default function VehicleCard({ vehicle }) {
         {title}
       </h3>
       <p className="mt-2 font-body text-sm text-muted-foreground">{specsLine(vehicle) || "Non renseigné"}</p>
+      {vehicle.available ? (
+        <p className="mt-2 font-body text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+          Transfert aéroport possible
+        </p>
+      ) : null}
 
       <div className="mt-5 flex items-end justify-between gap-4 border-t border-border pt-4">
         <span className="font-display text-[2rem] font-bold leading-none text-foreground">

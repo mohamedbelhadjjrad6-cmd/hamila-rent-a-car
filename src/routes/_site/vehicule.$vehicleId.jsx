@@ -1,28 +1,32 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { getVehicle } from "@/lib/server-fns";
+import { getVehicle, listTransferZones } from "@/lib/server-fns";
 import VehicleGallery from "@/components/site/VehicleGallery";
 import SpecGrid from "@/components/site/SpecGrid";
 import VehicleContact from "@/components/site/VehicleContact";
 import BookingForm from "@/components/site/BookingForm";
+import TransferForm from "@/components/site/TransferForm";
 import { formatDT, vehicleTitle } from "@/lib/vehicle-format";
 
 export const Route = createFileRoute("/_site/vehicule/$vehicleId")({
   loader: async ({ params }) => {
-    const vehicle = await getVehicle({ data: { id: params.vehicleId } });
+    const [vehicle, zones] = await Promise.all([
+      getVehicle({ data: { id: params.vehicleId } }),
+      listTransferZones(),
+    ]);
     if (!vehicle) throw notFound();
-    return vehicle;
+    return { vehicle, zones };
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: `${vehicleTitle(loaderData)} — HAMILA RENT A CAR` },
-      { name: "description", content: `Location de ${vehicleTitle(loaderData)} en Tunisie — tarif journalier et disponibilité.` },
+      { title: `${vehicleTitle(loaderData?.vehicle)} — HAMILA RENT A CAR` },
+      { name: "description", content: `Location de ${vehicleTitle(loaderData?.vehicle)} en Tunisie — tarif journalier et disponibilité.` },
     ],
   }),
   component: VehiclePage,
 });
 
 function VehiclePage() {
-  const vehicle = Route.useLoaderData();
+  const { vehicle, zones } = Route.useLoaderData();
   const title = vehicleTitle(vehicle);
   const price = formatDT(vehicle.price_per_day);
 
@@ -87,17 +91,35 @@ function VehiclePage() {
             réservée immédiatement.
           </p>
           <p className="mt-5 max-w-sm text-xs leading-relaxed text-muted-foreground">
-            Transfert aéroport avec chauffeur : service séparé, réservé à part.
+            {vehicle.available
+              ? "Cette même voiture peut aussi venir vous chercher à l'aéroport, avec chauffeur."
+              : "Cette voiture est actuellement louée : le transfert aéroport sera possible dès son retour."}
           </p>
-          <Link
-            to="/transfert"
-            className="label-mono mt-2 inline-block text-[10px] underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
-          >
-            Réserver un transfert aéroport
-          </Link>
         </div>
         <BookingForm vehicle={vehicle} />
       </div>
+
+      {vehicle.available ? (
+        <div id="transfert" className="mt-8 border border-border bg-card/40 p-6 md:p-10">
+          <p className="label-mono text-[10px]">Avec cette voiture</p>
+          <h2 className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.75rem)] font-semibold uppercase leading-[0.95] tracking-[0.01em] text-foreground">
+            Transfert aéroport avec chauffeur
+          </h2>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
+            Même voiture, mêmes informations : choisissez votre destination, la date et l'heure, puis payez en ligne.
+          </p>
+          <div className="mt-6">
+            {zones.length > 0 ? (
+              <TransferForm zones={zones} vehicle={vehicle} />
+            ) : (
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Les tarifs de transfert arrivent bientôt. Contactez-nous sur WhatsApp pour organiser votre transfert dès
+                maintenant.
+              </p>
+            )}
+          </div>
+        </div>
+      ) : null}
 
       <div className="mt-14">
         <p className="label-mono text-[10px]">Caractéristiques</p>
