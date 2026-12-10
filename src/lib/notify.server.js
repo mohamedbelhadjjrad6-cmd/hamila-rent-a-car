@@ -8,9 +8,10 @@ function formatDay(value) {
   return date.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
 }
 
-function formatAmount(cents) {
-  if (typeof cents !== "number") return "—";
-  return `${(cents / 100).toFixed(2).replace(".", ",")} €`;
+function formatAmount(amount, currency) {
+  if (typeof amount !== "number") return "—";
+  if (currency === "TND") return `${(amount / 1000).toFixed(2).replace(".", ",")} DT`;
+  return `${(amount / 100).toFixed(2).replace(".", ",")} €`;
 }
 
 function rentalDetails(record) {
@@ -60,7 +61,7 @@ export async function sendBookingNotification(base44, type, record) {
       email: record.email || "—",
       vehicule: record.vehicle_label || "—",
       details: isTransfer ? transferDetails(record) : rentalDetails(record),
-      montant: formatAmount(record.amount_total),
+      montant: formatAmount(record.amount_total, record.currency),
       reference: record.id || "—",
       lien: isTransfer ? `${APP_URL}/admin/transferts` : `${APP_URL}/admin/reservations`,
     },

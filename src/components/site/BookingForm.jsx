@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { createReservationCheckout } from "@/lib/reservation-checkout";
 import { formatDT } from "@/lib/vehicle-format";
-import { formatEurFromDT } from "@/lib/currency";
 
 const EMPTY = {
   full_name: "",
@@ -15,9 +15,10 @@ const EMPTY = {
   start_date: "",
   end_date: "",
   baby_seat: false,
+  payment_method: "dinars",
 };
 
-export default function BookingForm({ vehicle, eurRate }) {
+export default function BookingForm({ vehicle }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const startCheckout = useServerFn(createReservationCheckout);
@@ -34,7 +35,7 @@ export default function BookingForm({ vehicle, eurRate }) {
 
   const total =
     days > 0 && typeof vehicle.price_per_day === "number" ? days * vehicle.price_per_day : null;
-  const totalEur = total ? formatEurFromDT(total, eurRate) : null;
+  const isCash = form.payment_method === "especes";
 
   const submit = async (event) => {
     event.preventDefault();
@@ -60,13 +61,15 @@ export default function BookingForm({ vehicle, eurRate }) {
           start_date: form.start_date,
           end_date: form.end_date,
           baby_seat: form.baby_seat,
+          payment_method: form.payment_method,
         },
       });
 
+      const target = new URL(result.url, window.location.origin).toString();
       if (checkoutTab) {
-        checkoutTab.location.replace(result.url);
+        checkoutTab.location.replace(target);
       } else {
-        window.location.assign(result.url);
+        window.location.assign(target);
       }
     } catch (err) {
       checkoutTab?.close();
@@ -123,6 +126,24 @@ export default function BookingForm({ vehicle, eurRate }) {
         Siège bébé (gratuit, avec la voiture)
       </label>
 
+      <div className="flex flex-col gap-3 sm:col-span-2">
+        <Label className="label-mono text-[10px]">Paiement</Label>
+        <RadioGroup
+          value={form.payment_method}
+          onValueChange={(value) => set("payment_method", value)}
+          className="grid gap-2 sm:grid-cols-2"
+        >
+          <label className="flex cursor-pointer items-center gap-3 border border-border bg-background/70 p-4 text-sm text-foreground">
+            <RadioGroupItem value="dinars" />
+            En ligne en dinars (TND)
+          </label>
+          <label className="flex cursor-pointer items-center gap-3 border border-border bg-background/70 p-4 text-sm text-foreground">
+            <RadioGroupItem value="especes" />
+            Espèces à l'agence
+          </label>
+        </RadioGroup>
+      </div>
+
       <div className="flex items-end justify-between gap-4 border-t border-border pt-4 sm:col-span-2">
         <span className="label-mono text-[10px]">
           {days > 0 ? `${days} jour${days > 1 ? "s" : ""} de location` : "Choisissez vos dates"}
@@ -131,11 +152,9 @@ export default function BookingForm({ vehicle, eurRate }) {
           <span className="block font-display text-[1.75rem] font-bold leading-none text-foreground">
             {total ? formatDT(total) : "Tarif sur demande"}
           </span>
-          {totalEur ? (
-            <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-              soit {totalEur} débités
-            </span>
-          ) : null}
+          <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+            {isCash ? "à régler en espèces à l'agence" : "à payer en dinars (TND)"}
+          </span>
         </span>
       </div>
 
@@ -145,11 +164,12 @@ export default function BookingForm({ vehicle, eurRate }) {
           disabled={saving || !total}
           className="h-12 w-full rounded-full px-7 font-body text-[11px] uppercase tracking-[0.14em] sm:w-auto"
         >
-          {saving ? "Redirection vers le paiement…" : "Payer et réserver"}
+          {saving ? "Redirection vers le paiement…" : isCash ? "Réserver et payer à l'agence" : "Payer et réserver"}
         </Button>
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-          Le paiement se fait en ligne, de façon sécurisée, et le montant est débité en euros (EUR). La voiture est
-          bloquée dès le paiement confirmé.
+          {isCash
+            ? "Votre demande est enregistrée sans paiement en ligne : le montant se règle en espèces à l'agence lors de la remise du véhicule."
+            : "Le paiement en ligne se fait en dinars tunisiens (TND), par carte bancaire, e-DINAR ou wallet Konnect. La voiture est bloquée dès le paiement confirmé."}
         </p>
       </div>
     </form>

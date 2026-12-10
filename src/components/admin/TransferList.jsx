@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { formatEurFromCents } from "@/lib/currency";
+import { formatAmountByCurrency } from "@/lib/currency";
 
 const STATUSES = ["en attente", "payée", "annulée"];
 
@@ -64,7 +64,7 @@ export default function TransferList({ transfers }) {
                 </p>
                 {typeof transfer.amount_total === "number" ? (
                   <p className="mt-1 text-[11px] font-medium text-foreground">
-                    {formatEurFromCents(transfer.amount_total)}
+                    {formatAmountByCurrency(transfer.amount_total, transfer.currency)}
                   </p>
                 ) : null}
               </div>

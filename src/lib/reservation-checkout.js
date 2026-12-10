@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { dtToEurCents, resolveEurRate } from "@/lib/currency";
+import { dtToEurCents, dtToMillimes, resolveEurRate } from "@/lib/currency";
 
 const APP_ID = "6b127c1d98adf92949e4c93a";
-const CURRENCY = "eur";
+const PAYMENT_METHODS = ["dinars", "especes", "euros"];
 
 const Input = z.object({
   vehicle_id: z.string().min(1).max(80),
@@ -12,6 +12,7 @@ const Input = z.object({
   start_date: z.string().min(8).max(20),
   end_date: z.string().min(8).max(20),
   baby_seat: z.boolean().optional(),
+  payment_method: z.enum(PAYMENT_METHODS).default("dinars"),
 });
 
 function countDays(startDate, endDate) {
@@ -32,11 +33,6 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
       throw new Error("Paiement indisponible pour le moment. Réessayez plus tard.");
     }
 
-    const secretKey = secrets.get("STRIPE_SECRET_KEY");
-    if (!secretKey) {
-      throw new Error("Le paiement en ligne n'est pas encore configuré.");
-    }
-
     const base44 = context.getBase44();
     const vehicle = await base44.entities.Vehicle.get(data.vehicle_id);
 
@@ -48,14 +44,43 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
       throw new Error("Le tarif de ce véhicule n'est pas encore renseigné.");
     }
 
-    const settingsPage = await base44.entities.SiteSettings.list({ limit: 1 });
-    const rate = resolveEurRate((settingsPage?.items ?? [])[0]);
     const amountDT = vehicle.price_per_day * days;
-    const amount = dtToEurCents(amountDT, rate);
+    const label = [vehicle.brand, vehicle.model].filter(Boolean).join(" ") || "Véhicule";
+    const inDinars = data.payment_method === "dinars";
+    const isCash = data.payment_method === "especes";
+
+    let amount;
+    let currency;
+    if (inDinars || isCash) {
+      amount = dtToMillimes(amountDT);
+      currency = "TND";
+    } else {
+      const settingsPage = await base44.entities.SiteSettings.list({ limit: 1 });
+      const rate = resolveEurRate((settingsPage?.items ?? [])[0]);
+      amount = dtToEurCents(amountDT, rate);
+      currency = "EUR";
+    }
     if (amount < 50) {
       throw new Error("Le montant à payer est trop faible. Vérifiez le tarif du véhicule.");
     }
-    const label = [vehicle.brand, vehicle.model].filter(Boolean).join(" ") || "Véhicule";
+
+    // Clés vérifiées avant de créer la réservation, pour ne pas laisser de demande orpheline.
+    let konnectKey = null;
+    let konnectWallet = null;
+    let stripeKey = null;
+    if (inDinars) {
+      konnectKey = secrets.get("KONNECT_API_KEY");
+      konnectWallet = secrets.get("KONNECT_WALLET_ID");
+      if (!konnectKey || !konnectWallet) {
+        throw new Error("Le paiement en dinars n'est pas encore configuré.");
+      }
+    }
+    if (!inDinars && !isCash) {
+      stripeKey = secrets.get("STRIPE_SECRET_KEY");
+      if (!stripeKey) {
+        throw new Error("Le paiement par carte en euros n'est pas encore configuré.");
+      }
+    }
 
     const reservation = await base44.entities.Reservation.create({
       vehicle_id: vehicle.id,
@@ -66,16 +91,49 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
       end_date: data.end_date,
       baby_seat: data.baby_seat === true,
       amount_total: amount,
-      currency: CURRENCY.toUpperCase(),
+      currency,
+      payment_method: data.payment_method,
       status: "en attente",
     });
+
+    const serviceRole = context.getBase44().asServiceRole;
+    const notify = async () => {
+      try {
+        const { sendBookingNotification } = await import("@/lib/notify.server");
+        await sendBookingNotification(serviceRole, "location", reservation);
+      } catch (error) {
+        console.error("E-mail de notification location", error?.message);
+      }
+    };
+
+    if (isCash) {
+      await notify();
+      return { url: "/reservation/succes?mode=especes" };
+    }
+
+    if (inDinars) {
+      const { initKonnectPayment } = await import("@/lib/konnect.server");
+      const payment = await initKonnectPayment({
+        apiKey: konnectKey,
+        walletId: konnectWallet,
+        amount,
+        description: `Location ${label} — ${days} jour${days > 1 ? "s" : ""}`,
+        orderId: `location:${reservation.id}`,
+        fullName: data.full_name,
+        phone: data.phone,
+        webhookUrl: `${appUrl}/api/public-routes/konnect-webhook`,
+      });
+      await serviceRole.entities.Reservation.update(reservation.id, { payment_ref: payment.paymentRef });
+      await notify();
+      return { url: payment.payUrl };
+    }
 
     const params = new URLSearchParams();
     params.set("mode", "payment");
     params.set("success_url", `${appUrl}/reservation/succes?session_id={CHECKOUT_SESSION_ID}`);
     params.set("cancel_url", `${appUrl}/vehicule/${vehicle.id}`);
     params.set("line_items[0][quantity]", "1");
-    params.set("line_items[0][price_data][currency]", CURRENCY);
+    params.set("line_items[0][price_data][currency]", "eur");
     params.set("line_items[0][price_data][unit_amount]", String(amount));
     params.set(
       "line_items[0][price_data][product_data][name]",
@@ -89,7 +147,7 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
     const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${secretKey}`,
+        Authorization: `Bearer ${stripeKey}`,
         "Content-Type": "application/x-www-form-urlencoded",
         "Idempotency-Key": `reservation-${reservation.id}`,
         "Stripe-Version": "2025-10-29.clover",
@@ -103,15 +161,8 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
       throw new Error(session?.error?.message || "Le paiement n'a pas pu être lancé.");
     }
 
-    const serviceRole = context.getBase44().asServiceRole;
     await serviceRole.entities.Reservation.update(reservation.id, { stripe_session_id: session.id });
-
-    try {
-      const { sendBookingNotification } = await import("@/lib/notify.server");
-      await sendBookingNotification(serviceRole, "location", reservation);
-    } catch (error) {
-      console.error("E-mail de notification location", error?.message);
-    }
+    await notify();
 
     return { url: session.url };
   });

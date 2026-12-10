@@ -24,3 +24,19 @@ export function formatEurFromDT(amountDT, rate) {
   const cents = dtToEurCents(amountDT, rate);
   return cents > 0 ? formatEurFromCents(cents) : null;
 }
+
+// Montant en DT → millimes (1 DT = 1000 millimes), utilisé pour le paiement Konnect.
+export function dtToMillimes(amountDT) {
+  const value = Number(amountDT);
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  return Math.round(value * 1000);
+}
+
+// Affiche un montant selon la devise enregistrée sur la réservation (TND en millimes, sinon euros en centimes).
+export function formatAmountByCurrency(amount, currency) {
+  if (typeof amount !== "number" || Number.isNaN(amount)) return null;
+  if (currency === "TND") {
+    return `${new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount / 1000)} DT`;
+  }
+  return formatEurFromCents(amount);
+}

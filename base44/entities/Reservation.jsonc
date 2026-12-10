@@ -47,9 +47,27 @@
       "title": "Si\u00e8ge b\u00e9b\u00e9",
       "default": false
     },
+    "payment_method": {
+      "type": "string",
+      "title": "Moyen de paiement",
+      "enum": [
+        "dinars",
+        "especes",
+        "euros"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow",
+        "gray"
+      ]
+    },
+    "payment_ref": {
+      "type": "string",
+      "title": "R\u00e9f\u00e9rence de paiement en ligne"
+    },
     "amount_total": {
       "type": "number",
-      "title": "Montant pay\u00e9 (centimes)"
+      "title": "Montant (millimes TND ou centimes EUR)"
     },
     "currency": {
       "type": "string",

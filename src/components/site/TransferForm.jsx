@@ -11,9 +11,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { createTransferCheckout } from "@/lib/transfer-checkout";
 import { formatDT } from "@/lib/vehicle-format";
-import { formatEurFromDT } from "@/lib/currency";
 
 const DIRECTIONS = [
   { value: "arrivée", label: "Arrivée (aéroport → destination)" },
@@ -31,9 +31,10 @@ const EMPTY = {
   full_name: "",
   phone: "",
   email: "",
+  payment_method: "dinars",
 };
 
-export default function TransferForm({ zones, vehicle = null, eurRate }) {
+export default function TransferForm({ zones, vehicle = null }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const startCheckout = useServerFn(createTransferCheckout);
@@ -43,7 +44,7 @@ export default function TransferForm({ zones, vehicle = null, eurRate }) {
   const zone = zones.find((item) => item.id === form.zone_id) || null;
   const trips = form.direction === "aller-retour" ? 2 : 1;
   const total = zone && typeof zone.price === "number" ? zone.price * trips : null;
-  const totalEur = total ? formatEurFromDT(total, eurRate) : null;
+  const isCash = form.payment_method === "especes";
 
   const submit = async (event) => {
     event.preventDefault();
@@ -73,13 +74,15 @@ export default function TransferForm({ zones, vehicle = null, eurRate }) {
           full_name: form.full_name.trim(),
           phone: form.phone.trim(),
           email: form.email.trim(),
+          payment_method: form.payment_method,
         },
       });
 
+      const target = new URL(result.url, window.location.origin).toString();
       if (checkoutTab) {
-        checkoutTab.location.replace(result.url);
+        checkoutTab.location.replace(target);
       } else {
-        window.location.assign(result.url);
+        window.location.assign(target);
       }
     } catch (err) {
       checkoutTab?.close();
@@ -202,6 +205,24 @@ export default function TransferForm({ zones, vehicle = null, eurRate }) {
         />
       </div>
 
+      <div className="flex flex-col gap-3 sm:col-span-2">
+        <Label className="label-mono text-[10px]">Paiement</Label>
+        <RadioGroup
+          value={form.payment_method}
+          onValueChange={(value) => set("payment_method", value)}
+          className="grid gap-2 sm:grid-cols-2"
+        >
+          <label className="flex cursor-pointer items-center gap-3 border border-border bg-background/70 p-4 text-sm text-foreground">
+            <RadioGroupItem value="dinars" />
+            En ligne en dinars (TND)
+          </label>
+          <label className="flex cursor-pointer items-center gap-3 border border-border bg-background/70 p-4 text-sm text-foreground">
+            <RadioGroupItem value="especes" />
+            Espèces à l'agence
+          </label>
+        </RadioGroup>
+      </div>
+
       <div className="flex items-end justify-between gap-4 border-t border-border pt-4 sm:col-span-2">
         <span className="label-mono text-[10px]">
           {zone ? `${zone.name} · ${form.direction}` : "Choisissez une destination"}
@@ -210,11 +231,9 @@ export default function TransferForm({ zones, vehicle = null, eurRate }) {
           <span className="block font-display text-[1.75rem] font-bold leading-none text-foreground">
             {total ? formatDT(total) : "—"}
           </span>
-          {totalEur ? (
-            <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-              soit {totalEur} débités
-            </span>
-          ) : null}
+          <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+            {isCash ? "à régler en espèces à l'agence" : "à payer en dinars (TND)"}
+          </span>
         </span>
       </div>
 
@@ -224,11 +243,12 @@ export default function TransferForm({ zones, vehicle = null, eurRate }) {
           disabled={saving || !total}
           className="h-12 w-full rounded-full px-7 font-body text-[11px] uppercase tracking-[0.14em] sm:w-auto"
         >
-          {saving ? "Redirection vers le paiement…" : "Payer et réserver"}
+          {saving ? "Redirection vers le paiement…" : isCash ? "Réserver et payer à l'agence" : "Payer et réserver"}
         </Button>
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-          Le paiement se fait en ligne, de façon sécurisée, et le montant est débité en euros (EUR). Nous vous
-          contactons pour confirmer l'heure exacte.
+          {isCash
+            ? "Votre transfert est enregistré sans paiement en ligne : le montant se règle en espèces à l'agence."
+            : "Le paiement en ligne se fait en dinars tunisiens (TND), par carte bancaire, e-DINAR ou wallet Konnect. Nous vous contactons pour confirmer l'heure exacte."}
         </p>
       </div>
     </form>
