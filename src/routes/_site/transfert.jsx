@@ -2,8 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import TransferForm from "@/components/site/TransferForm";
 import { getSiteSettings, listTransferZones } from "@/lib/server-fns";
 import { resolveEurRate } from "@/lib/currency";
-import { useSiteContact } from "@/lib/SiteContactContext";
-import { whatsappHref } from "@/lib/contact";
 import { formatDT } from "@/lib/vehicle-format";
 
 export const Route = createFileRoute("/_site/transfert")({
@@ -25,7 +23,6 @@ export const Route = createFileRoute("/_site/transfert")({
 
 function TransferPage() {
   const { zones, eurRate } = Route.useLoaderData();
-  const contact = useSiteContact();
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-5 py-12 md:px-10 md:py-20">
@@ -35,7 +32,7 @@ function TransferPage() {
       </h1>
       <p className="mt-6 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
         Sans location de voiture : réservez uniquement votre transfert. Indiquez la destination, la date et l'heure, le
-        nombre de passagers et de bagages — le tarif est fixe et se règle en ligne.
+        nombre de passagers et de valises — le tarif est fixe et se règle en ligne.
       </p>
 
       <div className="mt-12 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
@@ -49,8 +46,7 @@ function TransferPage() {
               <TransferForm zones={zones} eurRate={eurRate} />
             ) : (
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Les tarifs de transfert arrivent bientôt. Contactez-nous sur WhatsApp pour organiser votre transfert dès
-                maintenant.
+                Les tarifs de transfert arrivent bientôt.
               </p>
             )}
           </div>
@@ -74,17 +70,9 @@ function TransferPage() {
           )}
 
           <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-            Tarif par trajet, véhicule et chauffeur inclus. Un aller-retour correspond à deux trajets.
+            Tarif par trajet, véhicule et chauffeur inclus. Un aller-retour correspond à deux trajets. Indiquez le nombre
+            de passagers et de valises, puis payez en ligne.
           </p>
-
-          <a
-            href={whatsappHref(contact.whatsapp, "Bonjour HAMILA RENT A CAR, je souhaite un transfert aéroport.")}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-6 inline-flex h-11 items-center justify-center border border-border px-6 font-mono text-[11px] uppercase tracking-[0.18em] text-foreground transition-colors hover:border-foreground"
-          >
-            WhatsApp
-          </a>
         </div>
       </div>
     </div>

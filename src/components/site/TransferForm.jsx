@@ -154,7 +154,7 @@ export default function TransferForm({ zones, vehicle = null, eurRate }) {
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="transfer-bags" className="label-mono text-[10px]">Bagages</Label>
+        <Label htmlFor="transfer-bags" className="label-mono text-[10px]">Valises</Label>
         <Input
           id="transfer-bags"
           type="number"

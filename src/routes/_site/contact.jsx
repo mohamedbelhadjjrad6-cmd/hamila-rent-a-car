@@ -74,7 +74,7 @@ function ContactPage() {
         </h2>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Un chauffeur vous attend à l'aéroport. Réservez uniquement votre transfert : destination, date et heure, nombre
-          de passagers et de bagages.
+          de passagers et de valises.
         </p>
         <Link
           to="/transfert"
