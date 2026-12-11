@@ -10,12 +10,18 @@ import {
   verifyPhoneOtp,
 } from "@/lib/phone-otp";
 
-export default function PhoneVerifyField({ idPrefix, phone, onPhoneChange, onVerified }) {
+export default function PhoneVerifyField({
+  idPrefix,
+  phone,
+  onPhoneChange,
+  onVerified,
+  onRequiredChange,
+}) {
   const checkStatus = useServerFn(getPhoneVerificationStatus);
   const sendCode = useServerFn(sendPhoneOtp);
   const verifyCode = useServerFn(verifyPhoneOtp);
 
-  const [enabled, setEnabled] = useState(true);
+  const [enabled, setEnabled] = useState(false);
   const [requestId, setRequestId] = useState("");
   const [code, setCode] = useState("");
   const [verified, setVerified] = useState(false);
@@ -26,7 +32,9 @@ export default function PhoneVerifyField({ idPrefix, phone, onPhoneChange, onVer
     let active = true;
     checkStatus()
       .then((result) => {
-        if (active) setEnabled(Boolean(result?.enabled));
+        if (!active) return;
+        setEnabled(Boolean(result?.enabled));
+        onRequiredChange?.(Boolean(result?.enabled));
       })
       .catch(() => {});
     return () => {
@@ -82,14 +90,7 @@ export default function PhoneVerifyField({ idPrefix, phone, onPhoneChange, onVer
         placeholder="+216 20 444 392"
       />
 
-      {!enabled ? (
-        <p className="text-[11px] leading-relaxed text-destructive">
-          La vérification par SMS n'est pas encore activée. Contactez-nous pour finaliser
-          votre réservation.
-        </p>
-      ) : verified ? (
-        <p className="text-[11px] font-medium text-foreground">Numéro vérifié ✓</p>
-      ) : (
+      {enabled && !verified ? (
         <div className="grid gap-2">
           <Button
             type="button"
@@ -126,7 +127,11 @@ export default function PhoneVerifyField({ idPrefix, phone, onPhoneChange, onVer
             validée qu'après saisie du code.
           </p>
         </div>
-      )}
+      ) : null}
+
+      {enabled && verified ? (
+        <p className="text-[11px] font-medium text-foreground">Numéro vérifié ✓</p>
+      ) : null}
     </div>
   );
 }

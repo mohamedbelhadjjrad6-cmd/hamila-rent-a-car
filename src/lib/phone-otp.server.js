@@ -36,13 +36,10 @@ export async function sendSms(to, body) {
   }
 }
 
-// La vérification par SMS est obligatoire : aucun numéro non confirmé ne réserve.
+// La vérification par SMS est exigée dès que l'envoi est configuré ;
+// sans fournisseur SMS, la réservation reste possible avec un numéro validé.
 export async function assertVerifiedPhone(serviceRole, phone, verificationId) {
-  if (!smsConfigured()) {
-    throw new Error(
-      "La vérification par SMS n'est pas encore activée. Contactez-nous pour finaliser votre réservation."
-    );
-  }
+  if (!smsConfigured()) return;
 
   if (!verificationId) {
     throw new Error("Vérifiez votre numéro de téléphone par SMS avant de réserver.");

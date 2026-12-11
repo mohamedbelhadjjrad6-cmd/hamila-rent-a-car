@@ -29,6 +29,7 @@ const EMPTY = {
 export default function BookingForm({ vehicle, bookings = [] }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
+  const [smsRequired, setSmsRequired] = useState(false);
   const startCheckout = useServerFn(createReservationCheckout);
 
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
@@ -57,7 +58,7 @@ export default function BookingForm({ vehicle, bookings = [] }) {
       toast.error("Numéro de téléphone invalide : indiquez votre vrai numéro (ex. 20 444 392).");
       return;
     }
-    if (!form.phone_verification_id) {
+    if (smsRequired && !form.phone_verification_id) {
       toast.error("Vérifiez votre numéro par SMS avant de réserver.");
       return;
     }
@@ -130,6 +131,7 @@ export default function BookingForm({ vehicle, bookings = [] }) {
           setForm((current) => ({ ...current, phone: value, phone_verification_id: "" }))
         }
         onVerified={(id) => set("phone_verification_id", id)}
+        onRequiredChange={setSmsRequired}
       />
       <div className="flex flex-col gap-2">
         <Label htmlFor="booking-start" className="label-mono text-[10px]">Date de début</Label>
