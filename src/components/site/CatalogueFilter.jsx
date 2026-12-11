@@ -1,5 +1,4 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 
 export const ALL = "all";
 export const SORT_NEW = "new";
@@ -23,6 +22,15 @@ export default function CatalogueFilter({
   const models = unique(
     vehicles.filter((vehicle) => brand === ALL || vehicle.brand === brand).map((vehicle) => vehicle.model)
   );
+
+  const prices = [
+    ...new Set(vehicles.map((vehicle) => vehicle.price_per_day).filter((price) => typeof price === "number" && price > 0)),
+  ].sort((a, b) => a - b);
+  const selectedBudget = String(budget).trim();
+  if (selectedBudget !== "" && !prices.includes(Number(selectedBudget))) {
+    prices.push(Number(selectedBudget));
+    prices.sort((a, b) => a - b);
+  }
 
   return (
     <div className="mt-8 flex flex-wrap items-end gap-4 border border-border/70 bg-card/40 p-4 md:p-5">
@@ -62,13 +70,22 @@ export default function CatalogueFilter({
 
       <div className="flex min-w-[170px] flex-1 flex-col gap-2">
         <span className="label-mono text-[10px]">Mon budget par jour (DT)</span>
-        <Input
-          value={budget}
-          onChange={(event) => onBudgetChange(event.target.value)}
-          inputMode="decimal"
-          placeholder="Ex. 80"
-          className="h-9 rounded-md"
-        />
+        <Select
+          value={selectedBudget === "" ? ALL : selectedBudget}
+          onValueChange={(value) => onBudgetChange(value === ALL ? "" : value)}
+        >
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>Tous les budgets</SelectItem>
+            {prices.map((price) => (
+              <SelectItem key={price} value={String(price)}>
+                Jusqu'à {price} DT / jour
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="flex min-w-[170px] flex-1 flex-col gap-2">
