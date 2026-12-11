@@ -1,12 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { getSiteSettings, getVehicle, getVehicleBookings, listTransferZones } from "@/lib/server-fns";
+import { getSiteSettings, getVehicle, getVehicleBookings } from "@/lib/server-fns";
 import VehicleGallery from "@/components/site/VehicleGallery";
 import SpecGrid from "@/components/site/SpecGrid";
 import VehicleContact from "@/components/site/VehicleContact";
 import BookingForm from "@/components/site/BookingForm";
-import TransferForm from "@/components/site/TransferForm";
 import { formatDT, vehicleTitle } from "@/lib/vehicle-format";
-import { useAuth } from "@/lib/AuthContext";
 
 export const Route = createFileRoute("/_site/vehicule/$vehicleId")({
   validateSearch: (search) => ({
@@ -14,13 +12,12 @@ export const Route = createFileRoute("/_site/vehicule/$vehicleId")({
     end: typeof search.end === "string" && search.end ? search.end : undefined,
   }),
   loader: async ({ params }) => {
-    const [vehicle, zones, bookings] = await Promise.all([
+    const [vehicle, bookings] = await Promise.all([
       getVehicle({ data: { id: params.vehicleId } }),
-      listTransferZones(),
       getVehicleBookings({ data: { id: params.vehicleId } }),
     ]);
     if (!vehicle) throw notFound();
-    return { vehicle, zones, bookings };
+    return { vehicle, bookings };
   },
   head: ({ loaderData }) => ({
     meta: [
@@ -32,10 +29,8 @@ export const Route = createFileRoute("/_site/vehicule/$vehicleId")({
 });
 
 function VehiclePage() {
-  const { vehicle, zones, bookings } = Route.useLoaderData();
+  const { vehicle, bookings } = Route.useLoaderData();
   const { start, end } = Route.useSearch();
-  const { user } = useAuth();
-  const isAdmin = user?.role === "admin";
   const title = vehicleTitle(vehicle);
   const price = formatDT(vehicle.price_per_day);
 
@@ -99,46 +94,9 @@ function VehiclePage() {
             Toutes les informations sont déjà là : choisissez vos dates, indiquez votre nom et payez. La voiture est
             réservée immédiatement.
           </p>
-          <p className="mt-5 max-w-sm text-xs leading-relaxed text-muted-foreground">
-            {vehicle.available
-              ? "Cette même voiture peut aussi venir vous chercher à l'aéroport, avec chauffeur."
-              : "Cette voiture est actuellement louée : le transfert aéroport sera possible dès son retour."}
-          </p>
         </div>
         <BookingForm vehicle={vehicle} bookings={bookings} initialStart={start} initialEnd={end} />
       </div>
-
-      {vehicle.available ? (
-        <div id="transfert" className="mt-8 border border-border bg-card/40 p-6 md:p-10">
-          <p className="label-mono text-[10px]">Avec cette voiture</p>
-          <h2 className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.75rem)] font-semibold uppercase leading-[0.95] tracking-[0.01em] text-foreground">
-            Transfert aéroport avec chauffeur
-          </h2>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            Même voiture, mêmes informations : choisissez votre destination, la date et l'heure, puis payez en ligne.
-          </p>
-          <div className="mt-6">
-            {zones.length > 0 ? (
-              <TransferForm zones={zones} vehicle={vehicle} bookings={bookings} />
-            ) : (
-              <div>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  Les tarifs de transfert arrivent bientôt. Contactez-nous sur WhatsApp pour organiser votre transfert dès
-                  maintenant.
-                </p>
-                {isAdmin ? (
-                  <Link
-                    to="/admin/transferts"
-                    className="mt-4 inline-flex h-11 items-center bg-foreground px-6 font-mono text-[11px] uppercase tracking-[0.2em] text-background"
-                  >
-                    Ajouter mes tarifs
-                  </Link>
-                ) : null}
-              </div>
-            )}
-          </div>
-        </div>
-      ) : null}
 
       <div className="mt-14">
         <p className="label-mono text-[10px]">Caractéristiques</p>
