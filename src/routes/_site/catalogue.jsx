@@ -4,6 +4,7 @@ import { listVehicles, getUnavailableVehicleIds } from "@/lib/server-fns";
 import { countDays, formatDay } from "@/lib/availability";
 import CatalogueFilter, { ALL, SORT_NEW } from "@/components/site/CatalogueFilter";
 import CatalogueGrid from "@/components/site/CatalogueGrid";
+import CatalogueQuickFilters, { EMPTY_QUICK, matchesQuick } from "@/components/site/CatalogueQuickFilters";
 
 export const Route = createFileRoute("/_site/catalogue")({
   staleTime: 0,
@@ -36,13 +37,16 @@ function CataloguePage() {
   const [model, setModel] = useState(ALL);
   const [budget, setBudget] = useState("");
   const [sort, setSort] = useState(SORT_NEW);
+  const [quick, setQuick] = useState(EMPTY_QUICK);
 
   const budgetValue = Number(String(budget).replace(",", "."));
   const hasBudget = String(budget).trim() !== "" && Number.isFinite(budgetValue) && budgetValue > 0;
   const hasDates = Boolean(start && end);
   const days = hasDates ? countDays(start, end) : 0;
 
-  const filtered = vehicles.filter(
+  const matchingQuick = vehicles.filter((vehicle) => matchesQuick(vehicle, quick));
+
+  const filtered = matchingQuick.filter(
     (vehicle) =>
       (brand === ALL || vehicle.brand === brand) &&
       (model === ALL || vehicle.model === model) &&
@@ -84,8 +88,13 @@ function CataloguePage() {
         </div>
       ) : null}
 
+      <CatalogueQuickFilters
+        quick={quick}
+        onToggle={(key) => setQuick((current) => ({ ...current, [key]: !current[key] }))}
+      />
+
       <CatalogueFilter
-        vehicles={vehicles}
+        vehicles={matchingQuick}
         brand={brand}
         model={model}
         budget={budget}
@@ -110,7 +119,9 @@ function CataloguePage() {
         days={days}
         start={start}
         end={end}
-        isFiltered={brand !== ALL || model !== ALL || hasBudget || hasDates}
+        isFiltered={
+          brand !== ALL || model !== ALL || hasBudget || hasDates || Object.values(quick).some(Boolean)
+        }
       />
     </div>
   );
