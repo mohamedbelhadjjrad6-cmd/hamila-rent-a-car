@@ -10,18 +10,12 @@ import {
   verifyPhoneOtp,
 } from "@/lib/phone-otp";
 
-export default function PhoneVerifyField({
-  idPrefix,
-  phone,
-  onPhoneChange,
-  onVerified,
-  onRequiredChange,
-}) {
+export default function PhoneVerifyField({ idPrefix, phone, onPhoneChange, onVerified }) {
   const checkStatus = useServerFn(getPhoneVerificationStatus);
   const sendCode = useServerFn(sendPhoneOtp);
   const verifyCode = useServerFn(verifyPhoneOtp);
 
-  const [enabled, setEnabled] = useState(false);
+  const [enabled, setEnabled] = useState(true);
   const [requestId, setRequestId] = useState("");
   const [code, setCode] = useState("");
   const [verified, setVerified] = useState(false);
@@ -32,9 +26,7 @@ export default function PhoneVerifyField({
     let active = true;
     checkStatus()
       .then((result) => {
-        if (!active) return;
-        setEnabled(Boolean(result?.enabled));
-        onRequiredChange?.(Boolean(result?.enabled));
+        if (active) setEnabled(Boolean(result?.enabled));
       })
       .catch(() => {});
     return () => {
@@ -90,7 +82,14 @@ export default function PhoneVerifyField({
         placeholder="+216 20 444 392"
       />
 
-      {enabled && !verified ? (
+      {!enabled ? (
+        <p className="text-[11px] leading-relaxed text-destructive">
+          La vérification par SMS n'est pas encore activée. Contactez-nous pour finaliser
+          votre réservation.
+        </p>
+      ) : verified ? (
+        <p className="text-[11px] font-medium text-foreground">Numéro vérifié ✓</p>
+      ) : (
         <div className="grid gap-2">
           <Button
             type="button"
@@ -123,14 +122,11 @@ export default function PhoneVerifyField({
             </div>
           ) : null}
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            Un code à 6 chiffres est envoyé par SMS pour confirmer que ce numéro est réel.
+            Un code à 6 chiffres est envoyé par SMS sur ce numéro. La réservation n'est
+            validée qu'après saisie du code.
           </p>
         </div>
-      ) : null}
-
-      {enabled && verified ? (
-        <p className="text-[11px] font-medium text-foreground">Numéro vérifié ✓</p>
-      ) : null}
+      )}
     </div>
   );
 }

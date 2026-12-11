@@ -45,7 +45,6 @@ const EMPTY = {
 export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
-  const [smsRequired, setSmsRequired] = useState(false);
   const startCheckout = useServerFn(createTransferCheckout);
 
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
@@ -68,7 +67,7 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
       toast.error("Numéro de téléphone invalide : indiquez votre vrai numéro (ex. 20 444 392).");
       return;
     }
-    if (smsRequired && !form.phone_verification_id) {
+    if (!form.phone_verification_id) {
       toast.error("Vérifiez votre numéro par SMS avant de réserver.");
       return;
     }
@@ -213,7 +212,6 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
           setForm((current) => ({ ...current, phone: value, phone_verification_id: "" }))
         }
         onVerified={(id) => set("phone_verification_id", id)}
-        onRequiredChange={setSmsRequired}
       />
 
       <div className="flex flex-col gap-2 sm:col-span-2">
