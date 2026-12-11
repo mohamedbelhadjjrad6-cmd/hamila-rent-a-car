@@ -10,13 +10,11 @@ import { createReservationCheckout } from "@/lib/reservation-checkout";
 import { formatDT } from "@/lib/vehicle-format";
 import { findConflict, formatDay } from "@/lib/availability";
 import IdentityFields from "@/components/site/IdentityFields";
-import PhoneVerifyField from "@/components/site/PhoneVerifyField";
 import { normalizeCin, normalizePhone } from "@/lib/identity";
 
 const EMPTY = {
   full_name: "",
   phone: "",
-  phone_verification_id: "",
   cin: "",
   id_card_uri: "",
   id_card_name: "",
@@ -29,7 +27,6 @@ const EMPTY = {
 export default function BookingForm({ vehicle, bookings = [] }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
-  const [smsRequired, setSmsRequired] = useState(false);
   const startCheckout = useServerFn(createReservationCheckout);
 
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
@@ -56,10 +53,6 @@ export default function BookingForm({ vehicle, bookings = [] }) {
     }
     if (!normalizePhone(form.phone)) {
       toast.error("Numéro de téléphone invalide : indiquez votre vrai numéro (ex. 20 444 392).");
-      return;
-    }
-    if (smsRequired && !form.phone_verification_id) {
-      toast.error("Vérifiez votre numéro par SMS avant de réserver.");
       return;
     }
     if (!normalizeCin(form.cin)) {
@@ -89,7 +82,6 @@ export default function BookingForm({ vehicle, bookings = [] }) {
           vehicle_id: vehicle.id,
           full_name: form.full_name.trim(),
           phone: form.phone.trim(),
-          phone_verification_id: form.phone_verification_id || undefined,
           cin: form.cin,
           id_card_uri: form.id_card_uri,
           start_date: form.start_date,
@@ -124,15 +116,16 @@ export default function BookingForm({ vehicle, bookings = [] }) {
           placeholder="Votre nom"
         />
       </div>
-      <PhoneVerifyField
-        idPrefix="booking"
-        phone={form.phone}
-        onPhoneChange={(value) =>
-          setForm((current) => ({ ...current, phone: value, phone_verification_id: "" }))
-        }
-        onVerified={(id) => set("phone_verification_id", id)}
-        onRequiredChange={setSmsRequired}
-      />
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="booking-phone" className="label-mono text-[10px]">Téléphone</Label>
+        <Input
+          id="booking-phone"
+          required
+          value={form.phone}
+          onChange={(event) => set("phone", event.target.value)}
+          placeholder="+216 20 444 392"
+        />
+      </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="booking-start" className="label-mono text-[10px]">Date de début</Label>
         <Input

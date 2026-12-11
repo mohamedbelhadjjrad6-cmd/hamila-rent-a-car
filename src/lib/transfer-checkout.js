@@ -17,7 +17,6 @@ const Input = z.object({
   bags: z.number().int().min(0).max(20).optional(),
   full_name: z.string().min(2).max(120),
   phone: z.string().min(5).max(40),
-  phone_verification_id: z.string().max(80).optional(),
   cin: z.string().regex(/^\d{8}$/),
   id_card_uri: z.string().min(10).max(400),
   email: z.string().email().max(160),
@@ -102,9 +101,6 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
     if (!phone) {
       throw new Error("Numéro de téléphone invalide : indiquez un vrai numéro tunisien à 8 chiffres.");
     }
-
-    const { assertVerifiedPhone } = await import("@/lib/phone-otp.server");
-    await assertVerifiedPhone(serviceRole, phone, data.phone_verification_id);
 
     const { verifyIdCard } = await import("@/lib/id-verify.server");
     await verifyIdCard(serviceRole, { id_card_uri: data.id_card_uri, cin: data.cin });
