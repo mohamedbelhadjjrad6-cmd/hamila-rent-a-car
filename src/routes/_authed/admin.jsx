@@ -20,15 +20,16 @@ function AdminLayout() {
   if (user?.role !== "admin") {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-6">
-        <div className="max-w-md border border-border/70 bg-card/40 p-8 text-center">
-          <p className="label-mono text-[10px]">Accès restreint</p>
-          <p className="mt-4 font-display text-2xl font-medium tracking-[-0.02em] text-foreground">
-            Cet espace est réservé à l'administrateur.
-          </p>
-          <p className="mt-3 text-sm text-muted-foreground">
+        <div className="max-w-md rounded-xl border border-border bg-card p-8 text-center">
+          <p className="text-[13px] font-medium text-muted-foreground">Accès restreint</p>
+          <p className="mt-3 text-[20px] font-semibold text-primary">Cet espace est réservé à l'administrateur.</p>
+          <p className="mt-2 text-[14px] text-muted-foreground">
             Connectez-vous avec le compte administrateur de HAMILA RENT A CAR pour gérer le catalogue.
           </p>
-          <Link to="/" className="mt-6 inline-flex h-11 items-center bg-foreground px-6 font-mono text-[11px] uppercase tracking-[0.2em] text-background">
+          <Link
+            to="/"
+            className="mt-6 inline-flex h-11 items-center rounded-[10px] bg-primary px-5 text-[14px] font-semibold text-primary-foreground"
+          >
             Retour au site
           </Link>
         </div>
@@ -37,41 +38,49 @@ function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border/70">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-5 md:px-10">
-          <div className="flex items-baseline gap-3">
-            <span className="font-display text-lg font-semibold tracking-[-0.02em] text-foreground">HAMILA</span>
-            <span className="label-mono text-[10px]">Administration</span>
+    <div className="min-h-screen bg-[#F3F1EC] lg:flex">
+      <aside className="bg-primary text-primary-foreground lg:sticky lg:top-0 lg:h-screen lg:w-[248px] lg:shrink-0">
+        <div className="flex items-center justify-between gap-4 px-5 py-4 lg:flex-col lg:items-stretch lg:px-5 lg:py-6">
+          <div className="flex items-baseline gap-2">
+            <span className="font-display text-[20px] font-medium leading-none tracking-[-0.01em] text-primary-foreground">
+              HAMILA
+            </span>
+            <span className="text-[12px] text-primary-foreground/60">Admin</span>
           </div>
 
-          <nav className="flex items-center gap-6">
+          <nav className="flex flex-wrap items-center gap-1 lg:mt-8 lg:flex-col lg:items-stretch lg:gap-0.5">
             {NAV.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className="label-mono text-[10px] transition-colors hover:text-foreground"
-                activeProps={{ className: "!text-foreground" }}
+                className="rounded-md px-3 py-2 text-[14px] font-medium text-primary-foreground/70 transition-colors hover:bg-white/6 hover:text-primary-foreground lg:border-l-[3px] lg:border-transparent lg:rounded-none lg:px-4 lg:py-2.5"
+                activeProps={{ className: "bg-white/10 text-primary-foreground lg:border-brand" }}
                 activeOptions={{ exact: item.to === "/admin" }}
               >
                 {item.label}
               </Link>
             ))}
-            <Link to="/" className="label-mono text-[10px] transition-colors hover:text-foreground">
+          </nav>
+
+          <div className="flex items-center gap-3 lg:mt-auto lg:flex-col lg:items-stretch lg:gap-1 lg:border-t lg:border-white/12 lg:pt-4">
+            <Link
+              to="/"
+              className="rounded-md px-3 py-2 text-[14px] text-primary-foreground/70 transition-colors hover:text-primary-foreground lg:px-4"
+            >
               Voir le site
             </Link>
             <button
               type="button"
               onClick={() => logout()}
-              className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground"
+              className="rounded-md px-3 py-2 text-left text-[14px] text-primary-foreground/70 transition-colors hover:text-primary-foreground lg:px-4"
             >
               Déconnexion
             </button>
-          </nav>
+          </div>
         </div>
-      </header>
+      </aside>
 
-      <main className="mx-auto w-full max-w-[1440px] px-5 py-10 md:px-10">
+      <main className="admin-ui min-w-0 flex-1 px-5 py-8 md:px-8 md:py-10">
         <Outlet />
       </main>
     </div>

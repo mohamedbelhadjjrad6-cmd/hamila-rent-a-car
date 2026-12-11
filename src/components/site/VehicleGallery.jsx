@@ -27,9 +27,9 @@ function VideoFrame({ url, title }) {
       href={url}
       target="_blank"
       rel="noreferrer"
-      className="flex h-full w-full items-center justify-center bg-foreground text-background"
+      className="flex h-full w-full items-center justify-center bg-primary text-primary-foreground"
     >
-      <span className="font-mono text-[11px] uppercase tracking-[0.2em]">Ouvrir la vidéo</span>
+      <span className="text-[14px] font-semibold">Ouvrir la vidéo</span>
     </a>
   );
 }
@@ -44,15 +44,15 @@ export default function VehicleGallery({ photos = [], videos = [], title }) {
 
   if (!items.length) {
     return (
-      <div className="flex aspect-[4/3] w-full items-center justify-center border border-border/70 bg-secondary">
-        <span className="label-mono text-[10px]">Photo à venir</span>
+      <div className="flex aspect-[3/2] w-full items-center justify-center rounded-[20px] bg-muted">
+        <span className="text-[14px] text-muted-foreground">Photo à venir</span>
       </div>
     );
   }
 
   return (
     <div>
-      <div className="relative aspect-[4/3] w-full overflow-hidden border border-border/70 bg-secondary">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-muted sm:aspect-[3/2]">
         {current.type === "photo" ? (
           <Image src={current.url} alt={title} className="h-full w-full object-cover" />
         ) : (
@@ -61,8 +61,8 @@ export default function VehicleGallery({ photos = [], videos = [], title }) {
       </div>
 
       {items.length > 1 && (
-        <div className="mt-3 grid grid-cols-4 gap-3 sm:grid-cols-6">
-          {items.map((item, itemIndex) => {
+        <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
+          {items.slice(0, 5).map((item, itemIndex) => {
             const active = itemIndex === index;
             const thumbnail = item.type === "video" ? videoThumbnail(item.url) : item.url;
 
@@ -71,11 +71,9 @@ export default function VehicleGallery({ photos = [], videos = [], title }) {
                 key={`${item.url}-${itemIndex}`}
                 type="button"
                 onClick={() => setIndex(itemIndex)}
-                className={
-                  active
-                    ? "relative aspect-[4/3] overflow-hidden border border-foreground"
-                    : "relative aspect-[4/3] overflow-hidden border border-border/70 opacity-70 transition-opacity hover:opacity-100"
-                }
+                className={`relative aspect-[3/2] w-[92px] shrink-0 overflow-hidden rounded-xl ${
+                  active ? "ring-2 ring-primary" : "opacity-80 transition-opacity hover:opacity-100"
+                }`}
               >
                 {thumbnail ? (
                   <Image
@@ -84,13 +82,15 @@ export default function VehicleGallery({ photos = [], videos = [], title }) {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <span className="flex h-full w-full items-center justify-center bg-foreground text-background">
+                  <span className="flex h-full w-full items-center justify-center bg-primary text-primary-foreground">
                     <Play className="h-4 w-4" />
                   </span>
                 )}
                 {item.type === "video" && (
-                  <span className="absolute inset-0 flex items-center justify-center bg-foreground/35">
-                    <Play className="h-5 w-5 text-background" />
+                  <span className="absolute inset-0 flex items-center justify-center bg-primary/30">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-card/90">
+                      <Play className="h-3.5 w-3.5 text-primary" />
+                    </span>
                   </span>
                 )}
               </button>

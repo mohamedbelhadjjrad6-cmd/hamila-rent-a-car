@@ -57,14 +57,14 @@ function AccountPage() {
         <div className="mt-10 flex flex-wrap items-center gap-3">
           <Link
             to="/catalogue"
-            className="inline-flex h-11 items-center bg-foreground px-6 font-mono text-[11px] uppercase tracking-[0.2em] text-background"
+            className="inline-flex h-11 items-center rounded-[10px] bg-brand px-5 text-[14px] font-semibold text-brand-foreground transition-colors hover:bg-brand/90"
           >
             Voir les voitures
           </Link>
           <button
             type="button"
             onClick={() => logout()}
-            className="inline-flex h-11 items-center border border-border px-6 font-mono text-[11px] uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground"
+            className="inline-flex h-11 items-center rounded-[10px] border border-primary/25 px-5 text-[14px] font-semibold text-primary transition-colors hover:border-primary"
           >
             Se déconnecter
           </button>
@@ -98,7 +98,7 @@ function AccountPage() {
                     ) : null}
                   </div>
                   <span
-                    className={`border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] ${
+                    className={`inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-semibold ${
                       STATUS[reservation.status] || STATUS["en attente"]
                     }`}
                   >

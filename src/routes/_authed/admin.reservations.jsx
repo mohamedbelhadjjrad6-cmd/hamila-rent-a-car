@@ -60,23 +60,22 @@ function AdminReservations() {
 
   return (
     <div>
-      <p className="label-mono text-[10px]">Gestion</p>
-      <h1 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-foreground">Réservations</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
+      <h1 className="text-[24px] font-semibold text-primary">Réservations</h1>
+      <p className="mt-1 text-[14px] text-muted-foreground">
         {reservations.length} demande{reservations.length > 1 ? "s" : ""} reçue{reservations.length > 1 ? "s" : ""}
       </p>
 
       {reservations.length === 0 ? (
-        <div className="mt-10 border border-border bg-secondary/40 px-6 py-14 text-center">
-          <p className="font-display text-xl font-medium tracking-[-0.02em] text-foreground">Aucune demande pour le moment</p>
-          <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">
+        <div className="mt-6 rounded-xl border border-border bg-card px-6 py-14 text-center">
+          <p className="text-[18px] font-semibold text-primary">Aucune demande pour le moment</p>
+          <p className="mx-auto mt-2 max-w-md text-[14px] text-muted-foreground">
             Les demandes envoyées depuis les fiches véhicules apparaîtront ici.
           </p>
         </div>
       ) : (
-        <div className="mt-8 divide-y divide-border border border-border">
+        <div className="mt-6 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           {reservations.map((reservation) => (
-            <div key={reservation.id} className="flex flex-wrap items-center gap-4 p-4">
+            <div key={reservation.id} className="flex flex-wrap items-center gap-4 p-4 transition-colors hover:bg-[#FAF8F3]">
               <div className="min-w-0 flex-1">
                 <p className="font-display text-base font-medium text-foreground">
                   {reservation.vehicle_label || "Véhicule"}

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
+import { Upload } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -25,11 +26,9 @@ export default function IdentityFields({ idPrefix, value, onChange }) {
   };
 
   return (
-    <div className="grid gap-4 border border-border bg-background/70 p-4 sm:col-span-2">
-      <p className="label-mono text-[10px]">Carte d'identité obligatoire</p>
-
-      <div className="flex flex-col gap-2">
-        <Label htmlFor={`${idPrefix}-cin`} className="label-mono text-[10px]">
+    <div className="grid gap-4 sm:col-span-2">
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={`${idPrefix}-cin`} className="text-[13px] font-medium text-muted-foreground">
           Numéro de la carte d'identité (CIN)
         </Label>
         <Input
@@ -42,11 +41,12 @@ export default function IdentityFields({ idPrefix, value, onChange }) {
             onChange({ cin: event.target.value.replace(/\D/g, "").slice(0, 8) })
           }
           placeholder="8 chiffres"
+          className="h-12 rounded-[10px] border-input text-[15px] focus-visible:ring-2 focus-visible:ring-primary"
         />
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Label className="label-mono text-[10px]">Photo de la carte (recto)</Label>
+      <div className="flex flex-col gap-1.5">
+        <Label className="text-[13px] font-medium text-muted-foreground">Photo de la carte (recto)</Label>
         <input
           ref={fileRef}
           type="file"
@@ -58,8 +58,9 @@ export default function IdentityFields({ idPrefix, value, onChange }) {
           type="button"
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
-          className="inline-flex h-11 items-center justify-center border border-input bg-transparent px-4 text-[11px] uppercase tracking-[0.14em] text-foreground transition-colors hover:bg-accent disabled:opacity-50"
+          className="flex h-24 flex-col items-center justify-center gap-2 rounded-[10px] border border-dashed border-input text-[14px] text-muted-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
         >
+          <Upload className="h-5 w-5" strokeWidth={1.5} />
           {uploading
             ? "Envoi en cours…"
             : value.id_card_uri
@@ -67,9 +68,9 @@ export default function IdentityFields({ idPrefix, value, onChange }) {
               : "Choisir une photo"}
         </button>
         {value.id_card_uri ? (
-          <p className="text-[11px] text-foreground">Carte chargée : {value.id_card_name}</p>
+          <p className="text-[13px] text-primary">Carte chargée : {value.id_card_name}</p>
         ) : null}
-        <p className="text-[11px] leading-relaxed text-muted-foreground">
+        <p className="text-[13px] leading-relaxed text-muted-foreground">
           La photo est vérifiée automatiquement : le numéro saisi doit apparaître sur la carte.
         </p>
       </div>

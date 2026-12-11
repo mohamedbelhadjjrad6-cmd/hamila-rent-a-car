@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -125,9 +124,9 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
       <div className="flex flex-col gap-2 sm:col-span-2">
-        <Label className="label-mono text-[10px]">Destination</Label>
+        <Label className="text-[13px] font-medium text-muted-foreground">Destination</Label>
         <Select value={form.zone_id} onValueChange={(value) => set("zone_id", value)}>
-          <SelectTrigger className="h-11">
+          <SelectTrigger className="h-12 rounded-[10px] border-input text-[15px]">
             <SelectValue placeholder="Choisissez votre destination" />
           </SelectTrigger>
           <SelectContent>
@@ -141,9 +140,9 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
       </div>
 
       <div className="flex flex-col gap-2 sm:col-span-2">
-        <Label className="label-mono text-[10px]">Sens du transfert</Label>
+        <Label className="text-[13px] font-medium text-muted-foreground">Sens du transfert</Label>
         <Select value={form.direction} onValueChange={(value) => set("direction", value)}>
-          <SelectTrigger className="h-11">
+          <SelectTrigger className="h-12 rounded-[10px] border-input text-[15px]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -157,7 +156,7 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="transfer-date" className="label-mono text-[10px]">Date</Label>
+        <Label htmlFor="transfer-date" className="text-[13px] font-medium text-muted-foreground">Date</Label>
         <Input
           id="transfer-date"
           type="date"
@@ -168,7 +167,7 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="transfer-time" className="label-mono text-[10px]">Heure</Label>
+        <Label htmlFor="transfer-time" className="text-[13px] font-medium text-muted-foreground">Heure</Label>
         <Input
           id="transfer-time"
           type="time"
@@ -179,7 +178,7 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="transfer-passengers" className="label-mono text-[10px]">Passagers</Label>
+        <Label htmlFor="transfer-passengers" className="text-[13px] font-medium text-muted-foreground">Passagers</Label>
         <Input
           id="transfer-passengers"
           type="number"
@@ -191,7 +190,7 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="transfer-bags" className="label-mono text-[10px]">Valises</Label>
+        <Label htmlFor="transfer-bags" className="text-[13px] font-medium text-muted-foreground">Valises</Label>
         <Input
           id="transfer-bags"
           type="number"
@@ -204,7 +203,7 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="transfer-phone" className="label-mono text-[10px]">Téléphone</Label>
+        <Label htmlFor="transfer-phone" className="text-[13px] font-medium text-muted-foreground">Téléphone</Label>
         <Input
           id="transfer-phone"
           required
@@ -215,7 +214,7 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
       </div>
 
       <div className="flex flex-col gap-2 sm:col-span-2">
-        <Label htmlFor="transfer-email" className="label-mono text-[10px]">E-mail</Label>
+        <Label htmlFor="transfer-email" className="text-[13px] font-medium text-muted-foreground">E-mail</Label>
         <Input
           id="transfer-email"
           type="email"
@@ -227,7 +226,7 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
       </div>
 
       <div className="flex flex-col gap-2 sm:col-span-2">
-        <Label htmlFor="transfer-name" className="label-mono text-[10px]">Nom et prénom</Label>
+        <Label htmlFor="transfer-name" className="text-[13px] font-medium text-muted-foreground">Nom et prénom</Label>
         <Input
           id="transfer-name"
           required
@@ -244,17 +243,25 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
       />
 
       <div className="flex flex-col gap-3 sm:col-span-2">
-        <Label className="label-mono text-[10px]">Paiement</Label>
+        <Label className="text-[13px] font-medium text-muted-foreground">Paiement</Label>
         <RadioGroup
           value={form.payment_method}
           onValueChange={(value) => set("payment_method", value)}
           className="grid gap-2 sm:grid-cols-2"
         >
-          <label className="flex cursor-pointer items-center gap-3 border border-border bg-background/70 p-4 text-sm text-foreground">
+          <label
+            className={`flex h-14 cursor-pointer items-center gap-3 rounded-[10px] border px-4 text-[15px] transition-colors ${
+              form.payment_method === "dinars" ? "border-primary bg-background" : "border-border bg-card"
+            }`}
+          >
             <RadioGroupItem value="dinars" />
             En ligne en dinars (TND)
           </label>
-          <label className="flex cursor-pointer items-center gap-3 border border-border bg-background/70 p-4 text-sm text-foreground">
+          <label
+            className={`flex h-14 cursor-pointer items-center gap-3 rounded-[10px] border px-4 text-[15px] transition-colors ${
+              form.payment_method === "especes" ? "border-primary bg-background" : "border-border bg-card"
+            }`}
+          >
             <RadioGroupItem value="especes" />
             Espèces à l'agence
           </label>
@@ -269,27 +276,27 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
       ) : null}
 
       <div className="flex items-end justify-between gap-4 border-t border-border pt-4 sm:col-span-2">
-        <span className="label-mono text-[10px]">
+        <span className="text-[13px] font-medium text-muted-foreground">
           {zone ? `${zone.name} · ${form.direction}` : "Choisissez une destination"}
         </span>
         <span className="text-right">
-          <span className="block font-display text-[1.75rem] font-bold leading-none text-foreground">
+          <span className="tnum block text-[28px] font-semibold leading-none text-primary">
             {total ? formatDT(total) : "—"}
           </span>
-          <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+          <span className="mt-1 block text-[13px] text-muted-foreground">
             {isCash ? "à régler en espèces à l'agence" : "à payer en dinars (TND)"}
           </span>
         </span>
       </div>
 
       <div className="sm:col-span-2">
-        <Button
+        <button
           type="submit"
           disabled={saving || !total || Boolean(conflict)}
-          className="h-12 w-full rounded-full px-7 font-body text-[11px] uppercase tracking-[0.14em] sm:w-auto"
+          className="h-12 w-full rounded-[10px] bg-brand text-[15px] font-semibold text-brand-foreground transition-colors hover:bg-brand/90 disabled:pointer-events-none disabled:opacity-50"
         >
           {saving ? "Redirection vers le paiement…" : isCash ? "Réserver et payer à l'agence" : "Payer et réserver"}
-        </Button>
+        </button>
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
           {isCash
             ? "Votre transfert est enregistré sans paiement en ligne : le montant se règle en espèces à l'agence."

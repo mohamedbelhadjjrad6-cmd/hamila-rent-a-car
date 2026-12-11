@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Check } from "lucide-react";
 
 export const Route = createFileRoute("/_site/transfert_/succes")({
   validateSearch: (search) => ({ mode: typeof search.mode === "string" ? search.mode : undefined }),
@@ -6,35 +7,79 @@ export const Route = createFileRoute("/_site/transfert_/succes")({
   component: TransferSuccess,
 });
 
+const STEPS = [
+  { title: "Nous vous contactons", text: "Nous confirmons l'heure exacte et le point de rendez-vous." },
+  { title: "Le chauffeur vous attend", text: "Votre chauffeur vous accueille à l'aéroport ou à l'adresse indiquée." },
+  { title: "Bon voyage", text: "Le tarif est fixe : aucun supplément à l'arrivée." },
+];
+
 function TransferSuccess() {
   const { mode } = Route.useSearch();
   const isCash = mode === "especes";
 
   return (
-    <div className="mx-auto w-full max-w-[900px] px-5 py-20 md:px-10 md:py-28">
-      <p className="label-mono text-[10px]">{isCash ? "Transfert enregistré" : "Paiement reçu"}</p>
-      <h1 className="mt-4 font-display text-[clamp(2.4rem,6vw,4.5rem)] font-semibold uppercase leading-[0.92] tracking-[0.01em] text-foreground">
-        {isCash ? "Merci, votre transfert est enregistré" : "Merci, votre transfert est réservé"}
-      </h1>
-      <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
-        {isCash
-          ? "Votre transfert est enregistré. Le montant se règle en espèces à l'agence : nous vous contactons pour confirmer l'heure et le point de rendez-vous."
-          : "Votre paiement a bien été pris en compte. Le chauffeur est réservé : nous vous contactons pour confirmer l'heure et le point de rendez-vous à l'aéroport."}
-      </p>
+    <div className="mx-auto w-full max-w-[1440px] px-5 py-16 md:px-10 md:py-24 lg:px-16">
+      <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-5">
+          <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#DCEEE4]">
+            <Check className="h-7 w-7 text-[#2F7D5B]" strokeWidth={1.5} />
+          </span>
+          <h1 className="mt-6 font-display text-[clamp(2rem,4vw,3.25rem)] font-medium leading-[1.1] tracking-[-0.02em] text-primary">
+            {isCash ? "Votre transfert est enregistré" : "Votre transfert est réservé"}
+          </h1>
+          <p className="mt-4 max-w-md text-[17px] leading-relaxed text-muted-foreground">
+            {isCash
+              ? "Le montant se règle en espèces à l'agence. Nous vous contactons pour confirmer l'heure et le point de rendez-vous."
+              : "Votre paiement a bien été pris en compte. Le chauffeur est réservé : nous vous contactons pour confirmer le rendez-vous à l'aéroport."}
+          </p>
 
-      <div className="mt-10 flex flex-wrap gap-3">
-        <Link
-          to="/"
-          className="inline-flex h-12 items-center rounded-full bg-primary px-7 font-body text-[11px] uppercase tracking-[0.14em] text-primary-foreground"
-        >
-          Retour à l'accueil
-        </Link>
-        <Link
-          to="/catalogue"
-          className="inline-flex h-12 items-center rounded-full border border-border px-7 font-body text-[11px] uppercase tracking-[0.14em] text-foreground transition-colors hover:border-foreground"
-        >
-          Voir le catalogue
-        </Link>
+          <div className="mt-10 border-l border-border pl-6">
+            {STEPS.map((step, index) => (
+              <div key={step.title} className="relative pb-8 last:pb-0">
+                <span className="absolute -left-[34px] top-0 flex h-4 w-4 items-center justify-center rounded-full bg-brand" />
+                <p className="text-[16px] font-semibold text-primary">
+                  {index + 1}. {step.title}
+                </p>
+                <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">{step.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-7">
+          <div className="rounded-[20px] border border-border bg-card p-6 md:p-8">
+            <p className="text-[13px] font-medium text-muted-foreground">Récapitulatif</p>
+            <div className="mt-4 divide-y divide-border border-t border-border">
+              <div className="flex items-center justify-between gap-4 py-4">
+                <span className="text-[14px] text-muted-foreground">Statut</span>
+                <span className="inline-flex items-center rounded-full bg-[#F3E4C4] px-3 py-1 text-[12px] font-semibold text-[#8A5A12]">
+                  {isCash ? "En attente" : "Payée"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-4 py-4">
+                <span className="text-[14px] text-muted-foreground">Paiement</span>
+                <span className="text-[15px] font-semibold text-primary">
+                  {isCash ? "Espèces à l'agence" : "En ligne (TND)"}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                to="/"
+                className="inline-flex h-12 items-center rounded-[10px] bg-brand px-6 text-[15px] font-semibold text-brand-foreground transition-colors hover:bg-brand/90"
+              >
+                Retour à l'accueil
+              </Link>
+              <Link
+                to="/catalogue"
+                className="inline-flex h-12 items-center rounded-[10px] border border-primary/25 px-6 text-[15px] font-semibold text-primary transition-colors hover:border-primary"
+              >
+                Voir le catalogue
+              </Link>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

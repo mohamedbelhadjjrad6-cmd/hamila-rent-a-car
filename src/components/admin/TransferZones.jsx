@@ -85,7 +85,7 @@ export default function TransferZones({ zones }) {
             placeholder="80"
           />
         </div>
-        <Button type="submit" disabled={saving} className="h-9 rounded-none px-5 font-mono text-[11px] uppercase tracking-[0.18em]">
+        <Button type="submit" disabled={saving} className="h-11 rounded-[10px] bg-brand px-5 text-[14px] font-semibold text-brand-foreground hover:bg-brand/90">
           {saving ? "…" : "Ajouter"}
         </Button>
       </form>

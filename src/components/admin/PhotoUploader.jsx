@@ -48,14 +48,14 @@ export default function PhotoUploader({ photos, onChange }) {
                 <button
                   type="button"
                   onClick={() => setMain(url)}
-                  className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
+                  className="text-[12px] font-semibold text-muted-foreground transition-colors hover:text-primary"
                 >
                   {index === 0 ? "Principale" : "Définir"}
                 </button>
                 <button
                   type="button"
                   onClick={() => remove(url)}
-                  className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-destructive"
+                  className="text-[12px] font-semibold text-muted-foreground transition-colors hover:text-destructive"
                 >
                   Retirer
                 </button>

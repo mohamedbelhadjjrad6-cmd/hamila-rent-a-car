@@ -126,7 +126,7 @@ function SettingsPage() {
           </div>
         </div>
 
-        <Button type="submit" disabled={saving} className="h-11 rounded-none px-7 font-mono text-[11px] uppercase tracking-[0.2em]">
+        <Button type="submit" disabled={saving} className="h-11 rounded-[10px] bg-brand px-6 text-[14px] font-semibold text-brand-foreground hover:bg-brand/90">
           {saving ? "Enregistrement…" : "Enregistrer"}
         </Button>
       </form>

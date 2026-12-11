@@ -5,6 +5,7 @@ import { listVehicles } from "@/lib/server-fns";
 import { formatDT, vehicleTitle } from "@/lib/vehicle-format";
 import { Image } from "@/components/ui/image";
 import { Switch } from "@/components/ui/switch";
+import { Plus } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -44,94 +45,112 @@ function AdminCatalogue() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="label-mono text-[10px]">Gestion</p>
-          <h1 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-foreground">Catalogue</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <h1 className="text-[24px] font-semibold text-primary">Catalogue</h1>
+          <p className="mt-1 text-[14px] text-muted-foreground">
             {vehicles.length} véhicule{vehicles.length > 1 ? "s" : ""} enregistré{vehicles.length > 1 ? "s" : ""}
           </p>
         </div>
         <Link
           to="/admin/vehicules/nouveau"
-          className="inline-flex h-11 items-center bg-foreground px-6 font-mono text-[11px] uppercase tracking-[0.2em] text-background"
+          className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-brand px-5 text-[14px] font-semibold text-brand-foreground transition-colors hover:bg-brand/90"
         >
+          <Plus className="h-4 w-4" strokeWidth={1.5} />
           Ajouter un véhicule
         </Link>
       </div>
 
       {vehicles.length === 0 ? (
-        <div className="mt-10 border border-border/70 bg-card/40 px-6 py-14 text-center">
-          <p className="font-display text-xl font-medium tracking-[-0.02em] text-foreground">Aucun véhicule pour le moment</p>
-          <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground">
+        <div className="mt-6 rounded-xl border border-border bg-card px-6 py-14 text-center">
+          <p className="text-[18px] font-semibold text-primary">Aucun véhicule pour le moment</p>
+          <p className="mx-auto mt-2 max-w-md text-[14px] text-muted-foreground">
             Ajoutez votre première voiture avec ses photos et ses informations. Elle apparaîtra immédiatement sur le site.
           </p>
         </div>
       ) : (
-        <div className="mt-8 divide-y divide-border/70 border border-border/70">
-          {vehicles.map((vehicle) => (
-            <div key={vehicle.id} className="flex flex-wrap items-center gap-4 p-4 md:flex-nowrap">
-              <div className="h-16 w-24 shrink-0 overflow-hidden border border-border/70 bg-secondary">
-                {vehicle.photos?.[0] ? (
-                  <Image src={vehicle.photos[0]} alt={vehicleTitle(vehicle)} className="h-full w-full object-cover" />
-                ) : (
-                  <div className="flex h-full items-center justify-center">
-                    <span className="label-mono text-[8px]">Sans photo</span>
+        <div className="mt-6 overflow-hidden rounded-xl border border-border bg-card">
+          <div className="hidden grid-cols-[1fr_140px_170px_150px] gap-4 border-b border-border bg-[#F8F6F1] px-4 py-3 text-[12px] font-semibold text-muted-foreground md:grid">
+            <span>Véhicule</span>
+            <span>Tarif / jour</span>
+            <span>Disponibilité</span>
+            <span className="text-right">Actions</span>
+          </div>
+          <div className="divide-y divide-border">
+            {vehicles.map((vehicle) => (
+              <div
+                key={vehicle.id}
+                className="flex flex-wrap items-center gap-4 px-4 py-3 transition-colors hover:bg-[#FAF8F3] md:grid md:grid-cols-[1fr_140px_170px_150px] md:flex-nowrap"
+              >
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <div className="h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
+                    {vehicle.photos?.[0] ? (
+                      <Image src={vehicle.photos[0]} alt={vehicleTitle(vehicle)} className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="flex h-full items-center justify-center">
+                        <span className="text-[11px] text-muted-foreground">Sans photo</span>
+                      </div>
+                    )}
                   </div>
-                )}
+                  <div className="min-w-0">
+                    <p className="truncate text-[14px] font-semibold text-primary">{vehicleTitle(vehicle)}</p>
+                    <p className="mt-0.5 truncate text-[13px] text-muted-foreground">
+                      {vehicle.plate || "Immatriculation non renseignée"}
+                      {vehicle.year ? ` · ${vehicle.year}` : ""}
+                    </p>
+                  </div>
+                </div>
+
+                <p className="tnum text-[14px] font-semibold text-primary">{formatDT(vehicle.price_per_day) ?? "—"}</p>
+
+                <div className="flex items-center gap-2">
+                  <Switch
+                    checked={Boolean(vehicle.available)}
+                    disabled={busyId === vehicle.id}
+                    onCheckedChange={() => toggleAvailability(vehicle)}
+                  />
+                  <span
+                    className={`inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-semibold ${
+                      vehicle.available ? "bg-[#DCEEE4] text-[#2F7D5B]" : "bg-[#ECEAE4] text-[#5E6773]"
+                    }`}
+                  >
+                    {vehicle.available ? "Disponible" : "Loué"}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 md:justify-end">
+                  <Link
+                    to="/admin/vehicules/$vehicleId"
+                    params={{ vehicleId: vehicle.id }}
+                    className="rounded-md px-3 py-2 text-[13px] font-semibold text-primary transition-colors hover:bg-muted"
+                  >
+                    Modifier
+                  </Link>
+
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <button
+                        type="button"
+                        className="rounded-md px-3 py-2 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-destructive"
+                      >
+                        Supprimer
+                      </button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Supprimer ce véhicule ?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          {vehicleTitle(vehicle)} sera définitivement retiré du catalogue, avec ses photos.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Annuler</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => remove(vehicle)}>Supprimer</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
               </div>
-
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-display text-base font-medium text-foreground">{vehicleTitle(vehicle)}</p>
-                <p className="label-mono mt-1 text-[10px]">
-                  {vehicle.plate || "Immatriculation non renseignée"}
-                  {vehicle.year ? ` · ${vehicle.year}` : ""}
-                </p>
-              </div>
-
-              <p className="w-28 font-display text-sm text-foreground">{formatDT(vehicle.price_per_day) ?? "—"}</p>
-
-              <div className="flex items-center gap-2">
-                <Switch
-                  checked={Boolean(vehicle.available)}
-                  disabled={busyId === vehicle.id}
-                  onCheckedChange={() => toggleAvailability(vehicle)}
-                />
-                <span className="label-mono text-[9px]">{vehicle.available ? "Disponible" : "Loué"}</span>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <Link
-                  to="/admin/vehicules/$vehicleId"
-                  params={{ vehicleId: vehicle.id }}
-                  className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  Modifier
-                </Link>
-
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <button
-                      type="button"
-                      className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-destructive"
-                    >
-                      Supprimer
-                    </button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Supprimer ce véhicule ?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        {vehicleTitle(vehicle)} sera définitivement retiré du catalogue, avec ses photos.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Annuler</AlertDialogCancel>
-                      <AlertDialogAction onClick={() => remove(vehicle)}>Supprimer</AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       )}
     </div>

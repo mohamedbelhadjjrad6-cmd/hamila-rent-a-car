@@ -224,7 +224,7 @@ export default function VehicleForm({ vehicle }) {
       {error && <p className="border border-destructive/60 bg-destructive/10 px-4 py-3 text-sm text-foreground">{error}</p>}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={saving} className="h-11 rounded-none px-7 font-mono text-[11px] uppercase tracking-[0.2em]">
+        <Button type="submit" disabled={saving} className="h-11 rounded-[10px] bg-brand px-6 text-[14px] font-semibold text-brand-foreground hover:bg-brand/90">
           {saving ? "Enregistrement…" : vehicle?.id ? "Enregistrer les modifications" : "Ajouter le véhicule"}
         </Button>
         <Button type="button" variant="outline" className="h-11 rounded-none px-7" onClick={() => navigate({ to: "/admin" })}>

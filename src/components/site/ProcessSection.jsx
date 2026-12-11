@@ -19,22 +19,19 @@ const STEPS = [
 export default function ProcessSection() {
   return (
     <section className="border-t border-border">
-      <div className="mx-auto w-full max-w-[1440px] px-5 py-16 md:px-10 md:py-24">
-        <p className="label-mono text-[10px]">Comment ça marche</p>
-        <h2 className="mt-4 max-w-3xl font-display text-[clamp(2.5rem,5vw,4.5rem)] font-semibold uppercase leading-[0.92] tracking-[0.01em] text-foreground">
+      <div className="mx-auto w-full max-w-[1440px] px-5 py-16 md:px-10 md:py-28 lg:px-16">
+        <h2 className="max-w-2xl font-display text-[clamp(2rem,3.4vw,3.25rem)] font-medium leading-[1.1] tracking-[-0.02em] text-primary">
           Une location simple, sans détour
         </h2>
 
-        <div className="mt-12 grid gap-px bg-border md:grid-cols-3">
+        <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
           {STEPS.map((step) => (
-            <div key={step.number} className="group bg-background px-5 py-10 md:px-8 md:py-12">
-              <p className="outline-number font-display text-[clamp(4rem,9vw,7rem)] font-bold leading-none transition-colors duration-300 group-hover:text-brand group-hover:[-webkit-text-stroke:0]">
+            <div key={step.number} className="border-t border-border pt-6">
+              <p className="font-display text-[44px] font-medium leading-none tracking-[-0.02em] text-brand">
                 {step.number}
               </p>
-              <h3 className="mt-6 font-display text-[clamp(1.6rem,2.4vw,2.25rem)] font-semibold uppercase leading-none tracking-[0.01em] text-foreground">
-                {step.title}
-              </h3>
-              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+              <h3 className="mt-4 text-[20px] font-semibold text-primary">{step.title}</h3>
+              <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-muted-foreground">{step.text}</p>
             </div>
           ))}
         </div>

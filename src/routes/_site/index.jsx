@@ -31,19 +31,13 @@ function HomePage() {
   return (
     <>
       <Hero />
-      <section className="mx-auto w-full max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
-        <p className="label-mono text-[10px]">Disponibilité</p>
-        <h2 className="mt-4 max-w-2xl font-display text-[clamp(1.9rem,3.6vw,2.9rem)] font-semibold uppercase leading-[0.95] tracking-[0.01em] text-foreground">
-          Quand voulez-vous rouler ?
-        </h2>
-        <div className="mt-7 md:mt-9">
-          <SearchBar />
-        </div>
-      </section>
-      <TrustBar />
+      <div className="relative z-10 mx-auto -mt-8 w-full max-w-[1440px] px-5 md:-mt-14 md:px-10 lg:px-16">
+        <SearchBar />
+      </div>
       <FleetPreview vehicles={vehicles} />
-      <AgencyBlock />
+      <TrustBar />
       <ProcessSection />
+      <AgencyBlock />
       <FaqSection />
       <ContactBand />
     </>
