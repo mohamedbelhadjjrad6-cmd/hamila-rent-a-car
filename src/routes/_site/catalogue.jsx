@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { listVehicles, getUnavailableVehicleIds } from "@/lib/server-fns";
 import { countDays, formatDay } from "@/lib/availability";
-import CatalogueFilter, { ALL } from "@/components/site/CatalogueFilter";
+import CatalogueFilter, { ALL, SORT_NEW } from "@/components/site/CatalogueFilter";
 import CatalogueGrid from "@/components/site/CatalogueGrid";
 
 export const Route = createFileRoute("/_site/catalogue")({
@@ -35,6 +35,7 @@ function CataloguePage() {
   const [brand, setBrand] = useState(ALL);
   const [model, setModel] = useState(ALL);
   const [budget, setBudget] = useState("");
+  const [sort, setSort] = useState(SORT_NEW);
 
   const budgetValue = Number(String(budget).replace(",", "."));
   const hasBudget = String(budget).trim() !== "" && Number.isFinite(budgetValue) && budgetValue > 0;
@@ -48,6 +49,15 @@ function CataloguePage() {
       (!hasBudget || (typeof vehicle.price_per_day === "number" && vehicle.price_per_day <= budgetValue)) &&
       (!hasDates || !unavailable.includes(vehicle.id))
   );
+
+  const sorted =
+    sort === SORT_NEW
+      ? filtered
+      : [...filtered].sort((a, b) => {
+          const priceA = typeof a.price_per_day === "number" ? a.price_per_day : Number.POSITIVE_INFINITY;
+          const priceB = typeof b.price_per_day === "number" ? b.price_per_day : Number.POSITIVE_INFINITY;
+          return sort === "price-asc" ? priceA - priceB : priceB - priceA;
+        });
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
@@ -79,12 +89,14 @@ function CataloguePage() {
         brand={brand}
         model={model}
         budget={budget}
+        sort={sort}
         onBrandChange={(value) => {
           setBrand(value);
           setModel(ALL);
         }}
         onModelChange={setModel}
         onBudgetChange={setBudget}
+        onSortChange={setSort}
       />
 
       {hasBudget ? (
@@ -94,7 +106,7 @@ function CataloguePage() {
       ) : null}
 
       <CatalogueGrid
-        vehicles={filtered}
+        vehicles={sorted}
         days={days}
         start={start}
         end={end}

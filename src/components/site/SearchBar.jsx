@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Search } from "lucide-react";
+import { CalendarDays, MapPin, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
 
 export default function SearchBar() {
   const navigate = useNavigate();
@@ -26,48 +30,51 @@ export default function SearchBar() {
   return (
     <form
       onSubmit={submit}
-      className="rounded-md border border-border bg-card p-5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.45)] md:p-7"
+      className="rounded-lg border border-border bg-card p-6 shadow-[0_24px_60px_-32px_rgba(0,0,0,0.35)] md:p-8"
     >
-      <div className="flex flex-col gap-4 md:flex-row md:items-end">
-        <div className="flex flex-1 flex-col gap-2">
-          <Label htmlFor="search-start" className="label-mono text-[10px]">
+      <div className="grid gap-6 md:grid-cols-[1fr_1fr_auto] md:items-end md:gap-8">
+        <div className="flex flex-col gap-2.5">
+          <Label htmlFor="search-start" className="flex items-center gap-2 font-body text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+            <CalendarDays className="h-3.5 w-3.5" />
             Prise en charge
           </Label>
           <Input
             id="search-start"
             type="date"
             value={start}
-            min={new Date().toISOString().slice(0, 10)}
+            min={today()}
             onChange={(event) => setStart(event.target.value)}
-            className="h-12"
+            className="h-14 rounded-md border-border bg-background px-4 text-base"
           />
         </div>
 
-        <div className="flex flex-1 flex-col gap-2">
-          <Label htmlFor="search-end" className="label-mono text-[10px]">
+        <div className="flex flex-col gap-2.5">
+          <Label htmlFor="search-end" className="flex items-center gap-2 font-body text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+            <CalendarDays className="h-3.5 w-3.5" />
             Retour
           </Label>
           <Input
             id="search-end"
             type="date"
             value={end}
-            min={start || new Date().toISOString().slice(0, 10)}
+            min={start || today()}
             onChange={(event) => setEnd(event.target.value)}
-            className="h-12"
+            className="h-14 rounded-md border-border bg-background px-4 text-base"
           />
         </div>
 
         <button
           type="submit"
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-brand px-7 font-body text-[12px] font-medium uppercase tracking-[0.14em] text-brand-foreground transition-opacity hover:opacity-90 md:w-auto"
+          className="inline-flex h-14 items-center justify-center gap-2.5 rounded-md bg-brand px-8 font-body text-[12px] font-medium uppercase tracking-[0.14em] text-brand-foreground transition-opacity hover:opacity-90"
         >
           <Search className="h-4 w-4" />
-          Voir les voitures
+          Rechercher
         </button>
       </div>
 
-      <p className="mt-3 font-body text-[11px] text-muted-foreground">
-        Agence Msaken · Retrait et retour sur place, transfert aéroport sur demande.
+      <p className="mt-6 flex items-start gap-2 border-t border-border pt-5 font-body text-[11px] leading-relaxed text-muted-foreground">
+        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        Retrait et retour à l'agence de Msaken · Transfert aéroport avec chauffeur sur demande.
       </p>
     </form>
   );

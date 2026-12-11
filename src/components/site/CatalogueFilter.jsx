@@ -2,12 +2,23 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 
 export const ALL = "all";
+export const SORT_NEW = "new";
 
 function unique(values) {
   return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
 }
 
-export default function CatalogueFilter({ vehicles, brand, model, budget, onBrandChange, onModelChange, onBudgetChange }) {
+export default function CatalogueFilter({
+  vehicles,
+  brand,
+  model,
+  budget,
+  sort,
+  onBrandChange,
+  onModelChange,
+  onBudgetChange,
+  onSortChange,
+}) {
   const brands = unique(vehicles.map((vehicle) => vehicle.brand));
   const models = unique(
     vehicles.filter((vehicle) => brand === ALL || vehicle.brand === brand).map((vehicle) => vehicle.model)
@@ -60,12 +71,27 @@ export default function CatalogueFilter({ vehicles, brand, model, budget, onBran
         />
       </div>
 
+      <div className="flex min-w-[170px] flex-1 flex-col gap-2">
+        <span className="label-mono text-[10px]">Trier par</span>
+        <Select value={sort} onValueChange={onSortChange}>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={SORT_NEW}>Nouveautés</SelectItem>
+            <SelectItem value="price-asc">Prix croissant</SelectItem>
+            <SelectItem value="price-desc">Prix décroissant</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
       <button
         type="button"
         onClick={() => {
           onBrandChange(ALL);
           onModelChange(ALL);
           onBudgetChange("");
+          onSortChange(SORT_NEW);
         }}
         className="label-mono h-9 border border-border px-4 text-[10px] text-foreground transition-colors hover:border-foreground"
       >
