@@ -16,6 +16,7 @@ import { createTransferCheckout } from "@/lib/transfer-checkout";
 import { formatDT } from "@/lib/vehicle-format";
 import { findConflict, formatDay } from "@/lib/availability";
 import IdentityFields from "@/components/site/IdentityFields";
+import PhoneVerifyField from "@/components/site/PhoneVerifyField";
 import { normalizeCin, normalizePhone } from "@/lib/identity";
 
 const DIRECTIONS = [
@@ -33,6 +34,7 @@ const EMPTY = {
   bags: "1",
   full_name: "",
   phone: "",
+  phone_verification_id: "",
   email: "",
   cin: "",
   id_card_uri: "",
@@ -43,6 +45,7 @@ const EMPTY = {
 export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
+  const [smsRequired, setSmsRequired] = useState(false);
   const startCheckout = useServerFn(createTransferCheckout);
 
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
@@ -63,6 +66,10 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
     }
     if (!normalizePhone(form.phone)) {
       toast.error("Numéro de téléphone invalide : indiquez votre vrai numéro (ex. 20 444 392).");
+      return;
+    }
+    if (smsRequired && !form.phone_verification_id) {
+      toast.error("Vérifiez votre numéro par SMS avant de réserver.");
       return;
     }
     if (!normalizeCin(form.cin)) {
@@ -98,6 +105,7 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
           bags: Number(form.bags),
           full_name: form.full_name.trim(),
           phone: form.phone.trim(),
+          phone_verification_id: form.phone_verification_id || undefined,
           email: form.email.trim(),
           cin: form.cin,
           id_card_uri: form.id_card_uri,
@@ -198,16 +206,15 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
         />
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="transfer-phone" className="label-mono text-[10px]">Téléphone</Label>
-        <Input
-          id="transfer-phone"
-          required
-          value={form.phone}
-          onChange={(event) => set("phone", event.target.value)}
-          placeholder="+216 20 444 392"
-        />
-      </div>
+      <PhoneVerifyField
+        idPrefix="transfer"
+        phone={form.phone}
+        onPhoneChange={(value) =>
+          setForm((current) => ({ ...current, phone: value, phone_verification_id: "" }))
+        }
+        onVerified={(id) => set("phone_verification_id", id)}
+        onRequiredChange={setSmsRequired}
+      />
 
       <div className="flex flex-col gap-2 sm:col-span-2">
         <Label htmlFor="transfer-email" className="label-mono text-[10px]">E-mail</Label>
