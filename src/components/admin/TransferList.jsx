@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { formatAmountByCurrency } from "@/lib/currency";
+import IdCardLink from "@/components/admin/IdCardLink";
 
 const STATUSES = ["en attente", "payée", "annulée"];
 
@@ -85,6 +86,7 @@ export default function TransferList({ transfers }) {
                     {transfer.email}
                   </a>
                 ) : null}
+                <IdCardLink cin={transfer.cin} fileUri={transfer.id_card_uri} />
               </div>
 
               <div className="w-[150px]">

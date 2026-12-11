@@ -9,10 +9,15 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { createReservationCheckout } from "@/lib/reservation-checkout";
 import { formatDT } from "@/lib/vehicle-format";
 import { findConflict, formatDay } from "@/lib/availability";
+import IdentityFields from "@/components/site/IdentityFields";
+import { normalizeCin, normalizePhone } from "@/lib/identity";
 
 const EMPTY = {
   full_name: "",
   phone: "",
+  cin: "",
+  id_card_uri: "",
+  id_card_name: "",
   start_date: "",
   end_date: "",
   baby_seat: false,
@@ -46,6 +51,18 @@ export default function BookingForm({ vehicle, bookings = [] }) {
       toast.error("Ces dates ne sont pas disponibles pour cette voiture.");
       return;
     }
+    if (!normalizePhone(form.phone)) {
+      toast.error("Numéro de téléphone invalide : indiquez votre vrai numéro (ex. 20 444 392).");
+      return;
+    }
+    if (!normalizeCin(form.cin)) {
+      toast.error("Numéro de carte d'identité invalide : 8 chiffres.");
+      return;
+    }
+    if (!form.id_card_uri) {
+      toast.error("Ajoutez la photo de votre carte d'identité.");
+      return;
+    }
 
     const isFramed = window.self !== window.top;
     let checkoutTab = null;
@@ -65,6 +82,8 @@ export default function BookingForm({ vehicle, bookings = [] }) {
           vehicle_id: vehicle.id,
           full_name: form.full_name.trim(),
           phone: form.phone.trim(),
+          cin: form.cin,
+          id_card_uri: form.id_card_uri,
           start_date: form.start_date,
           end_date: form.end_date,
           baby_seat: form.baby_seat,
@@ -104,7 +123,7 @@ export default function BookingForm({ vehicle, bookings = [] }) {
           required
           value={form.phone}
           onChange={(event) => set("phone", event.target.value)}
-          placeholder="+216 ..."
+          placeholder="+216 20 444 392"
         />
       </div>
       <div className="flex flex-col gap-2">
@@ -127,6 +146,12 @@ export default function BookingForm({ vehicle, bookings = [] }) {
           onChange={(event) => set("end_date", event.target.value)}
         />
       </div>
+
+      <IdentityFields
+        idPrefix="booking"
+        value={form}
+        onChange={(patch) => setForm((current) => ({ ...current, ...patch }))}
+      />
 
       <label className="flex cursor-pointer items-center gap-3 border border-border bg-background/70 p-4 text-sm text-foreground sm:col-span-2">
         <Checkbox checked={form.baby_seat} onCheckedChange={(value) => set("baby_seat", value === true)} />

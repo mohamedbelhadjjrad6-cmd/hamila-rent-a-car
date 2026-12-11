@@ -18,6 +18,14 @@
       "type": "string",
       "title": "T\u00e9l\u00e9phone"
     },
+    "cin": {
+      "type": "string",
+      "title": "Num\u00e9ro de carte d'identit\u00e9 (CIN)"
+    },
+    "id_card_uri": {
+      "type": "string",
+      "title": "Photo de la carte d'identit\u00e9"
+    },
     "start_date": {
       "type": "string",
       "format": "date",

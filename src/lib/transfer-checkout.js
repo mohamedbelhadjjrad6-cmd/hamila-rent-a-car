@@ -17,6 +17,8 @@ const Input = z.object({
   bags: z.number().int().min(0).max(20).optional(),
   full_name: z.string().min(2).max(120),
   phone: z.string().min(5).max(40),
+  cin: z.string().regex(/^\d{8}$/),
+  id_card_uri: z.string().min(10).max(400),
   email: z.string().email().max(160),
   payment_method: z.enum(PAYMENT_METHODS).default("dinars"),
 });
@@ -94,9 +96,20 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
       }
     }
 
+    const { normalizePhone } = await import("@/lib/identity");
+    const phone = normalizePhone(data.phone);
+    if (!phone) {
+      throw new Error("Numéro de téléphone invalide : indiquez un vrai numéro tunisien à 8 chiffres.");
+    }
+
+    const { verifyIdCard } = await import("@/lib/id-verify.server");
+    await verifyIdCard(serviceRole, { id_card_uri: data.id_card_uri, cin: data.cin });
+
     const transfer = await base44.entities.TransferReservation.create({
       full_name: data.full_name.trim(),
-      phone: data.phone.trim(),
+      phone,
+      cin: data.cin,
+      id_card_uri: data.id_card_uri,
       email: data.email.trim(),
       vehicle_id: vehicle?.id,
       vehicle_label: vehicleLabel || undefined,
@@ -136,7 +149,7 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
         description: `Transfert aéroport — ${zone.name} (${data.direction})`,
         orderId: `transfert:${transfer.id}`,
         fullName: data.full_name,
-        phone: data.phone,
+        phone,
         webhookUrl: `${appUrl}/api/public-routes/konnect-webhook`,
       });
       await serviceRole.entities.TransferReservation.update(transfer.id, { payment_ref: payment.paymentRef });

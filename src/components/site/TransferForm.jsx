@@ -15,6 +15,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { createTransferCheckout } from "@/lib/transfer-checkout";
 import { formatDT } from "@/lib/vehicle-format";
 import { findConflict, formatDay } from "@/lib/availability";
+import IdentityFields from "@/components/site/IdentityFields";
+import { normalizeCin, normalizePhone } from "@/lib/identity";
 
 const DIRECTIONS = [
   { value: "arrivée", label: "Arrivée (aéroport → destination)" },
@@ -32,6 +34,9 @@ const EMPTY = {
   full_name: "",
   phone: "",
   email: "",
+  cin: "",
+  id_card_uri: "",
+  id_card_name: "",
   payment_method: "especes",
 };
 
@@ -54,6 +59,18 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
     event.preventDefault();
     if (conflict) {
       toast.error("Cette voiture n'est pas disponible à cette date.");
+      return;
+    }
+    if (!normalizePhone(form.phone)) {
+      toast.error("Numéro de téléphone invalide : indiquez votre vrai numéro (ex. 20 444 392).");
+      return;
+    }
+    if (!normalizeCin(form.cin)) {
+      toast.error("Numéro de carte d'identité invalide : 8 chiffres.");
+      return;
+    }
+    if (!form.id_card_uri) {
+      toast.error("Ajoutez la photo de votre carte d'identité.");
       return;
     }
 
@@ -82,6 +99,8 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
           full_name: form.full_name.trim(),
           phone: form.phone.trim(),
           email: form.email.trim(),
+          cin: form.cin,
+          id_card_uri: form.id_card_uri,
           payment_method: form.payment_method,
         },
       });
@@ -186,7 +205,7 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
           required
           value={form.phone}
           onChange={(event) => set("phone", event.target.value)}
-          placeholder="+216 ..."
+          placeholder="+216 20 444 392"
         />
       </div>
 
@@ -212,6 +231,12 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
           placeholder="Votre nom"
         />
       </div>
+
+      <IdentityFields
+        idPrefix="transfer"
+        value={form}
+        onChange={(patch) => setForm((current) => ({ ...current, ...patch }))}
+      />
 
       <div className="flex flex-col gap-3 sm:col-span-2">
         <Label className="label-mono text-[10px]">Paiement</Label>

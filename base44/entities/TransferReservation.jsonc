@@ -15,6 +15,14 @@
       "format": "email",
       "title": "E-mail"
     },
+    "cin": {
+      "type": "string",
+      "title": "Num\u00e9ro de carte d'identit\u00e9 (CIN)"
+    },
+    "id_card_uri": {
+      "type": "string",
+      "title": "Photo de la carte d'identit\u00e9"
+    },
     "vehicle_id": {
       "type": "string",
       "title": "Identifiant du v\u00e9hicule (optionnel)"

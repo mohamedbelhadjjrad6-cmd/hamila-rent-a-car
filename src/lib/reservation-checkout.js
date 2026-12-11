@@ -10,6 +10,8 @@ const Input = z.object({
   vehicle_id: z.string().min(1).max(80),
   full_name: z.string().min(2).max(120),
   phone: z.string().min(5).max(40),
+  cin: z.string().regex(/^\d{8}$/),
+  id_card_uri: z.string().min(10).max(400),
   start_date: z.string().min(8).max(20),
   end_date: z.string().min(8).max(20),
   baby_seat: z.boolean().optional(),
@@ -92,11 +94,22 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
       }
     }
 
+    const { normalizePhone } = await import("@/lib/identity");
+    const phone = normalizePhone(data.phone);
+    if (!phone) {
+      throw new Error("Numéro de téléphone invalide : indiquez un vrai numéro tunisien à 8 chiffres.");
+    }
+
+    const { verifyIdCard } = await import("@/lib/id-verify.server");
+    await verifyIdCard(serviceRole, { id_card_uri: data.id_card_uri, cin: data.cin });
+
     const reservation = await base44.entities.Reservation.create({
       vehicle_id: vehicle.id,
       vehicle_label: label,
       full_name: data.full_name.trim(),
-      phone: data.phone.trim(),
+      phone,
+      cin: data.cin,
+      id_card_uri: data.id_card_uri,
       start_date: data.start_date,
       end_date: data.end_date,
       baby_seat: data.baby_seat === true,
@@ -129,7 +142,7 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
         description: `Location ${label} — ${days} jour${days > 1 ? "s" : ""}`,
         orderId: `location:${reservation.id}`,
         fullName: data.full_name,
-        phone: data.phone,
+        phone,
         webhookUrl: `${appUrl}/api/public-routes/konnect-webhook`,
       });
       await serviceRole.entities.Reservation.update(reservation.id, { payment_ref: payment.paymentRef });

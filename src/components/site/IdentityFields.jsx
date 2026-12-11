@@ -1,0 +1,78 @@
+import { useRef, useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export default function IdentityFields({ idPrefix, value, onChange }) {
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef(null);
+
+  const pickFile = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
+      onChange({ id_card_uri: file_uri, id_card_name: file.name });
+      toast.success("Carte d'identité chargée");
+    } catch {
+      toast.error("Envoi impossible, réessayez.");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
+  return (
+    <div className="grid gap-4 border border-border bg-background/70 p-4 sm:col-span-2">
+      <p className="label-mono text-[10px]">Carte d'identité obligatoire</p>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={`${idPrefix}-cin`} className="label-mono text-[10px]">
+          Numéro de la carte d'identité (CIN)
+        </Label>
+        <Input
+          id={`${idPrefix}-cin`}
+          required
+          inputMode="numeric"
+          maxLength={8}
+          value={value.cin}
+          onChange={(event) =>
+            onChange({ cin: event.target.value.replace(/\D/g, "").slice(0, 8) })
+          }
+          placeholder="8 chiffres"
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label className="label-mono text-[10px]">Photo de la carte (recto)</Label>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*,application/pdf"
+          className="hidden"
+          onChange={pickFile}
+        />
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          disabled={uploading}
+          className="inline-flex h-11 items-center justify-center border border-input bg-transparent px-4 text-[11px] uppercase tracking-[0.14em] text-foreground transition-colors hover:bg-accent disabled:opacity-50"
+        >
+          {uploading
+            ? "Envoi en cours…"
+            : value.id_card_uri
+              ? "Remplacer la photo"
+              : "Choisir une photo"}
+        </button>
+        {value.id_card_uri ? (
+          <p className="text-[11px] text-foreground">Carte chargée : {value.id_card_name}</p>
+        ) : null}
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          La photo est vérifiée automatiquement : le numéro saisi doit apparaître sur la carte.
+        </p>
+      </div>
+    </div>
+  );
+}

@@ -8,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import IdCardLink from "@/components/admin/IdCardLink";
 
 export const Route = createFileRoute("/_authed/admin/reservations")({
   staleTime: 0,
@@ -99,6 +100,7 @@ function AdminReservations() {
                 >
                   {reservation.phone}
                 </a>
+                <IdCardLink cin={reservation.cin} fileUri={reservation.id_card_uri} />
               </div>
 
               <div className="w-[150px]">
