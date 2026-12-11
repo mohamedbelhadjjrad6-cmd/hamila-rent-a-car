@@ -5,7 +5,7 @@ import { whatsappHref } from "@/lib/contact";
 import { useSiteContact } from "@/lib/SiteContactContext";
 
 export const HERO_IMAGE =
-  "https://base44.app/api/apps/6b127c1d98adf92949e4c93a/files/mp/public/6b127c1d98adf92949e4c93a/2dffa9918227159b792803381f20b60f_picanto-1.jpeg";
+  "https://base44.app/api/apps/6b127c1d98adf92949e4c93a/files/mp/public/6b127c1d98adf92949e4c93a/57f1a9736a0d5f061b9ff3c667ee7b1b_hamila-affiche.jpeg";
 
 export default function Hero() {
   const contact = useSiteContact();
@@ -14,11 +14,11 @@ export default function Hero() {
     <section className="relative isolate overflow-hidden bg-ink">
       <Image
         src={HERO_IMAGE}
-        alt="Kia Picanto de l'agence HAMILA RENT A CAR devant l'agence à Msaken"
-        className="absolute inset-0 h-full w-full object-cover object-[50%_60%]"
+        alt="Affiche HAMILA RENT A CAR — location de voiture à Msaken"
+        className="absolute inset-0 h-full w-full object-cover object-center"
       />
-      <div className="absolute inset-0 bg-ink/30" />
-      <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/10" />
+      <div className="absolute inset-0 bg-ink/45" />
+      <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/65 to-ink/20" />
 
       <div className="relative mx-auto flex min-h-[600px] w-full max-w-[1440px] flex-col justify-between px-5 pb-6 pt-16 md:min-h-[760px] md:px-10 md:pb-8 md:pt-24">
         <div className="max-w-5xl">
