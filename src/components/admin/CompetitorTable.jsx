@@ -14,7 +14,7 @@ export default function CompetitorTable({ vehicles, prices }) {
             <th className="px-4 py-3 font-normal">Notre prix</th>
             <th className="px-4 py-3 font-normal">Relevés</th>
             <th className="px-4 py-3 font-normal">Moyenne concurrence</th>
-            <th className="px-4 py-3 font-normal">Prix conseillé</th>
+            <th className="px-4 py-3 font-normal">Meilleure offre</th>
             <th className="px-4 py-3 font-normal">Position</th>
           </tr>
         </thead>
@@ -22,7 +22,7 @@ export default function CompetitorTable({ vehicles, prices }) {
           {vehicles.map((vehicle) => {
             const values = grouped.get(vehicle.id) ?? [];
             const avg = average(values);
-            const target = suggestedPrice(avg);
+            const target = suggestedPrice(values);
             const ours = typeof vehicle.price_per_day === "number" ? vehicle.price_per_day : null;
             const isBest = ours !== null && avg !== null && ours < avg;
 

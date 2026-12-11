@@ -1,5 +1,5 @@
-// Règle de positionnement : on se place sous la moyenne des concurrents.
-export const SUGGESTED_DISCOUNT = 0.1;
+// Positionnement : on passe toujours sous le concurrent le moins cher.
+export const UNDERBID_DT = 1;
 
 export function roundDT(value) {
   return Math.max(1, Math.round(value));
@@ -10,9 +10,16 @@ export function average(values) {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
-export function suggestedPrice(averagePrice) {
-  if (averagePrice === null || averagePrice === undefined) return null;
-  return roundDT(averagePrice * (1 - SUGGESTED_DISCOUNT));
+export function cheapestPrice(values) {
+  if (!values || values.length === 0) return null;
+  return Math.min(...values);
+}
+
+// Meilleure offre : le prix le plus bas du marché, moins 1 DT.
+export function suggestedPrice(values) {
+  const cheapest = cheapestPrice(values);
+  if (cheapest === null) return null;
+  return roundDT(cheapest - UNDERBID_DT);
 }
 
 export function competitorPricesByVehicle(prices) {
