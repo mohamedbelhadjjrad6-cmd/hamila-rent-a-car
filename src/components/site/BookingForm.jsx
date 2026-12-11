@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { createReservationCheckout } from "@/lib/reservation-checkout";
 import { formatDT } from "@/lib/vehicle-format";
+import { findConflict, formatDay } from "@/lib/availability";
 
 const EMPTY = {
   full_name: "",
@@ -18,7 +19,7 @@ const EMPTY = {
   payment_method: "especes",
 };
 
-export default function BookingForm({ vehicle }) {
+export default function BookingForm({ vehicle, bookings = [] }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const startCheckout = useServerFn(createReservationCheckout);
@@ -36,9 +37,15 @@ export default function BookingForm({ vehicle }) {
   const total =
     days > 0 && typeof vehicle.price_per_day === "number" ? days * vehicle.price_per_day : null;
   const isCash = form.payment_method === "especes";
+  const conflict =
+    days > 0 ? findConflict(bookings, form.start_date, form.end_date) : null;
 
   const submit = async (event) => {
     event.preventDefault();
+    if (conflict) {
+      toast.error("Ces dates ne sont pas disponibles pour cette voiture.");
+      return;
+    }
 
     const isFramed = window.self !== window.top;
     let checkoutTab = null;
@@ -144,6 +151,13 @@ export default function BookingForm({ vehicle }) {
         </RadioGroup>
       </div>
 
+      {conflict ? (
+        <p className="border border-destructive/40 bg-destructive/5 p-3 text-xs leading-relaxed text-destructive sm:col-span-2">
+          Ces dates ne sont pas disponibles : la voiture est déjà réservée du {formatDay(conflict.start)} au{" "}
+          {formatDay(conflict.end)}. Choisissez une autre période.
+        </p>
+      ) : null}
+
       <div className="flex items-end justify-between gap-4 border-t border-border pt-4 sm:col-span-2">
         <span className="label-mono text-[10px]">
           {days > 0 ? `${days} jour${days > 1 ? "s" : ""} de location` : "Choisissez vos dates"}
@@ -161,7 +175,7 @@ export default function BookingForm({ vehicle }) {
       <div className="sm:col-span-2">
         <Button
           type="submit"
-          disabled={saving || !total}
+          disabled={saving || !total || Boolean(conflict)}
           className="h-12 w-full rounded-full px-7 font-body text-[11px] uppercase tracking-[0.14em] sm:w-auto"
         >
           {saving ? "Redirection vers le paiement…" : isCash ? "Réserver et payer à l'agence" : "Payer et réserver"}

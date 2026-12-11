@@ -1,6 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { getSiteSettings, getVehicle, listTransferZones } from "@/lib/server-fns";
-import { resolveEurRate } from "@/lib/currency";
+import { getSiteSettings, getVehicle, getVehicleBookings, listTransferZones } from "@/lib/server-fns";
 import VehicleGallery from "@/components/site/VehicleGallery";
 import SpecGrid from "@/components/site/SpecGrid";
 import VehicleContact from "@/components/site/VehicleContact";
@@ -11,13 +10,13 @@ import { useAuth } from "@/lib/AuthContext";
 
 export const Route = createFileRoute("/_site/vehicule/$vehicleId")({
   loader: async ({ params }) => {
-    const [vehicle, zones, settings] = await Promise.all([
+    const [vehicle, zones, bookings] = await Promise.all([
       getVehicle({ data: { id: params.vehicleId } }),
       listTransferZones(),
-      getSiteSettings(),
+      getVehicleBookings({ data: { id: params.vehicleId } }),
     ]);
     if (!vehicle) throw notFound();
-    return { vehicle, zones, eurRate: resolveEurRate(settings) };
+    return { vehicle, zones, bookings };
   },
   head: ({ loaderData }) => ({
     meta: [
@@ -29,7 +28,7 @@ export const Route = createFileRoute("/_site/vehicule/$vehicleId")({
 });
 
 function VehiclePage() {
-  const { vehicle, zones, eurRate } = Route.useLoaderData();
+  const { vehicle, zones, bookings } = Route.useLoaderData();
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
   const title = vehicleTitle(vehicle);
@@ -101,7 +100,7 @@ function VehiclePage() {
               : "Cette voiture est actuellement louée : le transfert aéroport sera possible dès son retour."}
           </p>
         </div>
-        <BookingForm vehicle={vehicle} eurRate={eurRate} />
+        <BookingForm vehicle={vehicle} bookings={bookings} />
       </div>
 
       {vehicle.available ? (
@@ -115,7 +114,7 @@ function VehiclePage() {
           </p>
           <div className="mt-6">
             {zones.length > 0 ? (
-              <TransferForm zones={zones} vehicle={vehicle} eurRate={eurRate} />
+              <TransferForm zones={zones} vehicle={vehicle} bookings={bookings} />
             ) : (
               <div>
                 <p className="text-sm leading-relaxed text-muted-foreground">

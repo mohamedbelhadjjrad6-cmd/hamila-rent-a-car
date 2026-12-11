@@ -14,6 +14,7 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { createTransferCheckout } from "@/lib/transfer-checkout";
 import { formatDT } from "@/lib/vehicle-format";
+import { findConflict, formatDay } from "@/lib/availability";
 
 const DIRECTIONS = [
   { value: "arrivée", label: "Arrivée (aéroport → destination)" },
@@ -34,7 +35,7 @@ const EMPTY = {
   payment_method: "especes",
 };
 
-export default function TransferForm({ zones, vehicle = null }) {
+export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const startCheckout = useServerFn(createTransferCheckout);
@@ -45,9 +46,16 @@ export default function TransferForm({ zones, vehicle = null }) {
   const trips = form.direction === "aller-retour" ? 2 : 1;
   const total = zone && typeof zone.price === "number" ? zone.price * trips : null;
   const isCash = form.payment_method === "especes";
+  const conflict = form.transfer_date
+    ? findConflict(bookings, form.transfer_date, form.transfer_date)
+    : null;
 
   const submit = async (event) => {
     event.preventDefault();
+    if (conflict) {
+      toast.error("Cette voiture n'est pas disponible à cette date.");
+      return;
+    }
 
     const isFramed = window.self !== window.top;
     let checkoutTab = null;
@@ -223,6 +231,13 @@ export default function TransferForm({ zones, vehicle = null }) {
         </RadioGroup>
       </div>
 
+      {conflict ? (
+        <p className="border border-destructive/40 bg-destructive/5 p-3 text-xs leading-relaxed text-destructive sm:col-span-2">
+          Cette voiture n'est pas disponible le {formatDay(form.transfer_date)} : elle est déjà réservée. Choisissez une
+          autre date.
+        </p>
+      ) : null}
+
       <div className="flex items-end justify-between gap-4 border-t border-border pt-4 sm:col-span-2">
         <span className="label-mono text-[10px]">
           {zone ? `${zone.name} · ${form.direction}` : "Choisissez une destination"}
@@ -240,7 +255,7 @@ export default function TransferForm({ zones, vehicle = null }) {
       <div className="sm:col-span-2">
         <Button
           type="submit"
-          disabled={saving || !total}
+          disabled={saving || !total || Boolean(conflict)}
           className="h-12 w-full rounded-full px-7 font-body text-[11px] uppercase tracking-[0.14em] sm:w-auto"
         >
           {saving ? "Redirection vers le paiement…" : isCash ? "Réserver et payer à l'agence" : "Payer et réserver"}

@@ -43,6 +43,13 @@ export const getVehicle = createServerFn({ method: "GET" })
     }
   });
 
+export const getVehicleBookings = createServerFn({ method: "GET" })
+  .validator(z.object({ id: z.string().min(1).max(80) }))
+  .handler(async ({ data, context }) => {
+    const { listVehicleBookings } = await import("@/lib/vehicle-bookings.server");
+    return listVehicleBookings(context.getBase44().asServiceRole, data.id);
+  });
+
 export const getVehicleFacets = createServerFn({ method: "GET" }).handler(async ({ context }) => {
   const page = await context.getBase44().entities.Vehicle.list({ sort: "-created_date", limit: 300 });
   const items = page?.items ?? page ?? [];

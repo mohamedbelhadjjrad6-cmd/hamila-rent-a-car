@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { dtToEurCents, dtToMillimes, resolveEurRate } from "@/lib/currency";
+import { formatDay } from "@/lib/availability";
 
 const APP_ID = "6b127c1d98adf92949e4c93a";
 const DIRECTIONS = ["arrivée", "départ", "aller-retour"];
@@ -44,6 +45,17 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
       }
     }
     const vehicleLabel = vehicle ? `${vehicle.brand ?? ""} ${vehicle.model ?? ""}`.trim() : "";
+
+    const serviceRole = context.getBase44().asServiceRole;
+    if (vehicle) {
+      const { findVehicleConflict } = await import("@/lib/vehicle-bookings.server");
+      const conflict = await findVehicleConflict(serviceRole, vehicle.id, data.transfer_date, data.transfer_date);
+      if (conflict) {
+        throw new Error(
+          `Cette voiture n'est pas disponible le ${formatDay(data.transfer_date)} : elle est déjà réservée. Choisissez une autre date.`
+        );
+      }
+    }
 
     const trips = data.direction === "aller-retour" ? 2 : 1;
     const amountDT = zone.price * trips;
@@ -101,7 +113,6 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
       status: "en attente",
     });
 
-    const serviceRole = context.getBase44().asServiceRole;
     const notify = async () => {
       try {
         const { sendBookingNotification } = await import("@/lib/notify.server");

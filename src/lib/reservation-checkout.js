@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { dtToEurCents, dtToMillimes, resolveEurRate } from "@/lib/currency";
+import { formatDay } from "@/lib/availability";
 
 const APP_ID = "6b127c1d98adf92949e4c93a";
 const PAYMENT_METHODS = ["dinars", "especes", "euros"];
@@ -42,6 +43,15 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
     }
     if (typeof vehicle.price_per_day !== "number" || vehicle.price_per_day <= 0) {
       throw new Error("Le tarif de ce véhicule n'est pas encore renseigné.");
+    }
+
+    const serviceRole = context.getBase44().asServiceRole;
+    const { findVehicleConflict } = await import("@/lib/vehicle-bookings.server");
+    const conflict = await findVehicleConflict(serviceRole, vehicle.id, data.start_date, data.end_date);
+    if (conflict) {
+      throw new Error(
+        `Cette voiture est déjà réservée du ${formatDay(conflict.start)} au ${formatDay(conflict.end)}. Choisissez d'autres dates.`
+      );
     }
 
     const amountDT = vehicle.price_per_day * days;
@@ -96,7 +106,6 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
       status: "en attente",
     });
 
-    const serviceRole = context.getBase44().asServiceRole;
     const notify = async () => {
       try {
         const { sendBookingNotification } = await import("@/lib/notify.server");
