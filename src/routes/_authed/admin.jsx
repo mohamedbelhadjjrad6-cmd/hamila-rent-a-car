@@ -9,6 +9,7 @@ const NAV = [
   { label: "Catalogue", to: "/admin" },
   { label: "Réservations", to: "/admin/reservations" },
   { label: "Transferts", to: "/admin/transferts" },
+  { label: "Concurrence", to: "/admin/concurrence" },
   { label: "Réglages", to: "/admin/reglages" },
 ];
 

@@ -1,0 +1,58 @@
+{
+  "name": "CompetitorPrice",
+  "type": "object",
+  "properties": {
+    "agency": {
+      "type": "string",
+      "title": "Agence concurrente"
+    },
+    "vehicle_id": {
+      "type": "string",
+      "title": "V\u00e9hicule comparable (notre flotte)"
+    },
+    "vehicle_label": {
+      "type": "string",
+      "title": "V\u00e9hicule (libell\u00e9)"
+    },
+    "price_per_day": {
+      "type": "number",
+      "title": "Prix par jour chez le concurrent (DT)"
+    },
+    "observed_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Date du relev\u00e9"
+    },
+    "note": {
+      "type": "string",
+      "title": "Note"
+    }
+  },
+  "required": [
+    "agency",
+    "vehicle_id",
+    "price_per_day"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

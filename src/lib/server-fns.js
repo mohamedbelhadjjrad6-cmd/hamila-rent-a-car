@@ -98,6 +98,13 @@ export const listTransferZones = createServerFn({ method: "GET" }).handler(async
   return page?.items ?? page ?? [];
 });
 
+export const listCompetitorPrices = createServerFn({ method: "GET" }).handler(async ({ context }) => {
+  const page = await context
+    .getBase44()
+    .entities.CompetitorPrice.list({ sort: "-created_date", limit: 300 });
+  return page?.items ?? page ?? [];
+});
+
 export const getSiteSettings = createServerFn({ method: "GET" }).handler(async ({ context }) => {
   const page = await context.getBase44().entities.SiteSettings.list({ limit: 1 });
   const items = page?.items ?? page ?? [];
