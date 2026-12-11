@@ -45,25 +45,38 @@ export async function sendBookingNotification(base44, type, record) {
   const paid = record.status === "payée";
   const label = isTransfer ? "transfert" : "location";
 
+  const variables = {
+    titre: paid ? `Nouveau ${label} payé` : `Nouvelle demande de ${label}`,
+    intro: paid
+      ? "Paiement confirmé sur le site. Voici le détail à traiter."
+      : "Demande enregistrée sur le site, paiement encore en attente.",
+    statut: paid ? "Payée" : "En attente de paiement",
+    montant_label: paid ? "Montant payé" : "Montant à payer",
+    nom: record.full_name || "—",
+    telephone: record.phone || "—",
+    email: record.email || "—",
+    vehicule: record.vehicle_label || "—",
+    details: isTransfer ? transferDetails(record) : rentalDetails(record),
+    montant: formatAmount(record.amount_total, record.currency),
+    reference: record.id || "—",
+    lien: isTransfer ? `${APP_URL}/admin/transferts` : `${APP_URL}/admin/reservations`,
+  };
+
   await base44.integrations.Core.SendEmail({
     to: ADMIN_EMAIL,
     template_name: "NouvelleReservation",
     category: "transactional",
-    variables: {
-      titre: paid ? `Nouveau ${label} payé` : `Nouvelle demande de ${label}`,
-      intro: paid
-        ? "Paiement confirmé sur le site. Voici le détail à traiter."
-        : "Demande enregistrée sur le site, paiement encore en attente.",
-      statut: paid ? "Payée" : "En attente de paiement",
-      montant_label: paid ? "Montant payé" : "Montant à payer",
-      nom: record.full_name || "—",
-      telephone: record.phone || "—",
-      email: record.email || "—",
-      vehicule: record.vehicle_label || "—",
-      details: isTransfer ? transferDetails(record) : rentalDetails(record),
-      montant: formatAmount(record.amount_total, record.currency),
-      reference: record.id || "—",
-      lien: isTransfer ? `${APP_URL}/admin/transferts` : `${APP_URL}/admin/reservations`,
-    },
+    variables,
   });
+
+  // Notification en temps réel dans la boîte Gmail de l'agence.
+  try {
+    const { sendGmailNotification, buildNotificationHtml } = await import("@/lib/gmail-notify.server");
+    await sendGmailNotification(base44, {
+      subject: `HAMILA — ${variables.titre} (${variables.nom})`,
+      html: buildNotificationHtml(variables),
+    });
+  } catch (error) {
+    console.error("Notification Gmail", error?.message);
+  }
 }
