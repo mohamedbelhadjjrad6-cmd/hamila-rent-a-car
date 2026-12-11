@@ -34,6 +34,7 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
   const startCheckout = useServerFn(createReservationCheckout);
 
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+  const today = new Date().toISOString().slice(0, 10);
 
   const days = (() => {
     if (!form.start_date || !form.end_date) return 0;
@@ -51,6 +52,10 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
 
   const submit = async (event) => {
     event.preventDefault();
+    if (!form.start_date || form.start_date < today) {
+      toast.error("La date de début ne peut pas être dans le passé.");
+      return;
+    }
     if (conflict) {
       toast.error("Ces dates ne sont pas disponibles pour cette voiture.");
       return;
@@ -136,6 +141,7 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
           id="booking-start"
           type="date"
           required
+          min={today}
           value={form.start_date}
           onChange={(event) => set("start_date", event.target.value)}
         />
@@ -146,6 +152,7 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
           id="booking-end"
           type="date"
           required
+          min={form.start_date || today}
           value={form.end_date}
           onChange={(event) => set("end_date", event.target.value)}
         />

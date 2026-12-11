@@ -42,6 +42,7 @@ export default function VehicleForm({ vehicle }) {
     transmission: vehicle?.transmission ?? "",
     seats: vehicle?.seats ?? "",
     air_conditioning: vehicle?.air_conditioning ?? false,
+    commercial: vehicle?.commercial ?? false,
     price_per_day: vehicle?.price_per_day ?? "",
     description: vehicle?.description ?? "",
     available: vehicle?.available ?? true,
@@ -84,6 +85,7 @@ export default function VehicleForm({ vehicle }) {
         transmission: form.transmission || null,
         seats: toNumber(form.seats),
         air_conditioning: form.air_conditioning,
+        commercial: form.commercial,
         price_per_day: toNumber(form.price_per_day),
         description: form.description.trim() || null,
         available: form.available,
@@ -171,6 +173,10 @@ export default function VehicleForm({ vehicle }) {
           <div className="flex items-center gap-3">
             <Switch checked={form.air_conditioning} onCheckedChange={(value) => set("air_conditioning", value)} />
             <span className="text-sm text-foreground">Climatisation</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <Switch checked={form.commercial} onCheckedChange={(value) => set("commercial", value)} />
+            <span className="text-sm text-foreground">Voiture commerciale</span>
           </div>
           <div className="flex items-center gap-3">
             <Switch checked={form.available} onCheckedChange={(value) => set("available", value)} />

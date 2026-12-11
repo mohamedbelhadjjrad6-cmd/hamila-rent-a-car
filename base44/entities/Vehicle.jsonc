@@ -72,6 +72,11 @@
       "type": "boolean",
       "title": "Climatisation"
     },
+    "commercial": {
+      "type": "boolean",
+      "title": "Voiture commerciale",
+      "default": false
+    },
     "mileage": {
       "type": "number",
       "title": "Kilom\u00e9trage"

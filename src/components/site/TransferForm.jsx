@@ -57,6 +57,10 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
 
   const submit = async (event) => {
     event.preventDefault();
+    if (!form.transfer_date || form.transfer_date < new Date().toISOString().slice(0, 10)) {
+      toast.error("La date du transfert ne peut pas être dans le passé.");
+      return;
+    }
     if (conflict) {
       toast.error("Cette voiture n'est pas disponible à cette date.");
       return;
@@ -158,6 +162,7 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
           id="transfer-date"
           type="date"
           required
+          min={new Date().toISOString().slice(0, 10)}
           value={form.transfer_date}
           onChange={(event) => set("transfer_date", event.target.value)}
         />

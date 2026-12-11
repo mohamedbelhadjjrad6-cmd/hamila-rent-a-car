@@ -20,6 +20,10 @@ export default function SearchBar() {
       toast.error("Choisissez vos dates de prise en charge et de retour.");
       return;
     }
+    if (start < today()) {
+      toast.error("La date de prise en charge ne peut pas être dans le passé.");
+      return;
+    }
     if (end < start) {
       toast.error("La date de retour doit suivre la date de prise en charge.");
       return;

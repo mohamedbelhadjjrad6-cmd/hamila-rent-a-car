@@ -88,10 +88,7 @@ function CataloguePage() {
         </div>
       ) : null}
 
-      <CatalogueQuickFilters
-        quick={quick}
-        onToggle={(key) => setQuick((current) => ({ ...current, [key]: !current[key] }))}
-      />
+      <CatalogueQuickFilters quick={quick} onChange={setQuick} />
 
       <CatalogueFilter
         vehicles={matchingQuick}

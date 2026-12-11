@@ -1,41 +1,49 @@
-const CHIPS = [
-  { key: "auto", label: "Automatique" },
-  { key: "ac", label: "Climatisation" },
-  { key: "seats", label: "7 places et +" },
-];
+const TRANSMISSIONS = ["Automatique", "Manuelle"];
 
-export const EMPTY_QUICK = { auto: false, ac: false, seats: false };
+export const EMPTY_QUICK = { transmission: null, commercial: false };
 
 export function matchesQuick(vehicle, quick) {
   return (
-    (!quick.auto || vehicle.transmission === "Automatique") &&
-    (!quick.ac || vehicle.air_conditioning === true) &&
-    (!quick.seats || (vehicle.seats ?? 0) >= 7)
+    (!quick.transmission || vehicle.transmission === quick.transmission) &&
+    (!quick.commercial || vehicle.commercial === true)
   );
 }
 
-export default function CatalogueQuickFilters({ quick, onToggle }) {
+export default function CatalogueQuickFilters({ quick, onChange }) {
+  const chipClass = (active) =>
+    `rounded-full border px-4 py-2 font-body text-[12px] transition-colors ${
+      active
+        ? "border-foreground bg-foreground text-background"
+        : "border-border bg-transparent text-foreground hover:border-foreground"
+    }`;
+
   return (
     <div className="mt-8 flex flex-wrap items-center gap-2.5">
       <span className="label-mono mr-1 text-[10px]">Filtres rapides</span>
-      {CHIPS.map((chip) => {
-        const active = Boolean(quick[chip.key]);
+
+      {TRANSMISSIONS.map((transmission) => {
+        const active = quick.transmission === transmission;
         return (
           <button
-            key={chip.key}
+            key={transmission}
             type="button"
-            onClick={() => onToggle(chip.key)}
             aria-pressed={active}
-            className={`rounded-full border px-4 py-2 font-body text-[12px] transition-colors ${
-              active
-                ? "border-foreground bg-foreground text-background"
-                : "border-border bg-transparent text-foreground hover:border-foreground"
-            }`}
+            onClick={() => onChange({ ...quick, transmission: active ? null : transmission })}
+            className={chipClass(active)}
           >
-            {chip.label}
+            {transmission}
           </button>
         );
       })}
+
+      <button
+        type="button"
+        aria-pressed={quick.commercial}
+        onClick={() => onChange({ ...quick, commercial: !quick.commercial })}
+        className={chipClass(quick.commercial)}
+      >
+        Voiture commerciale
+      </button>
     </div>
   );
 }
