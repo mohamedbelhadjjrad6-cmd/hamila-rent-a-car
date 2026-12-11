@@ -15,7 +15,7 @@ const EMPTY = {
   start_date: "",
   end_date: "",
   baby_seat: false,
-  payment_method: "dinars",
+  payment_method: "especes",
 };
 
 export default function BookingForm({ vehicle }) {

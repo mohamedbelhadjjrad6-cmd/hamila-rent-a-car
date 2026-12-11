@@ -31,7 +31,7 @@ const EMPTY = {
   full_name: "",
   phone: "",
   email: "",
-  payment_method: "dinars",
+  payment_method: "especes",
 };
 
 export default function TransferForm({ zones, vehicle = null }) {
