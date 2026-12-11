@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import Hero from "@/components/site/Hero";
+import SearchBar from "@/components/site/SearchBar";
 import TrustBar from "@/components/site/TrustBar";
 import FleetPreview from "@/components/site/FleetPreview";
 import AgencyBlock from "@/components/site/AgencyBlock";
@@ -29,6 +30,9 @@ function HomePage() {
   return (
     <>
       <Hero />
+      <div className="relative z-10 mx-auto -mt-8 w-full max-w-[1440px] px-5 md:-mt-14 md:px-10">
+        <SearchBar />
+      </div>
       <TrustBar />
       <FleetPreview vehicles={vehicles} />
       <AgencyBlock />

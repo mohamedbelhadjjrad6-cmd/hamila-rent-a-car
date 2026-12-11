@@ -2,13 +2,22 @@ import { Link } from "@tanstack/react-router";
 import { Image } from "@/components/ui/image";
 import { formatDT, specsLine, vehicleTitle } from "@/lib/vehicle-format";
 
-export default function VehicleCard({ vehicle }) {
+export default function VehicleCard({ vehicle, days = 0, start, end }) {
   const title = vehicleTitle(vehicle);
   const photo = vehicle.photos?.[0];
   const price = formatDT(vehicle.price_per_day);
+  const total =
+    days > 0 && typeof vehicle.price_per_day === "number"
+      ? formatDT(vehicle.price_per_day * days)
+      : null;
 
   return (
-    <Link to="/vehicule/$vehicleId" params={{ vehicleId: vehicle.id }} className="group flex flex-col">
+    <Link
+      to="/vehicule/$vehicleId"
+      params={{ vehicleId: vehicle.id }}
+      search={{ start, end }}
+      className="group flex flex-col"
+    >
       <div className="relative overflow-hidden rounded-md bg-secondary">
         {photo ? (
           <Image
@@ -45,6 +54,11 @@ export default function VehicleCard({ vehicle }) {
         <span className="font-display text-[2rem] font-bold leading-none text-foreground">
           {price || "Sur demande"}
           {price && <span className="ml-2 font-body text-[10px] uppercase tracking-[0.14em] text-muted-foreground">/ jour</span>}
+          {total && (
+            <span className="mt-1 block font-body text-[11px] text-muted-foreground">
+              soit {total} pour {days} jour{days > 1 ? "s" : ""}
+            </span>
+          )}
         </span>
         <span className="font-body text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors group-hover:text-foreground">
           Détails →

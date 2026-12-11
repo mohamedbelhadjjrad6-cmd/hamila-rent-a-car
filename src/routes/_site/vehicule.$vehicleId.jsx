@@ -9,6 +9,10 @@ import { formatDT, vehicleTitle } from "@/lib/vehicle-format";
 import { useAuth } from "@/lib/AuthContext";
 
 export const Route = createFileRoute("/_site/vehicule/$vehicleId")({
+  validateSearch: (search) => ({
+    start: typeof search.start === "string" && search.start ? search.start : undefined,
+    end: typeof search.end === "string" && search.end ? search.end : undefined,
+  }),
   loader: async ({ params }) => {
     const [vehicle, zones, bookings] = await Promise.all([
       getVehicle({ data: { id: params.vehicleId } }),
@@ -29,6 +33,7 @@ export const Route = createFileRoute("/_site/vehicule/$vehicleId")({
 
 function VehiclePage() {
   const { vehicle, zones, bookings } = Route.useLoaderData();
+  const { start, end } = Route.useSearch();
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
   const title = vehicleTitle(vehicle);
@@ -100,7 +105,7 @@ function VehiclePage() {
               : "Cette voiture est actuellement louée : le transfert aéroport sera possible dès son retour."}
           </p>
         </div>
-        <BookingForm vehicle={vehicle} bookings={bookings} />
+        <BookingForm vehicle={vehicle} bookings={bookings} initialStart={start} initialEnd={end} />
       </div>
 
       {vehicle.available ? (

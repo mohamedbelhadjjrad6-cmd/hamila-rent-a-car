@@ -1,12 +1,25 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { listVehicles } from "@/lib/server-fns";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { listVehicles, getUnavailableVehicleIds } from "@/lib/server-fns";
+import { countDays, formatDay } from "@/lib/availability";
 import CatalogueFilter, { ALL } from "@/components/site/CatalogueFilter";
 import CatalogueGrid from "@/components/site/CatalogueGrid";
 
 export const Route = createFileRoute("/_site/catalogue")({
   staleTime: 0,
-  loader: () => listVehicles({ data: { limit: 200 } }),
+  validateSearch: (search) => ({
+    start: typeof search.start === "string" && search.start ? search.start : undefined,
+    end: typeof search.end === "string" && search.end ? search.end : undefined,
+  }),
+  loaderDeps: ({ search }) => ({ start: search.start, end: search.end }),
+  loader: async ({ deps }) => {
+    const vehicles = await listVehicles({ data: { limit: 200 } });
+    const unavailable =
+      deps.start && deps.end
+        ? await getUnavailableVehicleIds({ data: { start: deps.start, end: deps.end } })
+        : [];
+    return { vehicles, unavailable };
+  },
   head: () => ({
     meta: [
       { title: "Catalogue — HAMILA RENT A CAR" },
@@ -17,19 +30,23 @@ export const Route = createFileRoute("/_site/catalogue")({
 });
 
 function CataloguePage() {
-  const vehicles = Route.useLoaderData();
+  const { vehicles, unavailable } = Route.useLoaderData();
+  const { start, end } = Route.useSearch();
   const [brand, setBrand] = useState(ALL);
   const [model, setModel] = useState(ALL);
   const [budget, setBudget] = useState("");
 
   const budgetValue = Number(String(budget).replace(",", "."));
   const hasBudget = String(budget).trim() !== "" && Number.isFinite(budgetValue) && budgetValue > 0;
+  const hasDates = Boolean(start && end);
+  const days = hasDates ? countDays(start, end) : 0;
 
   const filtered = vehicles.filter(
     (vehicle) =>
       (brand === ALL || vehicle.brand === brand) &&
       (model === ALL || vehicle.model === model) &&
-      (!hasBudget || (typeof vehicle.price_per_day === "number" && vehicle.price_per_day <= budgetValue))
+      (!hasBudget || (typeof vehicle.price_per_day === "number" && vehicle.price_per_day <= budgetValue)) &&
+      (!hasDates || !unavailable.includes(vehicle.id))
   );
 
   return (
@@ -41,6 +58,21 @@ function CataloguePage() {
       <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
         Toute notre flotte disponible à la location : photos, description et tarif journalier en dinars.
       </p>
+
+      {hasDates ? (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card px-5 py-4">
+          <p className="font-body text-sm text-foreground">
+            <span className="font-medium">Du {formatDay(start)} au {formatDay(end)}</span>
+            <span className="text-muted-foreground"> · {days} jour{days > 1 ? "s" : ""} · voitures libres sur cette période</span>
+          </p>
+          <Link
+            to="/catalogue"
+            className="font-body text-[11px] uppercase tracking-[0.14em] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          >
+            Effacer les dates
+          </Link>
+        </div>
+      ) : null}
 
       <CatalogueFilter
         vehicles={vehicles}
@@ -61,7 +93,13 @@ function CataloguePage() {
         </p>
       ) : null}
 
-      <CatalogueGrid vehicles={filtered} isFiltered={brand !== ALL || model !== ALL || hasBudget} />
+      <CatalogueGrid
+        vehicles={filtered}
+        days={days}
+        start={start}
+        end={end}
+        isFiltered={brand !== ALL || model !== ALL || hasBudget || hasDates}
+      />
     </div>
   );
 }

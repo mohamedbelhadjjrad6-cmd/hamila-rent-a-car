@@ -20,6 +20,14 @@ export function findConflict(periods, start, end) {
   );
 }
 
+export function countDays(start, end) {
+  const a = dayKey(start);
+  const b = dayKey(end);
+  if (!a || !b) return 0;
+  const diff = Math.round((new Date(`${b}T00:00:00Z`) - new Date(`${a}T00:00:00Z`)) / 86400000);
+  return diff > 0 ? diff : 1;
+}
+
 export function formatDay(value) {
   const key = dayKey(value);
   if (!key) return "";

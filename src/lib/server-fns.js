@@ -43,6 +43,30 @@ export const getVehicle = createServerFn({ method: "GET" })
     }
   });
 
+export const getUnavailableVehicleIds = createServerFn({ method: "GET" })
+  .validator(z.object({ start: z.string().min(4).max(20), end: z.string().min(4).max(20) }))
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44();
+    const { periodOverlaps } = await import("@/lib/availability");
+    const [rentalsPage, transfersPage] = await Promise.all([
+      base44.entities.Reservation.filter({ status: { $ne: "annulée" } }, { limit: 500 }),
+      base44.entities.TransferReservation.filter({ status: { $ne: "annulée" } }, { limit: 500 }),
+    ]);
+
+    const ids = new Set();
+    for (const item of rentalsPage?.items ?? []) {
+      if (item.vehicle_id && periodOverlaps(item.start_date, item.end_date, data.start, data.end)) {
+        ids.add(item.vehicle_id);
+      }
+    }
+    for (const item of transfersPage?.items ?? []) {
+      if (item.vehicle_id && periodOverlaps(item.transfer_date, item.transfer_date, data.start, data.end)) {
+        ids.add(item.vehicle_id);
+      }
+    }
+    return [...ids];
+  });
+
 export const getVehicleBookings = createServerFn({ method: "GET" })
   .validator(z.object({ id: z.string().min(1).max(80) }))
   .handler(async ({ data, context }) => {

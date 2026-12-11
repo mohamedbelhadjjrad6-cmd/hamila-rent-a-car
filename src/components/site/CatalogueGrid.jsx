@@ -1,6 +1,6 @@
 import VehicleCard from "@/components/site/VehicleCard";
 
-export default function CatalogueGrid({ vehicles, isFiltered = false }) {
+export default function CatalogueGrid({ vehicles, days = 0, start, end, isFiltered = false }) {
   if (!vehicles?.length) {
     return (
       <div className="mt-10 border border-border/70 bg-card/40 px-6 py-16 text-center">
@@ -24,7 +24,7 @@ export default function CatalogueGrid({ vehicles, isFiltered = false }) {
       </p>
       <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {vehicles.map((vehicle) => (
-          <VehicleCard key={vehicle.id} vehicle={vehicle} />
+          <VehicleCard key={vehicle.id} vehicle={vehicle} days={days} start={start} end={end} />
         ))}
       </div>
     </div>

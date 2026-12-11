@@ -24,8 +24,12 @@ const EMPTY = {
   payment_method: "especes",
 };
 
-export default function BookingForm({ vehicle, bookings = [] }) {
-  const [form, setForm] = useState(EMPTY);
+export default function BookingForm({ vehicle, bookings = [], initialStart = "", initialEnd = "" }) {
+  const [form, setForm] = useState({
+    ...EMPTY,
+    start_date: initialStart || "",
+    end_date: initialEnd || "",
+  });
   const [saving, setSaving] = useState(false);
   const startCheckout = useServerFn(createReservationCheckout);
 
