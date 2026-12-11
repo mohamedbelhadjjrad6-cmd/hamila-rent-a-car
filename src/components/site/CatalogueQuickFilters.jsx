@@ -2,17 +2,15 @@ const CHIPS = [
   { key: "auto", label: "Automatique" },
   { key: "ac", label: "Climatisation" },
   { key: "seats", label: "7 places et +" },
-  { key: "recent", label: "2020 et après" },
 ];
 
-export const EMPTY_QUICK = { auto: false, ac: false, seats: false, recent: false };
+export const EMPTY_QUICK = { auto: false, ac: false, seats: false };
 
 export function matchesQuick(vehicle, quick) {
   return (
     (!quick.auto || vehicle.transmission === "Automatique") &&
     (!quick.ac || vehicle.air_conditioning === true) &&
-    (!quick.seats || (vehicle.seats ?? 0) >= 7) &&
-    (!quick.recent || (vehicle.year ?? 0) >= 2020)
+    (!quick.seats || (vehicle.seats ?? 0) >= 7)
   );
 }
 
