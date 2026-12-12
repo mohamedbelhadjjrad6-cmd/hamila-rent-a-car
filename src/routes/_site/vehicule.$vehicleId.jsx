@@ -1,4 +1,7 @@
+import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 import {
   getSiteSettings,
   getVehicle,
@@ -6,6 +9,7 @@ import {
   getVehicleVariants,
   getUnavailableVehicleIds,
 } from "@/lib/server-fns";
+import VehicleAvailability from "@/components/site/VehicleAvailability";
 import VehicleGallery from "@/components/site/VehicleGallery";
 import SpecGrid from "@/components/site/SpecGrid";
 import VehicleContact from "@/components/site/VehicleContact";
@@ -66,8 +70,25 @@ function swatch(color) {
 }
 
 function VehiclePage() {
-  const { vehicle, bookings, variants = [] } = Route.useLoaderData();
+  const { vehicle, bookings: initialBookings, variants = [] } = Route.useLoaderData();
   const { start, end } = Route.useSearch();
+  const [bookings, setBookings] = useState(initialBookings);
+  const [refreshing, setRefreshing] = useState(false);
+  const fetchBookings = useServerFn(getVehicleBookings);
+
+  const refreshAvailability = async () => {
+    setRefreshing(true);
+    try {
+      const next = await fetchBookings({ data: { id: vehicle.id } });
+      setBookings(next);
+      toast.success("Disponibilité mise à jour");
+    } catch {
+      toast.error("Impossible de vérifier la disponibilité, réessayez.");
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   const title = vehicleTitle(vehicle);
   const price = formatDT(vehicle.price_per_day);
 
@@ -162,7 +183,15 @@ function VehiclePage() {
         </div>
       </div>
 
-      <div className="mt-14 grid gap-8 border border-border bg-secondary/40 p-6 md:p-10 lg:grid-cols-[1fr_1.2fr]">
+      <div className="mt-14">
+        <VehicleAvailability
+          bookings={bookings}
+          onRefresh={refreshAvailability}
+          refreshing={refreshing}
+        />
+      </div>
+
+      <div className="mt-8 grid gap-8 border border-border bg-secondary/40 p-6 md:p-10 lg:grid-cols-[1fr_1.2fr]">
         <div>
           <p className="label-mono text-[10px]">Réservation</p>
           <h2 className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.75rem)] font-semibold uppercase leading-[0.95] tracking-[0.01em] text-foreground">

@@ -11,6 +11,16 @@ export default function IdentityFields({ idPrefix, value, onChange }) {
   const pickFile = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Envoyez une photo de la carte d'identité (JPG ou PNG).");
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Photo trop lourde : 5 Mo maximum.");
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
     setUploading(true);
     try {
       const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
@@ -50,7 +60,7 @@ export default function IdentityFields({ idPrefix, value, onChange }) {
         <input
           ref={fileRef}
           type="file"
-          accept="image/*,application/pdf"
+          accept="image/*"
           className="hidden"
           onChange={pickFile}
         />

@@ -32,10 +32,17 @@ export async function verifyIdCard(serviceRole, { id_card_uri, cin }) {
 
   const output = Array.isArray(result?.output) ? result.output[0] : result?.output;
   const extracted = String(output?.cin || "").replace(/\D/g, "");
+  const documentType = String(output?.document_type || "").toLowerCase();
 
   if (result?.status !== "success" || !extracted) {
     throw new Error(
       "Photo de la carte d'identité illisible. Reprenez une photo nette du recto de la carte."
+    );
+  }
+
+  if (/permis|passeport|passport|licence/.test(documentType)) {
+    throw new Error(
+      "Le document envoyé n'est pas une carte d'identité. Photographiez le recto de votre CIN."
     );
   }
 
