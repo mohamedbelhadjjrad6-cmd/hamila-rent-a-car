@@ -1,7 +1,14 @@
 import { RefreshCw } from "lucide-react";
 import AvailabilityCalendar from "@/components/site/AvailabilityCalendar";
 
-export default function VehicleAvailability({ bookings = [], onRefresh, refreshing = false }) {
+export default function VehicleAvailability({
+  bookings = [],
+  onRefresh,
+  refreshing = false,
+  start = "",
+  end = "",
+  onSelect,
+}) {
   return (
     <section className="border border-border bg-card/40 p-5 md:p-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -26,7 +33,7 @@ export default function VehicleAvailability({ bookings = [], onRefresh, refreshi
       </div>
 
       <div className="mt-5 max-w-sm">
-        <AvailabilityCalendar bookings={bookings} />
+        <AvailabilityCalendar bookings={bookings} start={start} end={end} onSelect={onSelect} />
       </div>
     </section>
   );

@@ -74,6 +74,7 @@ function VehiclePage() {
   const { start, end } = Route.useSearch();
   const [bookings, setBookings] = useState(initialBookings);
   const [refreshing, setRefreshing] = useState(false);
+  const [selection, setSelection] = useState({ start: start || "", end: end || "" });
   const fetchBookings = useServerFn(getVehicleBookings);
 
   const refreshAvailability = async () => {
@@ -188,6 +189,9 @@ function VehiclePage() {
           bookings={bookings}
           onRefresh={refreshAvailability}
           refreshing={refreshing}
+          start={selection.start}
+          end={selection.end}
+          onSelect={setSelection}
         />
       </div>
 
@@ -202,7 +206,12 @@ function VehiclePage() {
             réservée immédiatement.
           </p>
         </div>
-        <BookingForm vehicle={vehicle} bookings={bookings} initialStart={start} initialEnd={end} />
+        <BookingForm
+          vehicle={vehicle}
+          bookings={bookings}
+          initialStart={selection.start}
+          initialEnd={selection.end}
+        />
       </div>
 
       <div className="mt-14">

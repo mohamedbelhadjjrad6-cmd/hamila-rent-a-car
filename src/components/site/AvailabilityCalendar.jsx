@@ -39,12 +39,13 @@ function collectBookedDays(bookings) {
   return days;
 }
 
-export default function AvailabilityCalendar({ bookings = [] }) {
+export default function AvailabilityCalendar({ bookings = [], start = "", end = "", onSelect }) {
   const [month, setMonth] = useState(() => {
     const now = new Date();
     return { year: now.getFullYear(), index: now.getMonth() };
   });
   const [today, setToday] = useState("");
+  const [hint, setHint] = useState("");
 
   useEffect(() => {
     setToday(new Date().toISOString().slice(0, 10));
@@ -76,6 +77,26 @@ export default function AvailabilityCalendar({ bookings = [] }) {
       return { year: next.getUTCFullYear(), index: next.getUTCMonth() };
     });
   };
+
+  const pick = (key) => {
+    if (!onSelect) return;
+    if (booked.has(key)) {
+      setHint("Ce jour est déjà loué, choisissez un jour libre.");
+      return;
+    }
+    setHint("");
+    if (!start || (start && end) || key < start) {
+      onSelect({ start: key, end: "" });
+      return;
+    }
+    onSelect({ start, end: key });
+  };
+
+  const summary = start
+    ? end
+      ? `Du ${formatDay(start)} au ${formatDay(end)}`
+      : `Arrivée le ${formatDay(start)} — choisissez le jour de retour`
+    : "Cliquez sur votre jour d'arrivée, puis sur votre jour de retour.";
 
   return (
     <div>
@@ -111,21 +132,29 @@ export default function AvailabilityCalendar({ bookings = [] }) {
           if (day === null) return <span key={`empty-${index}`} />;
           const key = keyOf(month.year, month.index, day);
           const isBooked = booked.has(key);
+          const isEdge = key === start || key === end;
+          const inRange = Boolean(start && end && key > start && key < end);
           const isPast = Boolean(today) && key < today;
           return (
-            <span
+            <button
               key={key}
-              title={isBooked ? "Louée" : "Libre"}
-              className={`flex h-8 items-center justify-center rounded-[4px] text-[12px] ${
+              type="button"
+              onClick={() => pick(key)}
+              aria-label={`${day} ${MONTHS[month.index]} ${month.year}${isBooked ? " — louée" : ""}`}
+              className={`flex h-8 items-center justify-center rounded-[4px] text-[12px] transition-colors ${
                 isBooked
-                  ? "bg-brand font-semibold text-brand-foreground"
-                  : "bg-secondary/60 text-foreground"
+                  ? "cursor-not-allowed bg-brand font-semibold text-brand-foreground"
+                  : isEdge
+                    ? "bg-foreground font-semibold text-background"
+                    : inRange
+                      ? "bg-brand/15 text-foreground"
+                      : "bg-secondary/60 text-foreground hover:bg-secondary"
               } ${isPast && !isBooked ? "text-muted-foreground/60" : ""} ${
-                key === today ? "ring-1 ring-foreground/40" : ""
+                key === today && !isEdge ? "ring-1 ring-foreground/40" : ""
               }`}
             >
               {day}
-            </span>
+            </button>
           );
         })}
       </div>
@@ -137,7 +166,12 @@ export default function AvailabilityCalendar({ bookings = [] }) {
         <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
           <span className="h-2.5 w-2.5 rounded-[2px] bg-brand" /> Louée
         </span>
+        <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <span className="h-2.5 w-2.5 rounded-[2px] bg-foreground" /> Choisi
+        </span>
       </div>
+
+      <p className="mt-3 text-[12px] text-foreground">{hint || summary}</p>
 
       <div className="mt-5 border-t border-border pt-4">
         <p className="label-mono text-[10px]">Prochaines périodes louées</p>

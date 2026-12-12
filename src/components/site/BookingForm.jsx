@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -35,6 +35,15 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
 
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
   const today = new Date().toISOString().slice(0, 10);
+
+  // Les dates choisies dans le calendrier de disponibilité remplissent le formulaire.
+  useEffect(() => {
+    setForm((current) => ({
+      ...current,
+      start_date: initialStart || "",
+      end_date: initialEnd || "",
+    }));
+  }, [initialStart, initialEnd]);
 
   const days = (() => {
     if (!form.start_date || !form.end_date) return 0;
