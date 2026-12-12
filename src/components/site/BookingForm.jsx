@@ -11,6 +11,8 @@ import { formatDT } from "@/lib/vehicle-format";
 import { findConflict, formatDay } from "@/lib/availability";
 import IdentityFields from "@/components/site/IdentityFields";
 import { normalizeCin, normalizePhone } from "@/lib/identity";
+import { useSiteContact } from "@/lib/SiteContactContext";
+import { telHref, whatsappHref } from "@/lib/contact";
 
 const EMPTY = {
   full_name: "",
@@ -32,6 +34,7 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
   });
   const [saving, setSaving] = useState(false);
   const startCheckout = useServerFn(createReservationCheckout);
+  const contact = useSiteContact();
 
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
   const today = new Date().toISOString().slice(0, 10);
@@ -144,27 +147,21 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
           placeholder="+216 20 444 392"
         />
       </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="booking-start" className="label-mono text-[10px]">Date de début</Label>
-        <Input
-          id="booking-start"
-          type="date"
-          required
-          min={today}
-          value={form.start_date}
-          onChange={(event) => set("start_date", event.target.value)}
-        />
-      </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="booking-end" className="label-mono text-[10px]">Date de fin</Label>
-        <Input
-          id="booking-end"
-          type="date"
-          required
-          min={form.start_date || today}
-          value={form.end_date}
-          onChange={(event) => set("end_date", event.target.value)}
-        />
+      <div className="flex flex-wrap items-center justify-between gap-3 border border-border bg-background/70 p-4 sm:col-span-2">
+        <div>
+          <p className="label-mono text-[10px]">Période choisie</p>
+          <p className="mt-1 text-sm text-foreground">
+            {days > 0
+              ? `Du ${formatDay(form.start_date)} au ${formatDay(form.end_date)} · ${days} jour${days > 1 ? "s" : ""}`
+              : "Choisissez vos dates dans le calendrier de disponibilité ci-dessus."}
+          </p>
+        </div>
+        <a
+          href="#disponibilite"
+          className="font-mono text-[10px] uppercase tracking-[0.14em] text-foreground underline underline-offset-4"
+        >
+          {days > 0 ? "Modifier les dates" : "Choisir mes dates"}
+        </a>
       </div>
 
       <IdentityFields
@@ -203,9 +200,37 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
         </p>
       ) : null}
 
+      {days > 30 ? (
+        <div className="border border-brand/40 bg-brand/5 p-4 text-xs leading-relaxed text-foreground sm:col-span-2">
+          <p className="font-semibold">Location de plus d'un mois</p>
+          <p className="mt-1">
+            Pour une durée supérieure à 30 jours, passez à l'agence afin d'obtenir votre réduction avant de régler.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <a
+              href={whatsappHref(
+                contact.whatsapp,
+                `Bonjour HAMILA RENT A CAR, je souhaite louer une voiture pour ${days} jours. Quelle réduction pouvez-vous me proposer ?`
+              )}
+              target="_blank"
+              rel="noreferrer"
+              className="font-mono text-[10px] uppercase tracking-[0.14em] text-foreground underline underline-offset-4"
+            >
+              WhatsApp
+            </a>
+            <a
+              href={telHref(contact.phone)}
+              className="font-mono text-[10px] uppercase tracking-[0.14em] text-foreground underline underline-offset-4"
+            >
+              {contact.phone}
+            </a>
+          </div>
+        </div>
+      ) : null}
+
       <div className="flex items-end justify-between gap-4 border-t border-border pt-4 sm:col-span-2">
         <span className="label-mono text-[10px]">
-          {days > 0 ? `${days} jour${days > 1 ? "s" : ""} de location` : "Choisissez vos dates"}
+          {days > 0 ? `${days} jour${days > 1 ? "s" : ""} de location` : "Choisissez vos dates dans le calendrier"}
         </span>
         <span className="text-right">
           <span className="block font-display text-[1.75rem] font-bold leading-none text-foreground">

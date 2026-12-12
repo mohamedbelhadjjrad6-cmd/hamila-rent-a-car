@@ -184,7 +184,7 @@ function VehiclePage() {
         </div>
       </div>
 
-      <div className="mt-14">
+      <div className="mt-14 scroll-mt-24" id="disponibilite">
         <VehicleAvailability
           bookings={bookings}
           onRefresh={refreshAvailability}
@@ -202,8 +202,8 @@ function VehiclePage() {
             Payer et réserver
           </h2>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Toutes les informations sont déjà là : choisissez vos dates, indiquez votre nom et payez. La voiture est
-            réservée immédiatement.
+            Vos dates sont celles choisies dans le calendrier de disponibilité ci-dessus. Indiquez votre nom et payez :
+            la voiture est réservée immédiatement.
           </p>
         </div>
         <BookingForm

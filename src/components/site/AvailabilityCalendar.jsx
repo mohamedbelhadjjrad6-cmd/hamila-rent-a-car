@@ -92,9 +92,17 @@ export default function AvailabilityCalendar({ bookings = [], start = "", end = 
     onSelect({ start, end: key });
   };
 
+  const dayCount = (() => {
+    if (!start || !end) return 0;
+    const from = new Date(`${start}T00:00:00Z`).getTime();
+    const to = new Date(`${end}T00:00:00Z`).getTime();
+    if (Number.isNaN(from) || Number.isNaN(to)) return 0;
+    return Math.max(1, Math.round((to - from) / 86400000));
+  })();
+
   const summary = start
     ? end
-      ? `Du ${formatDay(start)} au ${formatDay(end)}`
+      ? `Du ${formatDay(start)} au ${formatDay(end)} · ${dayCount} jour${dayCount > 1 ? "s" : ""}`
       : `Arrivée le ${formatDay(start)} — choisissez le jour de retour`
     : "Cliquez sur votre jour d'arrivée, puis sur votre jour de retour.";
 
@@ -171,7 +179,21 @@ export default function AvailabilityCalendar({ bookings = [], start = "", end = 
         </span>
       </div>
 
-      <p className="mt-3 text-[12px] text-foreground">{hint || summary}</p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[12px] text-foreground">{hint || summary}</p>
+        {onSelect && start ? (
+          <button
+            type="button"
+            onClick={() => {
+              setHint("");
+              onSelect({ start: "", end: "" });
+            }}
+            className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground underline underline-offset-4"
+          >
+            Effacer
+          </button>
+        ) : null}
+      </div>
 
       <div className="mt-5 border-t border-border pt-4">
         <p className="label-mono text-[10px]">Prochaines périodes louées</p>
