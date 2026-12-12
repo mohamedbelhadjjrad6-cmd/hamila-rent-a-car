@@ -5,6 +5,7 @@ import TrustBar from "@/components/site/TrustBar";
 import FleetPreview from "@/components/site/FleetPreview";
 import AgencyBlock from "@/components/site/AgencyBlock";
 import ProcessSection from "@/components/site/ProcessSection";
+import TestimonialsSection from "@/components/site/TestimonialsSection";
 import FaqSection from "@/components/site/FaqSection";
 import ContactBand from "@/components/site/ContactBand";
 import { listVehicles } from "@/lib/server-fns";
@@ -44,6 +45,7 @@ function HomePage() {
       <FleetPreview vehicles={vehicles} />
       <AgencyBlock />
       <ProcessSection />
+      <TestimonialsSection />
       <FaqSection />
       <ContactBand />
     </>
