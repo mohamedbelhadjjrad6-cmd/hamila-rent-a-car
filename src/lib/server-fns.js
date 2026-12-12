@@ -141,3 +141,39 @@ export const researchCompetitorPrices = createServerFn({ method: "POST" })
     const { runCompetitorResearch } = await import("@/lib/competitor-research.server");
     return runCompetitorResearch(context.getBase44());
   });
+
+export const listReviews = createServerFn({ method: "GET" }).handler(async ({ context }) => {
+  const page = await context.getBase44().entities.Review.list({
+    sort: "-created_date",
+    limit: 30,
+  });
+  return page?.items ?? page ?? [];
+});
+
+const ReviewInput = z.object({
+  author_name: z.string().trim().min(2).max(60),
+  city: z.string().trim().max(60).optional().default(""),
+  rating: z.number().int().min(1).max(5),
+  comment: z.string().trim().min(10).max(400),
+});
+
+export const submitReview = createServerFn({ method: "POST" })
+  .validator(ReviewInput)
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44();
+    const { moderateReview } = await import("@/lib/review-moderation.server");
+    const verdict = await moderateReview(base44, data);
+    if (!verdict.allowed) {
+      return {
+        ok: false,
+        error: "Votre avis contient des propos inappropriés ou non pertinents et ne peut pas être publié.",
+      };
+    }
+    const review = await base44.asServiceRole.entities.Review.create({
+      author_name: data.author_name,
+      city: data.city || "",
+      rating: data.rating,
+      comment: data.comment,
+    });
+    return { ok: true, review };
+  });

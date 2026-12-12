@@ -8,11 +8,17 @@ import ProcessSection from "@/components/site/ProcessSection";
 import TestimonialsSection from "@/components/site/TestimonialsSection";
 import FaqSection from "@/components/site/FaqSection";
 import ContactBand from "@/components/site/ContactBand";
-import { listVehicles } from "@/lib/server-fns";
+import { listReviews, listVehicles } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/_site/")({
   staleTime: 0,
-  loader: () => listVehicles({ data: { limit: 200 } }),
+  loader: async () => {
+    const [vehicles, reviews] = await Promise.all([
+      listVehicles({ data: { limit: 200 } }),
+      listReviews(),
+    ]);
+    return { vehicles, reviews };
+  },
   head: () => ({
     meta: [
       { title: "HAMILA RENT A CAR — Location de voitures en Tunisie" },
@@ -27,7 +33,7 @@ export const Route = createFileRoute("/_site/")({
 });
 
 function HomePage() {
-  const vehicles = Route.useLoaderData();
+  const { vehicles, reviews } = Route.useLoaderData();
 
   return (
     <>
@@ -45,7 +51,7 @@ function HomePage() {
       <FleetPreview vehicles={vehicles} />
       <AgencyBlock />
       <ProcessSection />
-      <TestimonialsSection />
+      <TestimonialsSection reviews={reviews} />
       <FaqSection />
       <ContactBand />
     </>

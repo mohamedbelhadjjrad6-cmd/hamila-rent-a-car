@@ -1,0 +1,46 @@
+{
+  "name": "Review",
+  "type": "object",
+  "properties": {
+    "author_name": {
+      "type": "string",
+      "title": "Nom du client"
+    },
+    "city": {
+      "type": "string",
+      "title": "Ville"
+    },
+    "rating": {
+      "type": "number",
+      "title": "Note (1 \u00e0 5)",
+      "default": 5
+    },
+    "comment": {
+      "type": "string",
+      "title": "Avis"
+    }
+  },
+  "required": [
+    "author_name",
+    "rating",
+    "comment"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
