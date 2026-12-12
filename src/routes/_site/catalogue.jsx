@@ -64,28 +64,24 @@ function CataloguePage() {
         });
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-5 py-12 md:px-10 md:py-16 lg:px-16">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-[clamp(2rem,4vw,3.25rem)] font-medium leading-[1.1] tracking-[-0.02em] text-primary">
-          Nos voitures
-        </h1>
-        <span className="rounded-full bg-muted px-3 py-1 text-[14px] text-muted-foreground">
-          {vehicles.length} véhicule{vehicles.length > 1 ? "s" : ""}
-        </span>
-      </div>
-      <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-muted-foreground">
+    <div className="mx-auto w-full max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
+      <p className="label-mono">Catalogue</p>
+      <h1 className="mt-4 font-display text-[clamp(2.2rem,5vw,4rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-foreground">
+        Nos voitures
+      </h1>
+      <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
         Toute notre flotte disponible à la location : photos, description et tarif journalier en dinars.
       </p>
 
       {hasDates ? (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-5 py-4">
-          <p className="text-[15px] text-primary">
-            <span className="font-semibold">Du {formatDay(start)} au {formatDay(end)}</span>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card px-5 py-4">
+          <p className="font-body text-sm text-foreground">
+            <span className="font-medium">Du {formatDay(start)} au {formatDay(end)}</span>
             <span className="text-muted-foreground"> · {days} jour{days > 1 ? "s" : ""} · voitures libres sur cette période</span>
           </p>
           <Link
             to="/catalogue"
-            className="text-[14px] font-semibold text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+            className="font-body text-[11px] uppercase tracking-[0.14em] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
           >
             Effacer les dates
           </Link>
@@ -110,7 +106,7 @@ function CataloguePage() {
       />
 
       {hasBudget ? (
-        <p className="mt-4 text-[15px] text-muted-foreground">
+        <p className="mt-5 text-sm text-muted-foreground">
           {filtered.length} véhicule{filtered.length > 1 ? "s" : ""} dans votre budget de {budgetValue} DT par jour.
         </p>
       ) : null}

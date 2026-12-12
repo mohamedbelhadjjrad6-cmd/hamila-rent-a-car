@@ -17,11 +17,11 @@ export default function SpecGrid({ vehicle }) {
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-x-6 sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-px bg-border/70 sm:grid-cols-2">
       {rows.map(([label, value]) => (
-        <div key={label} className="border-t border-border py-3.5">
-          <p className="text-[13px] text-muted-foreground">{label}</p>
-          <p className="mt-1 text-[16px] font-semibold text-primary">{value}</p>
+        <div key={label} className="flex items-baseline justify-between gap-4 bg-background px-4 py-3.5">
+          <span className="label-mono text-[10px]">{label}</span>
+          <span className="text-right text-sm text-foreground">{value}</span>
         </div>
       ))}
     </div>

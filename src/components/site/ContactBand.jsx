@@ -1,53 +1,69 @@
+import { ArrowUpRight } from "lucide-react";
 import { telHref, whatsappHref } from "@/lib/contact";
 import { useSiteContact } from "@/lib/SiteContactContext";
 
 export default function ContactBand() {
   const contact = useSiteContact();
 
-  return (
-    <section className="bg-primary text-primary-foreground">
-      <div className="mx-auto grid w-full max-w-[1440px] gap-10 px-5 py-16 md:px-10 md:py-24 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:px-16">
-        <div>
-          <p className="text-[13px] font-medium text-primary-foreground/60">Contact</p>
-          <h2 className="mt-3 max-w-xl font-display text-[clamp(2rem,4vw,3.25rem)] font-medium leading-[1.1] tracking-[-0.02em]">
-            Parlons de votre prochain trajet
-          </h2>
-          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-primary-foreground/70">
-            Une question sur un modèle, une durée ou un tarif ? Écrivez-nous sur WhatsApp, nous répondons rapidement.
-          </p>
-        </div>
+  const links = [
+    {
+      label: "WhatsApp",
+      value: contact.phone,
+      href: whatsappHref(contact.whatsapp, "Bonjour HAMILA RENT A CAR, je souhaite des informations."),
+      external: true,
+      highlight: true,
+    },
+    {
+      label: "Téléphone",
+      value: contact.phoneSecondary,
+      href: telHref(contact.phoneSecondary),
+      external: false,
+      highlight: false,
+    },
+    {
+      label: "Facebook",
+      value: "HAMILA Rent a Car",
+      href: contact.facebook,
+      external: true,
+      highlight: false,
+    },
+  ];
 
-        <div className="lg:text-right">
-          <a
-            href={telHref(contact.phone)}
-            className="tnum font-display text-[clamp(2rem,4vw,2.75rem)] font-medium leading-none tracking-[-0.02em] transition-colors hover:text-brand"
-          >
-            {contact.phone}
-          </a>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row lg:justify-end">
+  return (
+    <section className="bg-foreground text-background">
+      <div className="mx-auto w-full max-w-[1440px] px-5 py-16 md:px-10 md:py-24">
+        <p className="font-body text-[10px] uppercase tracking-[0.16em] text-background/45">Contact</p>
+        <h2 className="mt-4 max-w-3xl font-display text-[clamp(2.5rem,6vw,5rem)] font-semibold uppercase leading-[0.92] tracking-[0.01em] text-background">
+          Parlons de votre prochain trajet
+        </h2>
+        <p className="mt-5 max-w-md text-sm leading-relaxed text-background/70">
+          Une question sur un modèle, une durée ou un tarif ? Écrivez-nous sur WhatsApp, nous répondons rapidement.
+        </p>
+
+        <div className="mt-12 grid divide-y divide-background/15 border-t border-background/15 md:grid-cols-3 md:divide-x md:divide-y-0">
+          {links.map((link) => (
             <a
-              href={whatsappHref(contact.whatsapp, "Bonjour HAMILA RENT A CAR, je souhaite des informations.")}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-12 items-center justify-center rounded-[10px] bg-background px-6 text-[15px] font-semibold text-primary transition-opacity hover:opacity-90"
+              key={link.label}
+              href={link.href}
+              target={link.external ? "_blank" : undefined}
+              rel={link.external ? "noreferrer" : undefined}
+              className="group flex items-center justify-between gap-4 px-0 py-6 md:px-8 md:py-8"
             >
-              WhatsApp
+              <span>
+                <span className="block font-body text-[10px] uppercase tracking-[0.16em] text-background/45">
+                  {link.label}
+                </span>
+                <span
+                  className={`mt-2 block font-display text-[clamp(1.5rem,2.6vw,2.25rem)] font-medium leading-none tracking-[0.01em] text-background transition-colors group-hover:text-brand ${
+                    link.highlight ? "underline decoration-brand decoration-2 underline-offset-8" : ""
+                  }`}
+                >
+                  {link.value}
+                </span>
+              </span>
+              <ArrowUpRight className="h-5 w-5 shrink-0 text-background/50 transition-colors group-hover:text-brand" />
             </a>
-            <a
-              href={telHref(contact.phoneSecondary)}
-              className="inline-flex h-12 items-center justify-center rounded-[10px] border border-primary-foreground/40 px-6 text-[15px] font-semibold text-primary-foreground transition-colors hover:border-primary-foreground"
-            >
-              {contact.phoneSecondary}
-            </a>
-          </div>
-          <a
-            href={contact.facebook}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-6 inline-block text-[14px] text-primary-foreground/70 transition-colors hover:text-primary-foreground"
-          >
-            HAMILA Rent a Car sur Facebook
-          </a>
+          ))}
         </div>
       </div>
     </section>

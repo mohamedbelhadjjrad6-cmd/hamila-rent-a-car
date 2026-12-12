@@ -36,25 +36,24 @@ const FAQ = [
 export default function FaqSection() {
   return (
     <section className="border-t border-border">
-      <div className="mx-auto grid w-full max-w-[1440px] gap-10 px-5 py-16 md:grid-cols-12 md:gap-8 md:px-10 md:py-28 lg:px-16">
-        <div className="md:col-span-4">
-          <div className="md:sticky md:top-28">
-            <h2 className="font-display text-[clamp(2rem,3.4vw,3.25rem)] font-medium leading-[1.1] tracking-[-0.02em] text-primary">
-              Tout savoir avant de rouler
-            </h2>
-            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
-              Une autre question ? Écrivez-nous sur WhatsApp, nous répondons rapidement.
-            </p>
-          </div>
+      <div className="mx-auto grid w-full max-w-[1440px] gap-10 px-5 py-16 md:grid-cols-[0.8fr_1.2fr] md:gap-16 md:px-10 md:py-24">
+        <div>
+          <p className="label-mono text-[10px]">Questions fréquentes</p>
+          <h2 className="mt-4 font-display text-[clamp(2.5rem,5vw,4.5rem)] font-semibold uppercase leading-[0.92] tracking-[0.01em] text-foreground">
+            Tout savoir avant de rouler
+          </h2>
+          <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            Une autre question ? Écrivez-nous sur WhatsApp, nous répondons rapidement.
+          </p>
         </div>
 
-        <Accordion type="single" collapsible defaultValue={FAQ[0].question} className="md:col-span-8">
+        <Accordion type="single" collapsible className="border-t border-border">
           {FAQ.map((item) => (
-            <AccordionItem key={item.question} value={item.question} className="border-t border-border">
-              <AccordionTrigger className="py-6 text-left text-[18px] font-medium text-primary hover:no-underline">
+            <AccordionItem key={item.question} value={item.question} className="border-b border-border">
+              <AccordionTrigger className="py-5 text-left font-body text-[15px] font-medium text-foreground hover:no-underline md:text-base">
                 {item.question}
               </AccordionTrigger>
-              <AccordionContent className="max-w-[40rem] pb-6 text-[16px] leading-relaxed text-muted-foreground">
+              <AccordionContent className="pb-5 text-sm leading-relaxed text-muted-foreground">
                 {item.answer}
               </AccordionContent>
             </AccordionItem>

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { getVehicle, getVehicleBookings } from "@/lib/server-fns";
+import { getSiteSettings, getVehicle, getVehicleBookings } from "@/lib/server-fns";
 import VehicleGallery from "@/components/site/VehicleGallery";
 import SpecGrid from "@/components/site/SpecGrid";
 import VehicleContact from "@/components/site/VehicleContact";
@@ -35,75 +35,79 @@ function VehiclePage() {
   const price = formatDT(vehicle.price_per_day);
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-5 py-8 pb-28 md:px-10 md:py-12 md:pb-16 lg:px-16">
-      <Link
-        to="/catalogue"
-        className="text-[14px] font-medium text-muted-foreground transition-colors hover:text-primary"
-      >
+    <div className="mx-auto w-full max-w-[1440px] px-5 py-10 pb-28 md:px-10 md:py-14 md:pb-14">
+      <Link to="/catalogue" className="label-mono text-[10px] transition-colors hover:text-foreground">
         ← Retour au catalogue
       </Link>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-[clamp(2rem,4vw,2.75rem)] font-medium leading-[1.1] tracking-[-0.02em] text-primary">
-          {title}
-        </h1>
-        <span
-          className={`inline-flex items-center rounded-full px-3 py-1 text-[12px] font-semibold ${
-            vehicle.available ? "bg-[#DCEEE4] text-[#2F7D5B]" : "bg-[#F3E4C4] text-[#8A5A12]"
-          }`}
-        >
-          {vehicle.available ? "Disponible" : "Loué"}
-        </span>
-      </div>
+      <div className="mt-8 grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
+        <VehicleGallery photos={vehicle.photos ?? []} videos={vehicle.videos ?? []} title={title} />
 
-      <p className="mt-3 text-[17px] text-muted-foreground">
-        {price ? (
-          <>
-            <span className="tnum text-[24px] font-semibold text-primary">{price}</span>
-            <span className="ml-1.5">/ jour</span>
-          </>
-        ) : (
-          "Prix non renseigné"
-        )}
-      </p>
+        <div>
+          <div className="flex flex-wrap items-center gap-3">
+            <span
+              className={
+                vehicle.available
+                  ? "border border-foreground/30 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground"
+                  : "border border-border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground"
+              }
+            >
+              {vehicle.available ? "Disponible" : "Loué"}
+            </span>
+          </div>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-7">
-          <VehicleGallery photos={vehicle.photos ?? []} videos={vehicle.videos ?? []} title={title} />
+          <h1 className="mt-5 font-display text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-foreground">
+            {title}
+          </h1>
 
-          <div className="mt-8 max-w-[44rem]">
-            <h3 className="text-[20px] font-semibold text-primary">Description</h3>
-            <p className="mt-2 whitespace-pre-line text-[17px] leading-relaxed text-muted-foreground">
-              {vehicle.description || "Non renseigné"}
-            </p>
+          <p className="mt-4 font-display text-2xl font-medium tracking-[-0.02em] text-foreground">
+            {price ? (
+              <>
+                {price}
+                <span className="label-mono ml-2 text-[10px]">/ jour</span>
+              </>
+            ) : (
+              <span className="text-muted-foreground">Prix non renseigné</span>
+            )}
+          </p>
+
+          <div className="mt-8">
+            <VehicleContact vehicle={vehicle} />
           </div>
 
           <div className="mt-10">
-            <h3 className="text-[20px] font-semibold text-primary">Caractéristiques</h3>
-            <div className="mt-4">
-              <SpecGrid vehicle={vehicle} />
-            </div>
-          </div>
-        </div>
-
-        <div className="lg:col-span-5">
-          <div className="rounded-[20px] border border-border bg-card p-6 shadow-[0_16px_40px_-16px_rgba(20,40,63,0.22)] lg:sticky lg:top-24 md:p-7">
-            <p className="text-[13px] font-medium text-muted-foreground">Réservation</p>
-            <h2 className="mt-1 text-[20px] font-semibold text-primary">Payer et réserver</h2>
-            <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
-              Choisissez vos dates, indiquez votre nom et payez : la voiture est réservée immédiatement.
+            <p className="label-mono text-[10px]">Description</p>
+            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+              {vehicle.description || "Non renseigné"}
             </p>
-            <BookingForm vehicle={vehicle} bookings={bookings} initialStart={start} initialEnd={end} />
-            <div className="mt-6 border-t border-border pt-5">
-              <VehicleContact vehicle={vehicle} />
-            </div>
           </div>
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-5 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
-        <div className="flex items-center justify-between gap-3">
-          <span className="tnum text-[18px] font-semibold text-primary">{price || "—"}</span>
+      <div className="mt-14 grid gap-8 border border-border bg-secondary/40 p-6 md:p-10 lg:grid-cols-[1fr_1.2fr]">
+        <div>
+          <p className="label-mono text-[10px]">Réservation</p>
+          <h2 className="mt-3 font-display text-[clamp(1.9rem,3.4vw,2.75rem)] font-semibold uppercase leading-[0.95] tracking-[0.01em] text-foreground">
+            Payer et réserver
+          </h2>
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            Toutes les informations sont déjà là : choisissez vos dates, indiquez votre nom et payez. La voiture est
+            réservée immédiatement.
+          </p>
+        </div>
+        <BookingForm vehicle={vehicle} bookings={bookings} initialStart={start} initialEnd={end} />
+      </div>
+
+      <div className="mt-14">
+        <p className="label-mono text-[10px]">Caractéristiques</p>
+        <div className="mt-4">
+          <SpecGrid vehicle={vehicle} />
+        </div>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-5 py-3 backdrop-blur md:hidden">
+        <div className="flex items-center justify-between gap-4">
+          <span className="font-display text-lg font-medium text-foreground">{price || "—"}</span>
           <VehicleContact vehicle={vehicle} compact />
         </div>
       </div>

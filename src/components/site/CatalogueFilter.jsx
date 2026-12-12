@@ -1,5 +1,4 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { RotateCcw } from "lucide-react";
 
 export const ALL = "all";
 export const SORT_NEW = "new";
@@ -34,90 +33,87 @@ export default function CatalogueFilter({
   }
 
   return (
-    <div className="mt-4 rounded-2xl border border-border bg-card p-4">
-      <div className="grid gap-4 md:grid-cols-[repeat(4,minmax(0,1fr))_auto] md:items-end">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-medium text-muted-foreground">Marque</span>
-          <Select value={brand} onValueChange={onBrandChange}>
-            <SelectTrigger className="h-12 rounded-[10px] border-input text-[15px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>Toutes les marques</SelectItem>
-              {brands.map((item) => (
-                <SelectItem key={item} value={item}>
-                  {item}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-medium text-muted-foreground">Modèle</span>
-          <Select value={model} onValueChange={onModelChange}>
-            <SelectTrigger className="h-12 rounded-[10px] border-input text-[15px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>Tous les modèles</SelectItem>
-              {models.map((item) => (
-                <SelectItem key={item} value={item}>
-                  {item}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-medium text-muted-foreground">Budget par jour (DT)</span>
-          <Select
-            value={selectedBudget === "" ? ALL : selectedBudget}
-            onValueChange={(value) => onBudgetChange(value === ALL ? "" : value)}
-          >
-            <SelectTrigger className="h-12 rounded-[10px] border-input text-[15px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>Tous les budgets</SelectItem>
-              {prices.map((price) => (
-                <SelectItem key={price} value={String(price)}>
-                  Jusqu'à {price} DT / jour
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-medium text-muted-foreground">Trier par</span>
-          <Select value={sort} onValueChange={onSortChange}>
-            <SelectTrigger className="h-12 rounded-[10px] border-input text-[15px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={SORT_NEW}>Nouveautés</SelectItem>
-              <SelectItem value="price-asc">Prix croissant</SelectItem>
-              <SelectItem value="price-desc">Prix décroissant</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            onBrandChange(ALL);
-            onModelChange(ALL);
-            onBudgetChange("");
-            onSortChange(SORT_NEW);
-          }}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-[10px] px-4 text-[14px] font-semibold text-primary transition-colors hover:bg-muted"
-        >
-          <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
-          Réinitialiser
-        </button>
+    <div className="mt-8 flex flex-wrap items-end gap-4 border border-border/70 bg-card/40 p-4 md:p-5">
+      <div className="flex min-w-[170px] flex-1 flex-col gap-2">
+        <span className="label-mono text-[10px]">Marque</span>
+        <Select value={brand} onValueChange={onBrandChange}>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>Toutes les marques</SelectItem>
+            {brands.map((item) => (
+              <SelectItem key={item} value={item}>
+                {item}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
+
+      <div className="flex min-w-[170px] flex-1 flex-col gap-2">
+        <span className="label-mono text-[10px]">Modèle</span>
+        <Select value={model} onValueChange={onModelChange}>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>Tous les modèles</SelectItem>
+            {models.map((item) => (
+              <SelectItem key={item} value={item}>
+                {item}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex min-w-[170px] flex-1 flex-col gap-2">
+        <span className="label-mono text-[10px]">Mon budget par jour (DT)</span>
+        <Select
+          value={selectedBudget === "" ? ALL : selectedBudget}
+          onValueChange={(value) => onBudgetChange(value === ALL ? "" : value)}
+        >
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>Tous les budgets</SelectItem>
+            {prices.map((price) => (
+              <SelectItem key={price} value={String(price)}>
+                Jusqu'à {price} DT / jour
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex min-w-[170px] flex-1 flex-col gap-2">
+        <span className="label-mono text-[10px]">Trier par</span>
+        <Select value={sort} onValueChange={onSortChange}>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={SORT_NEW}>Nouveautés</SelectItem>
+            <SelectItem value="price-asc">Prix croissant</SelectItem>
+            <SelectItem value="price-desc">Prix décroissant</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => {
+          onBrandChange(ALL);
+          onModelChange(ALL);
+          onBudgetChange("");
+          onSortChange(SORT_NEW);
+        }}
+        className="label-mono h-9 border border-border px-4 text-[10px] text-foreground transition-colors hover:border-foreground"
+      >
+        Réinitialiser
+      </button>
     </div>
   );
 }
