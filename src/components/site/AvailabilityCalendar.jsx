@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { dayKey, formatDay } from "@/lib/availability";
+import { useSiteContact } from "@/lib/SiteContactContext";
+import { whatsappHref } from "@/lib/contact";
 
 const WEEKDAYS = ["L", "M", "M", "J", "V", "S", "D"];
 const MONTHS = [
@@ -46,6 +48,7 @@ export default function AvailabilityCalendar({ bookings = [], start = "", end = 
   });
   const [today, setToday] = useState("");
   const [hint, setHint] = useState("");
+  const contact = useSiteContact();
 
   useEffect(() => {
     setToday(new Date().toISOString().slice(0, 10));
@@ -85,7 +88,25 @@ export default function AvailabilityCalendar({ bookings = [], start = "", end = 
       return;
     }
     setHint("");
-    if (!start || (start && end) || key < start) {
+    if (!start) {
+      onSelect({ start: key, end: "" });
+      return;
+    }
+    if (!end) {
+      onSelect(key >= start ? { start, end: key } : { start: key, end: "" });
+      return;
+    }
+    // Une période existe déjà : un clic plus loin l'allonge, un clic plus tôt
+    // avance le départ, un clic à l'intérieur la raccourcit.
+    if (key > end) {
+      onSelect({ start, end: key });
+      return;
+    }
+    if (key < start) {
+      onSelect({ start: key, end });
+      return;
+    }
+    if (key === start || key === end) {
       onSelect({ start: key, end: "" });
       return;
     }
@@ -194,6 +215,22 @@ export default function AvailabilityCalendar({ bookings = [], start = "", end = 
           </button>
         ) : null}
       </div>
+
+      {dayCount >= 30 ? (
+        <a
+          href={whatsappHref(
+            contact.whatsapp,
+            `Bonjour HAMILA RENT A CAR, je souhaite louer une voiture du ${formatDay(start)} au ${formatDay(
+              end
+            )} (${dayCount} jours). Quelle réduction pouvez-vous me proposer ?`
+          )}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-3 inline-flex h-9 items-center rounded-full bg-brand px-4 font-body text-[10px] uppercase tracking-[0.14em] text-brand-foreground"
+        >
+          Réduction : contacter l'agence sur WhatsApp
+        </a>
+      ) : null}
 
       <div className="mt-5 border-t border-border pt-4">
         <p className="label-mono text-[10px]">Prochaines périodes louées</p>

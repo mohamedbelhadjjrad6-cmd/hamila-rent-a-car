@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { createReservationCheckout } from "@/lib/reservation-checkout";
-import { formatDT } from "@/lib/vehicle-format";
+import { formatDT, vehicleTitle } from "@/lib/vehicle-format";
 import { findConflict, formatDay } from "@/lib/availability";
 import IdentityFields from "@/components/site/IdentityFields";
 import { normalizeCin, normalizePhone } from "@/lib/identity";
@@ -59,6 +59,11 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
   const total =
     days > 0 && typeof vehicle.price_per_day === "number" ? days * vehicle.price_per_day : null;
   const isCash = form.payment_method === "especes";
+  const longTerm = days >= 30;
+  const quoteMessage = `Bonjour HAMILA RENT A CAR, je souhaite louer la ${vehicleTitle(vehicle)}${
+    vehicle.plate ? ` (${vehicle.plate})` : ""
+  } du ${formatDay(form.start_date)} au ${formatDay(form.end_date)} (${days} jours). Quelle réduction pouvez-vous me proposer ?`;
+  const quoteHref = whatsappHref(contact.whatsapp, quoteMessage);
   const conflict =
     days > 0 ? findConflict(bookings, form.start_date, form.end_date) : null;
 
@@ -70,6 +75,10 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
     }
     if (conflict) {
       toast.error("Ces dates ne sont pas disponibles pour cette voiture.");
+      return;
+    }
+    if (longTerm) {
+      toast.error("Pour un mois et plus, contactez l'agence sur WhatsApp pour la réduction.");
       return;
     }
     if (!normalizePhone(form.phone)) {
@@ -200,29 +209,26 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
         </p>
       ) : null}
 
-      {days > 30 ? (
+      {longTerm ? (
         <div className="border border-brand/40 bg-brand/5 p-4 text-xs leading-relaxed text-foreground sm:col-span-2">
-          <p className="font-semibold">Location de plus d'un mois</p>
+          <p className="font-semibold">Location d'un mois et plus</p>
           <p className="mt-1">
-            Pour une durée supérieure à 30 jours, passez à l'agence afin d'obtenir votre réduction avant de régler.
+            Pour une durée d'un mois ou plus, contactez l'agence sur WhatsApp : elle vous applique votre réduction.
           </p>
-          <div className="mt-3 flex flex-wrap gap-3">
+          <div className="mt-3 flex flex-wrap items-center gap-3">
             <a
-              href={whatsappHref(
-                contact.whatsapp,
-                `Bonjour HAMILA RENT A CAR, je souhaite louer une voiture pour ${days} jours. Quelle réduction pouvez-vous me proposer ?`
-              )}
+              href={quoteHref}
               target="_blank"
               rel="noreferrer"
-              className="font-mono text-[10px] uppercase tracking-[0.14em] text-foreground underline underline-offset-4"
+              className="inline-flex h-10 items-center rounded-full bg-brand px-5 font-body text-[10px] uppercase tracking-[0.14em] text-brand-foreground"
             >
-              WhatsApp
+              WhatsApp {contact.phone}
             </a>
             <a
               href={telHref(contact.phone)}
               className="font-mono text-[10px] uppercase tracking-[0.14em] text-foreground underline underline-offset-4"
             >
-              {contact.phone}
+              Appeler l'agence
             </a>
           </div>
         </div>
@@ -243,17 +249,30 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
       </div>
 
       <div className="sm:col-span-2">
-        <Button
-          type="submit"
-          disabled={saving || !total || Boolean(conflict)}
-          className="h-12 w-full rounded-full px-7 font-body text-[11px] uppercase tracking-[0.14em] sm:w-auto"
-        >
-          {saving ? "Redirection vers le paiement…" : isCash ? "Réserver et payer à l'agence" : "Payer et réserver"}
-        </Button>
+        {longTerm ? (
+          <a
+            href={quoteHref}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-12 w-full items-center justify-center rounded-full bg-brand px-7 font-body text-[11px] uppercase tracking-[0.14em] text-brand-foreground sm:w-auto"
+          >
+            Contacter l'agence sur WhatsApp
+          </a>
+        ) : (
+          <Button
+            type="submit"
+            disabled={saving || !total || Boolean(conflict)}
+            className="h-12 w-full rounded-full px-7 font-body text-[11px] uppercase tracking-[0.14em] sm:w-auto"
+          >
+            {saving ? "Redirection vers le paiement…" : isCash ? "Réserver et payer à l'agence" : "Payer et réserver"}
+          </Button>
+        )}
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-          {isCash
-            ? "Votre demande est enregistrée sans paiement en ligne : le montant se règle en espèces à l'agence lors de la remise du véhicule."
-            : "Le paiement en ligne se fait en dinars tunisiens (TND), par carte bancaire, e-DINAR ou wallet Konnect. La voiture est bloquée dès le paiement confirmé."}
+          {longTerm
+            ? "Les réservations d'un mois et plus se font directement avec l'agence sur WhatsApp, avec la réduction appliquée."
+            : isCash
+              ? "Votre demande est enregistrée sans paiement en ligne : le montant se règle en espèces à l'agence lors de la remise du véhicule."
+              : "Le paiement en ligne se fait en dinars tunisiens (TND), par carte bancaire, e-DINAR ou wallet Konnect. La voiture est bloquée dès le paiement confirmé."}
         </p>
       </div>
     </form>
