@@ -69,6 +69,34 @@ export async function sendBookingNotification(base44, type, record) {
     variables,
   });
 
+  // Confirmation envoyée au client, à l'adresse qu'il a saisie.
+  const clientEmail = String(record.email || "").trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clientEmail)) {
+    try {
+      await base44.integrations.Core.SendEmail({
+        to: clientEmail,
+        template_name: "ConfirmationReservation",
+        category: "transactional",
+        variables: {
+          titre: paid ? "Votre réservation est confirmée" : "Nous avons reçu votre demande",
+          intro: paid
+            ? "Votre paiement est confirmé. Voici le récapitulatif de votre réservation."
+            : "Merci ! Votre demande est bien enregistrée. L'agence vous contacte pour finaliser la remise du véhicule.",
+          nom: variables.nom,
+          vehicule: variables.vehicule,
+          details: variables.details,
+          montant_label: variables.montant_label,
+          montant: variables.montant,
+          statut: variables.statut,
+          reference: variables.reference,
+          lien: `${APP_URL}/catalogue`,
+        },
+      });
+    } catch (error) {
+      console.error("E-mail de confirmation client", error?.message);
+    }
+  }
+
   // Notification en temps réel dans la boîte Gmail de l'agence.
   try {
     const { sendGmailNotification, buildNotificationHtml } = await import("@/lib/gmail-notify.server");
