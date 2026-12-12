@@ -28,9 +28,14 @@ ${row("Statut", variables.statut)}
 ${row("Client", variables.nom)}
 ${row("Téléphone", variables.telephone)}
 ${row("E-mail", variables.email)}
+${row("CIN", variables.cin)}
 ${row("Véhicule", variables.vehicule)}
+${row("Immatriculation", variables.immatriculation)}
 ${row("Détails", variables.details)}
+${row("Durée", variables.jours)}
+${row("Tarif", variables.tarif)}
 ${row(variables.montant_label, variables.montant)}
+${row("Paiement", variables.paiement)}
 ${row("Référence", variables.reference)}
 </table>
 <p style="margin:24px 0 0;"><a href="${variables.lien}" style="display:inline-block;background:#d72329;color:#ffffff;padding:12px 22px;text-decoration:none;font:700 14px Arial,sans-serif;">Ouvrir dans l'admin</a></p>

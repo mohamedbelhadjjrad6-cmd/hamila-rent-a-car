@@ -14,13 +14,21 @@ function formatAmount(amount, currency) {
   return `${(amount / 100).toFixed(2).replace(".", ",")} €`;
 }
 
+function countDays(startDate, endDate) {
+  const start = new Date(`${startDate}T00:00:00Z`).getTime();
+  const end = new Date(`${endDate}T00:00:00Z`).getTime();
+  if (Number.isNaN(start) || Number.isNaN(end) || end < start) return null;
+  return Math.max(1, Math.round((end - start) / 86400000));
+}
+
+function paymentLabel(method) {
+  if (method === "dinars") return "En ligne (Konnect, TND)";
+  if (method === "especes") return "Espèces à l'agence";
+  return method || "—";
+}
+
 function rentalDetails(record) {
-  const days = (() => {
-    const start = new Date(`${record.start_date}T00:00:00Z`).getTime();
-    const end = new Date(`${record.end_date}T00:00:00Z`).getTime();
-    if (Number.isNaN(start) || Number.isNaN(end) || end < start) return null;
-    return Math.max(1, Math.round((end - start) / 86400000));
-  })();
+  const days = countDays(record.start_date, record.end_date);
   const parts = [`Du ${formatDay(record.start_date)} au ${formatDay(record.end_date)}`];
   if (days) parts.push(`${days} jour${days > 1 ? "s" : ""}`);
   if (record.baby_seat) parts.push("Siège bébé");
@@ -45,6 +53,20 @@ export async function sendBookingNotification(base44, type, record) {
   const paid = record.status === "payée";
   const label = isTransfer ? "transfert" : "location";
 
+  // Immatriculation et tarif journalier, nécessaires pour établir la facture.
+  let plate = "—";
+  let dailyRate = null;
+  if (record.vehicle_id) {
+    try {
+      const vehicle = await base44.entities.Vehicle.get(record.vehicle_id);
+      plate = vehicle?.plate || "—";
+      if (typeof vehicle?.price_per_day === "number") dailyRate = vehicle.price_per_day;
+    } catch (error) {
+      console.error("Véhicule de la réservation", error?.message);
+    }
+  }
+  const days = isTransfer ? null : countDays(record.start_date, record.end_date);
+
   const variables = {
     titre: paid ? `Nouveau ${label} payé` : `Nouvelle demande de ${label}`,
     intro: paid
@@ -56,18 +78,27 @@ export async function sendBookingNotification(base44, type, record) {
     telephone: record.phone || "—",
     email: record.email || "—",
     vehicule: record.vehicle_label || "—",
+    immatriculation: plate,
+    cin: record.cin || "—",
     details: isTransfer ? transferDetails(record) : rentalDetails(record),
+    jours: days ? `${days} jour${days > 1 ? "s" : ""}` : "—",
+    tarif: dailyRate ? `${dailyRate} DT / jour` : "—",
     montant: formatAmount(record.amount_total, record.currency),
+    paiement: paymentLabel(record.payment_method),
     reference: record.id || "—",
     lien: isTransfer ? `${APP_URL}/admin/transferts` : `${APP_URL}/admin/reservations`,
   };
 
-  await base44.integrations.Core.SendEmail({
-    to: ADMIN_EMAIL,
-    template_name: "NouvelleReservation",
-    category: "transactional",
-    variables,
-  });
+  try {
+    await base44.integrations.Core.SendEmail({
+      to: ADMIN_EMAIL,
+      template_name: "NouvelleReservation",
+      category: "transactional",
+      variables,
+    });
+  } catch (error) {
+    console.error("E-mail agence", error?.message);
+  }
 
   // Confirmation envoyée au client, à l'adresse qu'il a saisie.
   const clientEmail = String(record.email || "").trim();
