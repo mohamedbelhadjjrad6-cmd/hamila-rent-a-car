@@ -54,6 +54,11 @@ function VehiclePage() {
             >
               {vehicle.available ? "Disponible" : "Loué"}
             </span>
+            {vehicle.color ? (
+              <span className="border border-border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                {vehicle.color}
+              </span>
+            ) : null}
           </div>
 
           <h1 className="mt-5 font-display text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-foreground">

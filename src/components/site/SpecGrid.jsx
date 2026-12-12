@@ -4,6 +4,7 @@ export default function SpecGrid({ vehicle }) {
   const rows = [
     ["Marque", show(vehicle.brand)],
     ["Modèle", show(vehicle.model)],
+    ["Couleur", show(vehicle.color)],
     ["Immatriculation", show(vehicle.plate)],
     ["Carburant", show(vehicle.fuel)],
     ["Transmission", show(vehicle.transmission)],

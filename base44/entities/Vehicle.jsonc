@@ -10,6 +10,10 @@
       "type": "string",
       "title": "Mod\u00e8le"
     },
+    "color": {
+      "type": "string",
+      "title": "Couleur"
+    },
     "plate": {
       "type": "string",
       "title": "Immatriculation"

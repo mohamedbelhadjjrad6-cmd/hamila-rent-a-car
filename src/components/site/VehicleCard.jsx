@@ -38,6 +38,11 @@ export default function VehicleCard({ vehicle, days = 0, start, end }) {
           />
           {vehicle.available ? "Disponible" : "Loué"}
         </span>
+        {vehicle.color ? (
+          <span className="absolute right-4 top-4 inline-flex items-center rounded-full bg-foreground/90 px-3 py-1 font-body text-[10px] uppercase tracking-[0.14em] text-background">
+            {vehicle.color}
+          </span>
+        ) : null}
       </div>
 
       <h3 className="mt-5 font-display text-[clamp(1.6rem,2.6vw,2.25rem)] font-semibold uppercase leading-none tracking-[0.01em] text-foreground">

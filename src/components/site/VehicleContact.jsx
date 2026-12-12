@@ -4,7 +4,7 @@ import { vehicleTitle } from "@/lib/vehicle-format";
 
 export default function VehicleContact({ vehicle, compact = false }) {
   const contact = useSiteContact();
-  const title = vehicleTitle(vehicle);
+  const title = [vehicleTitle(vehicle), vehicle.color].filter(Boolean).join(" ");
   const message = `Bonjour HAMILA RENT A CAR, je suis intéressé par la ${title}${
     vehicle.plate ? ` (${vehicle.plate})` : ""
   }. Est-elle disponible ?`;

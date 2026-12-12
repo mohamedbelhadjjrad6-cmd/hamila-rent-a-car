@@ -37,6 +37,7 @@ export default function VehicleForm({ vehicle }) {
   const [form, setForm] = useState({
     brand: vehicle?.brand ?? "",
     model: vehicle?.model ?? "",
+    color: vehicle?.color ?? "",
     plate: vehicle?.plate ?? "",
     fuel: vehicle?.fuel ?? "",
     transmission: vehicle?.transmission ?? "",
@@ -79,6 +80,7 @@ export default function VehicleForm({ vehicle }) {
       const payload = {
         brand: form.brand.trim(),
         model: form.model.trim(),
+        color: form.color.trim() || null,
         plate: form.plate.trim().toUpperCase(),
         plate_key: plateKey,
         fuel: form.fuel || null,
@@ -117,6 +119,9 @@ export default function VehicleForm({ vehicle }) {
           </Field>
           <Field label="Modèle *">
             <Input value={form.model} onChange={(event) => set("model", event.target.value)} placeholder="Golf 8" />
+          </Field>
+          <Field label="Couleur" hint="Ex. Bleue, Noire : utile quand deux voitures identiques coexistent.">
+            <Input value={form.color} onChange={(event) => set("color", event.target.value)} placeholder="Noire" />
           </Field>
           <Field label="Immatriculation *" hint="Identifiant unique : un doublon est refusé.">
             <Input
