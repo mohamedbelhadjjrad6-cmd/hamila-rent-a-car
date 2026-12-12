@@ -99,6 +99,14 @@ function AdminReservations() {
                 >
                   {reservation.phone}
                 </a>
+                {reservation.email ? (
+                  <a
+                    href={`mailto:${reservation.email}`}
+                    className="block truncate text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {reservation.email}
+                  </a>
+                ) : null}
                 <IdCardLink cin={reservation.cin} fileUri={reservation.id_card_uri} />
               </div>
 

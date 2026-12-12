@@ -17,6 +17,7 @@ import { telHref, whatsappHref } from "@/lib/contact";
 const EMPTY = {
   full_name: "",
   phone: "",
+  email: "",
   cin: "",
   id_card_uri: "",
   id_card_name: "",
@@ -85,6 +86,10 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
       toast.error("Numéro de téléphone invalide : indiquez votre vrai numéro (ex. 20 444 392).");
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
+      toast.error("Adresse e-mail invalide : elle sert à vous envoyer la confirmation.");
+      return;
+    }
     if (!normalizeCin(form.cin)) {
       toast.error("Numéro de carte d'identité invalide : 8 chiffres.");
       return;
@@ -112,6 +117,7 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
           vehicle_id: vehicle.id,
           full_name: form.full_name.trim(),
           phone: form.phone.trim(),
+          email: form.email.trim(),
           cin: form.cin,
           id_card_uri: form.id_card_uri,
           start_date: form.start_date,
@@ -137,7 +143,7 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
       <p className="border border-border bg-background/70 p-4 text-sm leading-relaxed text-muted-foreground sm:col-span-2">
-        Aucun compte à créer : renseignez simplement votre nom, votre téléphone et votre carte d'identité pour réserver.
+        Aucun compte à créer : indiquez simplement votre nom, votre téléphone, votre e-mail et votre carte d'identité pour réserver.
       </p>
       <div className="flex flex-col gap-2">
         <Label htmlFor="booking-name" className="label-mono text-[10px]">Nom et prénom</Label>
@@ -158,6 +164,20 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
           onChange={(event) => set("phone", event.target.value)}
           placeholder="+216 20 444 392"
         />
+      </div>
+      <div className="flex flex-col gap-2 sm:col-span-2">
+        <Label htmlFor="booking-email" className="label-mono text-[10px]">E-mail</Label>
+        <Input
+          id="booking-email"
+          type="email"
+          required
+          value={form.email}
+          onChange={(event) => set("email", event.target.value)}
+          placeholder="vous@exemple.com"
+        />
+        <p className="text-[11px] text-muted-foreground">
+          La confirmation et la facture de votre réservation y seront envoyées.
+        </p>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border border-border bg-background/70 p-4 sm:col-span-2">
         <div>
