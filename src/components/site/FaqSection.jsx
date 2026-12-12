@@ -19,7 +19,7 @@ const FAQ = [
   {
     question: "Comment puis-je payer ?",
     answer:
-      "En ligne par carte bancaire, en euros ou en dinars, ou en espèces à l'agence le jour de la prise en charge. Vous choisissez votre moyen de paiement dans le formulaire de réservation.",
+      "En ligne en dinars tunisiens (TND), par carte bancaire, e-DINAR ou wallet Konnect, ou en espèces à l'agence le jour de la prise en charge. Tous les montants du site sont en dinars.",
   },
   {
     question: "Proposez-vous un transfert aéroport ?",

@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { getSiteSettings } from "@/lib/server-fns";
 import { DEFAULT_CONTACT } from "@/lib/contact";
-import { DEFAULT_EUR_RATE, resolveEurRate } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,7 +21,6 @@ function SettingsPage() {
     phone_secondary: settings?.phone_secondary ?? DEFAULT_CONTACT.phoneSecondary,
     whatsapp: settings?.whatsapp ?? DEFAULT_CONTACT.whatsapp,
     facebook_url: settings?.facebook_url ?? DEFAULT_CONTACT.facebook,
-    eur_rate: String(resolveEurRate(settings)),
     address: settings?.address ?? DEFAULT_CONTACT.address,
     map_url: settings?.map_url ?? DEFAULT_CONTACT.map,
   });
@@ -38,7 +36,6 @@ function SettingsPage() {
       phone_secondary: form.phone_secondary.trim(),
       whatsapp: form.whatsapp.replace(/[^\d]/g, ""),
       facebook_url: form.facebook_url.trim(),
-      eur_rate: resolveEurRate({ eur_rate: Number(String(form.eur_rate).replace(",", ".")) }),
       address: form.address.trim(),
       map_url: form.map_url.trim(),
     };
@@ -107,21 +104,6 @@ function SettingsPage() {
             />
             <span className="text-[11px] text-muted-foreground">
               Collez le lien de localisation Google Maps : la carte s'affiche sur la page Contact.
-            </span>
-          </div>
-        </div>
-
-        <div className="border-t border-border/70 pt-5">
-          <div className="flex flex-col gap-2">
-            <Label className="label-mono text-[10px]">Taux de change (1 EUR = … DT)</Label>
-            <Input
-              value={form.eur_rate}
-              onChange={(event) => set("eur_rate", event.target.value)}
-              inputMode="decimal"
-              placeholder={String(DEFAULT_EUR_RATE)}
-            />
-            <span className="text-[11px] text-muted-foreground">
-              Les prix du site sont en DT. Le paiement en ligne est débité en euros à ce taux.
             </span>
           </div>
         </div>

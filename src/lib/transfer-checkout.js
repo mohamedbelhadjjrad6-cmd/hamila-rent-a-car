@@ -1,11 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { dtToEurCents, dtToMillimes, resolveEurRate } from "@/lib/currency";
+import { dtToMillimes } from "@/lib/currency";
 import { formatDay } from "@/lib/availability";
 
-const APP_ID = "6b127c1d98adf92949e4c93a";
 const DIRECTIONS = ["arrivée", "départ", "aller-retour"];
-const PAYMENT_METHODS = ["dinars", "especes", "euros"];
+const PAYMENT_METHODS = ["dinars", "especes"];
 
 const Input = z.object({
   vehicle_id: z.string().min(1).max(80).optional(),
@@ -64,35 +63,20 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
     const inDinars = data.payment_method === "dinars";
     const isCash = data.payment_method === "especes";
 
-    let amount;
-    let currency;
-    if (inDinars || isCash) {
-      amount = dtToMillimes(amountDT);
-      currency = "TND";
-    } else {
-      const settingsPage = await base44.entities.SiteSettings.list({ limit: 1 });
-      const rate = resolveEurRate((settingsPage?.items ?? [])[0]);
-      amount = dtToEurCents(amountDT, rate);
-      currency = "EUR";
-    }
+    // Paiement uniquement en dinars tunisiens : montant en millimes (1 DT = 1000).
+    const amount = dtToMillimes(amountDT);
+    const currency = "TND";
     if (amount < 50) {
       throw new Error("Le montant à payer est trop faible. Vérifiez le tarif du transfert.");
     }
 
     let konnectKey = null;
     let konnectWallet = null;
-    let stripeKey = null;
     if (inDinars) {
       konnectKey = secrets.get("KONNECT_API_KEY");
       konnectWallet = secrets.get("KONNECT_WALLET_ID");
       if (!konnectKey || !konnectWallet) {
         throw new Error("Le paiement en dinars n'est pas encore configuré.");
-      }
-    }
-    if (!inDinars && !isCash) {
-      stripeKey = secrets.get("STRIPE_SECRET_KEY");
-      if (!stripeKey) {
-        throw new Error("Le paiement par carte en euros n'est pas encore configuré.");
       }
     }
 
@@ -157,42 +141,5 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
       return { url: payment.payUrl };
     }
 
-    const params = new URLSearchParams();
-    params.set("mode", "payment");
-    params.set("success_url", `${appUrl}/transfert/succes?session_id={CHECKOUT_SESSION_ID}`);
-    params.set("cancel_url", vehicle ? `${appUrl}/vehicule/${vehicle.id}` : `${appUrl}/transfert`);
-    params.set("line_items[0][quantity]", "1");
-    params.set("line_items[0][price_data][currency]", "eur");
-    params.set("line_items[0][price_data][unit_amount]", String(amount));
-    params.set(
-      "line_items[0][price_data][product_data][name]",
-      vehicleLabel
-        ? `Transfert aéroport ${vehicleLabel} — ${zone.name} (${data.direction})`
-        : `Transfert aéroport — ${zone.name} (${data.direction})`
-    );
-    params.set("line_items[0][price_data][product_data][description]", `Prix affiché : ${amountDT} DT`);
-    params.set("metadata[transfer_reservation_id]", transfer.id);
-    params.set("metadata[base44_app_id]", APP_ID);
-
-    const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${stripeKey}`,
-        "Content-Type": "application/x-www-form-urlencoded",
-        "Idempotency-Key": `transfer-${transfer.id}`,
-        "Stripe-Version": "2025-10-29.clover",
-      },
-      body: params.toString(),
-    });
-
-    const session = await response.json();
-    if (!response.ok) {
-      console.error("Stripe transfer checkout error", session?.error?.message);
-      throw new Error(session?.error?.message || "Le paiement n'a pas pu être lancé.");
-    }
-
-    await serviceRole.entities.TransferReservation.update(transfer.id, { stripe_session_id: session.id });
-    await notify();
-
-    return { url: session.url };
+    throw new Error("Moyen de paiement non pris en charge.");
   });
