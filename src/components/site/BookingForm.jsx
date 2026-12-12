@@ -136,6 +136,9 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
 
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+      <p className="border border-border bg-background/70 p-4 text-sm leading-relaxed text-muted-foreground sm:col-span-2">
+        Aucun compte à créer : renseignez simplement votre nom, votre téléphone et votre carte d'identité pour réserver.
+      </p>
       <div className="flex flex-col gap-2">
         <Label htmlFor="booking-name" className="label-mono text-[10px]">Nom et prénom</Label>
         <Input
