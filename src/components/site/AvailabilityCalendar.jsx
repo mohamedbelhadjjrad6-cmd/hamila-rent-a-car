@@ -176,7 +176,7 @@ export default function AvailabilityCalendar({ bookings = [], start = "", end = 
                   : isEdge
                     ? "bg-foreground font-semibold text-background"
                     : inRange
-                      ? "bg-brand/15 text-foreground"
+                      ? "bg-foreground/15 text-foreground"
                       : "bg-secondary/60 text-foreground hover:bg-secondary"
               } ${isPast && !isBooked ? "text-muted-foreground/60" : ""} ${
                 key === today && !isEdge ? "ring-1 ring-foreground/40" : ""
