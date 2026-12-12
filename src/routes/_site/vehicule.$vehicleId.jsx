@@ -1,5 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { getSiteSettings, getVehicle, getVehicleBookings } from "@/lib/server-fns";
+import {
+  getSiteSettings,
+  getVehicle,
+  getVehicleBookings,
+  getVehicleVariants,
+  getUnavailableVehicleIds,
+} from "@/lib/server-fns";
 import VehicleGallery from "@/components/site/VehicleGallery";
 import SpecGrid from "@/components/site/SpecGrid";
 import VehicleContact from "@/components/site/VehicleContact";
@@ -11,13 +17,27 @@ export const Route = createFileRoute("/_site/vehicule/$vehicleId")({
     start: typeof search.start === "string" && search.start ? search.start : undefined,
     end: typeof search.end === "string" && search.end ? search.end : undefined,
   }),
-  loader: async ({ params }) => {
+  loaderDeps: ({ search }) => ({ start: search.start, end: search.end }),
+  loader: async ({ params, deps }) => {
     const [vehicle, bookings] = await Promise.all([
       getVehicle({ data: { id: params.vehicleId } }),
       getVehicleBookings({ data: { id: params.vehicleId } }),
     ]);
     if (!vehicle) throw notFound();
-    return { vehicle, bookings };
+    const [variants, bookedIds] = await Promise.all([
+      getVehicleVariants({ data: { brand: vehicle.brand, model: vehicle.model } }),
+      deps.start && deps.end
+        ? getUnavailableVehicleIds({ data: { start: deps.start, end: deps.end } })
+        : Promise.resolve([]),
+    ]);
+    return {
+      vehicle,
+      bookings,
+      variants: variants.map((variant) => ({
+        ...variant,
+        available: variant.available && !bookedIds.includes(variant.id),
+      })),
+    };
   },
   head: ({ loaderData }) => ({
     meta: [
@@ -28,8 +48,25 @@ export const Route = createFileRoute("/_site/vehicule/$vehicleId")({
   component: VehiclePage,
 });
 
+const SWATCHES = {
+  bleu: "#1a4d8d",
+  noir: "#111111",
+  blanc: "#f4f4f4",
+  gris: "#8a8a8a",
+  rouge: "#b3261e",
+  vert: "#2f6b3a",
+  beige: "#d8cbb4",
+};
+
+function swatch(color) {
+  if (!color) return null;
+  const key = color.toLowerCase();
+  const match = Object.keys(SWATCHES).find((name) => key.startsWith(name));
+  return match ? SWATCHES[match] : null;
+}
+
 function VehiclePage() {
-  const { vehicle, bookings } = Route.useLoaderData();
+  const { vehicle, bookings, variants = [] } = Route.useLoaderData();
   const { start, end } = Route.useSearch();
   const title = vehicleTitle(vehicle);
   const price = formatDT(vehicle.price_per_day);
@@ -75,6 +112,42 @@ function VehiclePage() {
               <span className="text-muted-foreground">Prix non renseigné</span>
             )}
           </p>
+
+          {variants.length > 1 ? (
+            <div className="mt-8">
+              <p className="label-mono text-[10px]">Choisissez votre voiture</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {variants.map((variant) => {
+                  const active = variant.id === vehicle.id;
+                  const free = variant.available !== false;
+                  return (
+                    <Link
+                      key={variant.id}
+                      to="/vehicule/$vehicleId"
+                      params={{ vehicleId: variant.id }}
+                      search={{ start, end }}
+                      className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 font-body text-[12px] transition-colors ${
+                        active
+                          ? "border-foreground bg-foreground text-background"
+                          : "border-border text-foreground hover:border-foreground"
+                      } ${free ? "" : "opacity-55"}`}
+                    >
+                      {swatch(variant.color) ? (
+                        <span
+                          className="h-3 w-3 rounded-full border border-border"
+                          style={{ backgroundColor: swatch(variant.color) }}
+                        />
+                      ) : null}
+                      {variant.color || variant.plate || "Voiture"}
+                      {free ? null : (
+                        <span className="text-[10px] uppercase tracking-[0.12em]">· louée</span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
 
           <div className="mt-8">
             <VehicleContact vehicle={vehicle} />

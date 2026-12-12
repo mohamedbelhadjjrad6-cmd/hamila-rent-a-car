@@ -44,6 +44,24 @@ export const getVehicle = createServerFn({ method: "GET" })
     }
   });
 
+// Toutes les voitures identiques (même marque + modèle), pour choisir la couleur
+// sur une seule fiche véhicule.
+export const getVehicleVariants = createServerFn({ method: "GET" })
+  .validator(z.object({ brand: z.string().min(1).max(80), model: z.string().min(1).max(80) }))
+  .handler(async ({ data, context }) => {
+    const page = await context
+      .getBase44()
+      .entities.Vehicle.filter({ brand: data.brand, model: data.model }, { limit: 20 });
+    const items = page?.items ?? page ?? [];
+    return items.map((item) => ({
+      id: item.id,
+      color: item.color ?? null,
+      plate: item.plate ?? null,
+      price_per_day: typeof item.price_per_day === "number" ? item.price_per_day : null,
+      available: item.available !== false,
+    }));
+  });
+
 export const getUnavailableVehicleIds = createServerFn({ method: "GET" })
   .validator(z.object({ start: z.string().min(4).max(20), end: z.string().min(4).max(20) }))
   .handler(async ({ data, context }) => {

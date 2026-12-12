@@ -63,6 +63,24 @@ function CataloguePage() {
           return sort === "price-asc" ? priceA - priceB : priceB - priceA;
         });
 
+  // Une seule carte par modèle : les couleurs (bleue, noire…) se choisissent sur la fiche.
+  const grouped = [];
+  const groups = new Map();
+  for (const vehicle of sorted) {
+    const key = `${(vehicle.brand ?? "").toLowerCase()}|${(vehicle.model ?? "").toLowerCase()}`;
+    const entry = groups.get(key);
+    if (!entry) {
+      const created = { vehicle, count: 1 };
+      groups.set(key, created);
+      grouped.push(created);
+      continue;
+    }
+    entry.count += 1;
+    if (entry.vehicle.available === false && vehicle.available !== false) {
+      entry.vehicle = vehicle;
+    }
+  }
+
   return (
     <div className="mx-auto w-full max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
       <p className="label-mono">Catalogue</p>
@@ -107,12 +125,13 @@ function CataloguePage() {
 
       {hasBudget ? (
         <p className="mt-5 text-sm text-muted-foreground">
-          {filtered.length} véhicule{filtered.length > 1 ? "s" : ""} dans votre budget de {budgetValue} DT par jour.
+          {grouped.length} véhicule{grouped.length > 1 ? "s" : ""} dans votre budget de {budgetValue} DT par jour.
         </p>
       ) : null}
 
       <CatalogueGrid
-        vehicles={sorted}
+        vehicles={grouped.map((entry) => entry.vehicle)}
+        variantCounts={Object.fromEntries(grouped.map((entry) => [entry.vehicle.id, entry.count]))}
         days={days}
         start={start}
         end={end}

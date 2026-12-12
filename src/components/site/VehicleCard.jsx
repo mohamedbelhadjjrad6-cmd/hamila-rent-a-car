@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Image } from "@/components/ui/image";
 import { formatDT, specsLine, vehicleTitle } from "@/lib/vehicle-format";
 
-export default function VehicleCard({ vehicle, days = 0, start, end }) {
+export default function VehicleCard({ vehicle, days = 0, start, end, variantsCount = 1 }) {
   const title = vehicleTitle(vehicle);
   const photo = vehicle.photos?.[0];
   const price = formatDT(vehicle.price_per_day);
@@ -38,7 +38,11 @@ export default function VehicleCard({ vehicle, days = 0, start, end }) {
           />
           {vehicle.available ? "Disponible" : "Loué"}
         </span>
-        {vehicle.color ? (
+        {variantsCount > 1 ? (
+          <span className="absolute right-4 top-4 inline-flex items-center rounded-full bg-foreground/90 px-3 py-1 font-body text-[10px] uppercase tracking-[0.14em] text-background">
+            {variantsCount} couleurs
+          </span>
+        ) : vehicle.color ? (
           <span className="absolute right-4 top-4 inline-flex items-center rounded-full bg-foreground/90 px-3 py-1 font-body text-[10px] uppercase tracking-[0.14em] text-background">
             {vehicle.color}
           </span>
