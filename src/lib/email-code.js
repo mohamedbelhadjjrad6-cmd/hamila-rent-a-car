@@ -25,17 +25,18 @@ export const sendEmailCode = createServerFn({ method: "POST" })
     const code = String(Math.floor(100000 + Math.random() * 900000));
     const expires_at = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
-    try {
-      await serviceRole.integrations.Core.SendEmail({
-        to: data.email,
-        template_name: "CodeVerification",
-        category: "transactional",
-        variables: { nom: data.full_name || "", code },
-      });
-    } catch (error) {
-      console.error("Code de vérification", error?.message);
-      return { sent: false };
-    }
+    const { sendAppEmail } = await import("@/lib/gmail-send.server");
+    const result = await sendAppEmail(serviceRole, {
+      to: data.email,
+      template_name: "CodeVerification",
+      variables: { nom: data.full_name || "", code },
+      subject: "Votre code de vérification — HAMILA RENT A CAR",
+      lines: [
+        ["Code", code],
+        ["Validité", "15 minutes"],
+      ],
+    });
+    if (!result.ok) return { sent: false };
 
     await serviceRole.entities.EmailCode.deleteMany({ email: data.email });
     await serviceRole.entities.EmailCode.create({

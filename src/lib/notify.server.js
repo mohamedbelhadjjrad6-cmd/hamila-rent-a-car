@@ -1,3 +1,5 @@
+import { sendAppEmail } from "@/lib/gmail-send.server";
+
 const ADMIN_EMAIL = "hamila24@gmail.com";
 const APP_URL = "https://hamila-drive-tunis.base44.app";
 
@@ -90,16 +92,27 @@ export async function sendBookingNotification(base44, type, record, options = {}
     lien: isTransfer ? `${APP_URL}/admin/transferts` : `${APP_URL}/admin/reservations`,
   };
 
-  try {
-    await base44.integrations.Core.SendEmail({
-      to: ADMIN_EMAIL,
-      template_name: "NouvelleReservation",
-      category: "transactional",
-      variables,
-    });
-  } catch (error) {
-    console.error("E-mail agence", error?.message);
-  }
+  await sendAppEmail(base44, {
+    to: ADMIN_EMAIL,
+    template_name: "NouvelleReservation",
+    variables,
+    subject: variables.titre,
+    lines: [
+      ["Client", variables.nom],
+      ["Téléphone", variables.telephone],
+      ["E-mail", variables.email],
+      ["Pièce d'identité", variables.piece],
+      ["Véhicule", variables.vehicule],
+      ["Immatriculation", variables.immatriculation],
+      ["Détails", variables.details],
+      ["Durée", variables.jours],
+      ["Tarif journalier", variables.tarif],
+      [variables.montant_label, variables.montant],
+      ["Paiement", variables.paiement],
+      ["Statut", variables.statut],
+      ["Référence", variables.reference],
+    ],
+  });
 
   // Facture envoyée au client, à l'adresse qu'il a saisie.
   // Pas de facture avant le paiement en ligne : elle part dès le paiement confirmé.
@@ -110,11 +123,7 @@ export async function sendBookingNotification(base44, type, record, options = {}
       .slice(-6)
       .toUpperCase()}`;
     try {
-      await base44.integrations.Core.SendEmail({
-        to: clientEmail,
-        template_name: "FactureReservation",
-        category: "transactional",
-        variables: {
+      const facture = {
           numero,
           date: formatDay(created.toISOString()),
           titre: paid ? "Votre facture" : "Votre demande de réservation",
@@ -135,7 +144,28 @@ export async function sendBookingNotification(base44, type, record, options = {}
           paiement: variables.paiement,
           statut: variables.statut,
           lien: `${APP_URL}/catalogue`,
-        },
+      };
+      await sendAppEmail(base44, {
+        to: clientEmail,
+        template_name: "FactureReservation",
+        variables: facture,
+        subject: `Votre facture ${numero} — HAMILA RENT A CAR`,
+        lines: [
+          ["Facture n°", numero],
+          ["Date", facture.date],
+          ["Client", facture.nom],
+          ["E-mail", facture.email],
+          ["Téléphone", facture.telephone],
+          ["Pièce d'identité", facture.piece],
+          ["Véhicule", facture.vehicule],
+          ["Immatriculation", facture.immatriculation],
+          ["Période", facture.details],
+          ["Durée", facture.jours],
+          ["Tarif journalier", facture.tarif],
+          ["Montant total", facture.montant],
+          ["Paiement", facture.paiement],
+          ["Statut", facture.statut],
+        ],
       });
     } catch (error) {
       console.error("Facture client", error?.message);
