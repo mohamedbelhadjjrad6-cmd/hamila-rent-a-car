@@ -1,6 +1,6 @@
 import { sendAppEmail } from "@/lib/gmail-send.server";
 
-const ADMIN_EMAIL = "hamila24@gmail.com";
+const ADMIN_EMAIL = "hamilarentcar@gmail.com";
 const APP_URL = "https://hamila-drive-tunis.base44.app";
 
 function formatDay(value) {
