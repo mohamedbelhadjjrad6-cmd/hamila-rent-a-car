@@ -18,7 +18,9 @@ export const sendEmailCode = createServerFn({ method: "POST" })
     // Un seul envoi par minute et par adresse : évite les envois en boucle.
     const existing = await serviceRole.entities.EmailCode.filter({ email: data.email }, { limit: 5 });
     const tooSoon = (existing?.items ?? []).some(
-      (item) => Date.now() - new Date(item.created_date).getTime() < 60000
+      (item) =>
+        Date.now() - new Date(item.created_date).getTime() < 60000 &&
+        (Number(item.attempts) || 0) < 8
     );
     if (tooSoon) return { sent: true };
 
@@ -55,12 +57,15 @@ export const verifyEmailCode = createServerFn({ method: "POST" })
     const page = await serviceRole.entities.EmailCode.filter({ email: data.email }, { limit: 5 });
     const now = Date.now();
     const record = (page?.items ?? []).find(
-      (item) =>
-        item.code === data.code &&
-        item.verified !== true &&
-        new Date(item.expires_at).getTime() > now
+      (item) => item.verified !== true && new Date(item.expires_at).getTime() > now
     );
     if (!record) return { ok: false };
+    const attempts = Number(record.attempts) || 0;
+    if (attempts >= 8) return { ok: false, locked: true };
+    if (record.code !== data.code) {
+      await serviceRole.entities.EmailCode.update(record.id, { attempts: attempts + 1 });
+      return { ok: false, remaining: Math.max(0, 7 - attempts) };
+    }
     await serviceRole.entities.EmailCode.update(record.id, { verified: true });
     return { ok: true };
   });

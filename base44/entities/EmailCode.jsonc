@@ -19,6 +19,11 @@
       "type": "boolean",
       "title": "Adresse v\u00e9rifi\u00e9e",
       "default": false
+    },
+    "attempts": {
+      "type": "number",
+      "title": "Tentatives de saisie",
+      "default": 0
     }
   },
   "required": [

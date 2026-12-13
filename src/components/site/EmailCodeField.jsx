@@ -71,6 +71,10 @@ export default function EmailCodeField({ idPrefix, email, fullName, onChange }) 
       if (result?.ok) {
         setVerified(true);
         setError("");
+      } else if (result?.locked) {
+        setError("Limite de 8 tentatives atteinte. Demandez un nouveau code.");
+      } else if (typeof result?.remaining === "number") {
+        setError(`Code invalide. Il vous reste ${result.remaining} tentative${result.remaining > 1 ? "s" : ""}.`);
       } else {
         setError("Code invalide ou expiré. Demandez un nouveau code.");
       }
