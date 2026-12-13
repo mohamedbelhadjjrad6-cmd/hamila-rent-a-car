@@ -116,6 +116,10 @@ export default function EmailCodeField({ idPrefix, email, fullName, onChange }) 
           >
             Renvoyer le code
           </button>
+          <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
+            E-mail introuvable ? Vérifiez vos courriers indésirables (Spam), puis marquez le message
+            comme « Non spam » pour recevoir les prochains codes en boîte principale.
+          </p>
         </>
       ) : (
         <p className="text-[11px] text-muted-foreground">
