@@ -120,6 +120,18 @@ export default function EmailCodeField({ idPrefix, email, fullName, onChange }) 
             : "Saisissez votre e-mail : le code de vérification est envoyé automatiquement."}
         </p>
       )}
+      {!verified && !sent && !busy ? (
+        <button
+          type="button"
+          onClick={() => {
+            lastSent.current = "";
+            send(String(email).trim().toLowerCase());
+          }}
+          className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground underline underline-offset-4 hover:text-foreground"
+        >
+          Recevoir le code
+        </button>
+      ) : null}
       {error ? <p className="mt-2 text-[11px] leading-relaxed text-destructive">{error}</p> : null}
     </div>
   );
