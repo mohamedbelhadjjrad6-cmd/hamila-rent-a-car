@@ -1,0 +1,89 @@
+<mjml>
+  <mj-head>
+    <mj-title>Votre facture {{numero}} — HAMILA RENT A CAR</mj-title>
+    <mj-preview>Facture et récapitulatif de votre réservation</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Inter, Arial, sans-serif" />
+      <mj-section background-color="#f2f1ee" padding="0 24px" />
+      <mj-text color="#141414" font-size="15px" line-height="1.6" padding="0" />
+      <mj-class name="label" font-size="11px" letter-spacing="1.6px" color="#141414" text-transform="uppercase" padding="4px 0 0" />
+      <mj-class name="value" font-size="16px" font-weight="600" color="#141414" padding="4px 0 16px" />
+      <mj-button background-color="#d72329" color="#ffffff" border-radius="0px" font-weight="700" inner-padding="14px 28px" align="left" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#f2f1ee">
+    <mj-section background-color="#d72329" padding="24px">
+      <mj-column>
+        <mj-image src="https://media.base44.com/images/public/6b127c1d98adf92949e4c93a/77a4444c0ba592ea12587716baa5563f_logo.png" alt="HAMILA RENT A CAR" width="120px" align="left" padding="0" />
+        <mj-text color="#ffffff" font-size="13px" letter-spacing="2px" padding="12px 0 0">HAMILA RENT A CAR</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#e3e2dd" padding="40px 32px 24px">
+      <mj-column>
+        <mj-text font-size="30px" font-weight="700" line-height="1.2" padding="0">{{titre}}</mj-text>
+        <mj-text color="#141414" font-size="15px" padding="12px 0 0">{{intro}}</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#f2f1ee" padding="32px 32px 8px">
+      <mj-column>
+        <mj-text mj-class="label">Facture n°</mj-text>
+        <mj-text mj-class="value" font-family="'Courier New', monospace">{{numero}}</mj-text>
+        <mj-text mj-class="label">Date</mj-text>
+        <mj-text mj-class="value">{{date}}</mj-text>
+        <mj-text mj-class="label">Client</mj-text>
+        <mj-text mj-class="value">{{nom}}</mj-text>
+        <mj-text mj-class="label">E-mail</mj-text>
+        <mj-text mj-class="value">{{email}}</mj-text>
+        <mj-text mj-class="label">Téléphone</mj-text>
+        <mj-text mj-class="value">{{telephone}}</mj-text>
+        <mj-text mj-class="label">Carte d'identité</mj-text>
+        <mj-text mj-class="value">{{cin}}</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#f2f1ee" padding="8px 32px">
+      <mj-column>
+        <mj-text mj-class="label">Véhicule</mj-text>
+        <mj-text mj-class="value">{{vehicule}}</mj-text>
+        <mj-text mj-class="label">Immatriculation</mj-text>
+        <mj-text mj-class="value">{{immatriculation}}</mj-text>
+        <mj-text mj-class="label">Période</mj-text>
+        <mj-text mj-class="value">{{details}}</mj-text>
+        <mj-text mj-class="label">Durée</mj-text>
+        <mj-text mj-class="value">{{jours}}</mj-text>
+        <mj-text mj-class="label">Tarif journalier</mj-text>
+        <mj-text mj-class="value">{{tarif}}</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#e3e2dd" padding="24px 32px">
+      <mj-column>
+        <mj-text mj-class="label">Montant total</mj-text>
+        <mj-text font-size="26px" font-weight="700" color="#141414" padding="4px 0 12px">{{montant}}</mj-text>
+        <mj-text mj-class="label">Paiement</mj-text>
+        <mj-text mj-class="value">{{paiement}}</mj-text>
+        <mj-text mj-class="label">Statut</mj-text>
+        <mj-text mj-class="value">{{statut}}</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#f2f1ee" padding="16px 32px 24px">
+      <mj-column>
+        <mj-button href="{{lien}}">Voir le catalogue</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <mj-divider border-color="#e5e7eb" padding="0 32px" />
+
+    <mj-section background-color="#f2f1ee" padding="20px 32px 40px">
+      <mj-column>
+        <mj-text font-size="12px" color="#141414" line-height="1.6">
+          Vous recevez cette facture parce que cette adresse a été saisie lors d'une réservation sur le site HAMILA RENT A CAR.
+          Pour toute question, répondez simplement à cet e-mail.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

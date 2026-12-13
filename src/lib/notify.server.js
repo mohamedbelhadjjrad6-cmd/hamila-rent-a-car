@@ -48,7 +48,7 @@ function transferDetails(record) {
 }
 
 // Prévient l'agence par e-mail à chaque nouvelle réservation et à chaque paiement confirmé.
-export async function sendBookingNotification(base44, type, record) {
+export async function sendBookingNotification(base44, type, record, options = {}) {
   const isTransfer = type === "transfert";
   const paid = record.status === "payée";
   const label = isTransfer ? "transfert" : "location";
@@ -100,31 +100,43 @@ export async function sendBookingNotification(base44, type, record) {
     console.error("E-mail agence", error?.message);
   }
 
-  // Confirmation envoyée au client, à l'adresse qu'il a saisie.
+  // Facture envoyée au client, à l'adresse qu'il a saisie.
+  // Pas de facture avant le paiement en ligne : elle part dès le paiement confirmé.
   const clientEmail = String(record.email || "").trim();
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clientEmail)) {
+  if (options.notifyClient !== false && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clientEmail)) {
+    const created = record.created_date ? new Date(record.created_date) : new Date();
+    const numero = `HAM-${created.toISOString().slice(0, 10).replace(/-/g, "")}-${String(record.id || "")
+      .slice(-6)
+      .toUpperCase()}`;
     try {
       await base44.integrations.Core.SendEmail({
         to: clientEmail,
-        template_name: "ConfirmationReservation",
+        template_name: "FactureReservation",
         category: "transactional",
         variables: {
-          titre: paid ? "Votre réservation est confirmée" : "Nous avons reçu votre demande",
+          numero,
+          date: formatDay(created.toISOString()),
+          titre: paid ? "Votre facture" : "Votre demande de réservation",
           intro: paid
-            ? "Votre paiement est confirmé. Voici le récapitulatif de votre réservation."
-            : "Merci ! Votre demande est bien enregistrée. L'agence vous contacte pour finaliser la remise du véhicule.",
+            ? "Votre paiement est confirmé. Voici votre facture et le récapitulatif de votre réservation."
+            : "Votre demande est bien enregistrée. Voici le récapitulatif ; le montant se règle à l'agence lors de la remise du véhicule.",
           nom: variables.nom,
+          email: variables.email,
+          telephone: variables.telephone,
+          cin: variables.cin,
           vehicule: variables.vehicule,
+          immatriculation: variables.immatriculation,
           details: variables.details,
-          montant_label: variables.montant_label,
+          jours: variables.jours,
+          tarif: variables.tarif,
           montant: variables.montant,
+          paiement: variables.paiement,
           statut: variables.statut,
-          reference: variables.reference,
           lien: `${APP_URL}/catalogue`,
         },
       });
     } catch (error) {
-      console.error("E-mail de confirmation client", error?.message);
+      console.error("Facture client", error?.message);
     }
   }
 

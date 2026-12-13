@@ -88,6 +88,9 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
     const { verifyIdCard } = await import("@/lib/id-verify.server");
     await verifyIdCard(serviceRole, { id_card_uri: data.id_card_uri, cin: data.cin });
 
+    const { assertEmailVerified } = await import("@/lib/email-code.server");
+    await assertEmailVerified(serviceRole, data.email);
+
     const reservation = await base44.entities.Reservation.create({
       vehicle_id: vehicle.id,
       vehicle_label: label,
@@ -105,10 +108,10 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
       status: "en attente",
     });
 
-    const notify = async () => {
+    const notify = async (options) => {
       try {
         const { sendBookingNotification } = await import("@/lib/notify.server");
-        await sendBookingNotification(serviceRole, "location", reservation);
+        await sendBookingNotification(serviceRole, "location", reservation, options);
       } catch (error) {
         console.error("E-mail de notification location", error?.message);
       }
@@ -132,7 +135,7 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
         webhookUrl: `${appUrl}/api/public-routes/konnect-webhook`,
       });
       await serviceRole.entities.Reservation.update(reservation.id, { payment_ref: payment.paymentRef });
-      await notify();
+      await notify({ notifyClient: false });
       return { url: payment.payUrl };
     }
 

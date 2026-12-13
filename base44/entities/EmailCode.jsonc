@@ -1,0 +1,50 @@
+{
+  "name": "EmailCode",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "format": "email",
+      "title": "E-mail \u00e0 v\u00e9rifier"
+    },
+    "code": {
+      "type": "string",
+      "title": "Code \u00e0 6 chiffres"
+    },
+    "expires_at": {
+      "type": "string",
+      "title": "Valable jusqu'\u00e0"
+    },
+    "verified": {
+      "type": "boolean",
+      "title": "Adresse v\u00e9rifi\u00e9e",
+      "default": false
+    }
+  },
+  "required": [
+    "email",
+    "code"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

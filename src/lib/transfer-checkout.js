@@ -110,10 +110,10 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
       status: "en attente",
     });
 
-    const notify = async () => {
+    const notify = async (options) => {
       try {
         const { sendBookingNotification } = await import("@/lib/notify.server");
-        await sendBookingNotification(serviceRole, "transfert", transfer);
+        await sendBookingNotification(serviceRole, "transfert", transfer, options);
       } catch (error) {
         console.error("E-mail de notification transfert", error?.message);
       }
@@ -137,7 +137,7 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
         webhookUrl: `${appUrl}/api/public-routes/konnect-webhook`,
       });
       await serviceRole.entities.TransferReservation.update(transfer.id, { payment_ref: payment.paymentRef });
-      await notify();
+      await notify({ notifyClient: false });
       return { url: payment.payUrl };
     }
 
