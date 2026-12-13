@@ -164,14 +164,17 @@ export const submitReview = createServerFn({ method: "POST" })
     const serviceRole = context.getBase44().asServiceRole;
     const { clientThrottleKey, isThrottled, recordHit } = await import("@/lib/throttle.server");
 
-    // Anti-abus : 3 avis par jour et par visiteur, 20 avis au total par heure.
-    // Chaque avis déclenche une vérification automatique qui consomme un crédit.
+    // Un seul avis par client : nom déjà utilisé, ou déjà un avis depuis ce navigateur.
+    const reviewsPage = await serviceRole.entities.Review.list({ sort: "-created_date", limit: 300 });
+    const reviews = reviewsPage?.items ?? reviewsPage ?? [];
+    const normalizedName = data.author_name.trim().toLowerCase();
+    if (reviews.some((item) => String(item.author_name || "").trim().toLowerCase() === normalizedName)) {
+      return { ok: false, error: "Vous avez déjà publié un avis. Merci !" };
+    }
+
     const visitorKey = await clientThrottleKey("review");
-    if (await isThrottled(serviceRole, visitorKey, 3, 24 * 60 * 60 * 1000)) {
-      return {
-        ok: false,
-        error: "Vous avez déjà publié plusieurs avis récemment. Merci de réessayer demain.",
-      };
+    if (await isThrottled(serviceRole, visitorKey, 1, 24 * 60 * 60 * 1000)) {
+      return { ok: false, error: "Vous avez déjà publié un avis. Merci !" };
     }
     if (await isThrottled(serviceRole, "review-global", 20, 60 * 60 * 1000)) {
       return { ok: false, error: "Trop d'avis envoyés récemment. Merci de réessayer plus tard." };

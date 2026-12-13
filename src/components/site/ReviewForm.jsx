@@ -137,7 +137,7 @@ export default function ReviewForm({ onPublished }) {
 
       <div className="mt-6 flex items-center justify-between gap-4">
         <p className="text-xs text-muted-foreground">
-          Les avis sont vérifiés automatiquement avant publication.
+          Un seul avis par client. Les avis sont vérifiés automatiquement avant publication.
         </p>
         <Button type="submit" disabled={submitting}>
           {submitting ? (
