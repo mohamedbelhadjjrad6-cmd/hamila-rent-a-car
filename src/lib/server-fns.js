@@ -161,6 +161,24 @@ export const submitReview = createServerFn({ method: "POST" })
   .validator(ReviewInput)
   .handler(async ({ data, context }) => {
     const base44 = context.getBase44();
+    const serviceRole = context.getBase44().asServiceRole;
+    const { clientThrottleKey, isThrottled, recordHit } = await import("@/lib/throttle.server");
+
+    // Anti-abus : 3 avis par jour et par visiteur, 20 avis au total par heure.
+    // Chaque avis déclenche une vérification automatique qui consomme un crédit.
+    const visitorKey = await clientThrottleKey("review");
+    if (await isThrottled(serviceRole, visitorKey, 3, 24 * 60 * 60 * 1000)) {
+      return {
+        ok: false,
+        error: "Vous avez déjà publié plusieurs avis récemment. Merci de réessayer demain.",
+      };
+    }
+    if (await isThrottled(serviceRole, "review-global", 20, 60 * 60 * 1000)) {
+      return { ok: false, error: "Trop d'avis envoyés récemment. Merci de réessayer plus tard." };
+    }
+    await recordHit(serviceRole, visitorKey);
+    await recordHit(serviceRole, "review-global");
+
     const { moderateReview } = await import("@/lib/review-moderation.server");
     const verdict = await moderateReview(base44, data);
     if (!verdict.allowed) {

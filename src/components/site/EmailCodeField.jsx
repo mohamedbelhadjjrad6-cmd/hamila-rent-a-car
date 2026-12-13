@@ -31,6 +31,10 @@ export default function EmailCodeField({ idPrefix, email, fullName, onChange }) 
       });
       if (result?.sent) {
         setSent(true);
+      } else if (result?.limited) {
+        setError(
+          "Trop de demandes de code pour cette adresse. Patientez quelques minutes ou contactez l'agence."
+        );
       } else {
         setError(
           "L'envoi automatique du code est indisponible pour le moment : votre demande sera confirmée par l'agence."

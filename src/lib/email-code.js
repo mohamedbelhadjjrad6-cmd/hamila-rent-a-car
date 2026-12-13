@@ -14,6 +14,18 @@ export const sendEmailCode = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const serviceRole = context.getBase44().asServiceRole;
+    const { valueThrottleKey, isThrottled, recordHit } = await import("@/lib/throttle.server");
+
+    // Anti-abus : 5 codes par heure et par adresse, 20 envois au total par 10 minutes.
+    const addressKey = await valueThrottleKey("email", data.email);
+    if (await isThrottled(serviceRole, addressKey, 5, 60 * 60 * 1000)) {
+      return { sent: false, limited: true };
+    }
+    if (await isThrottled(serviceRole, "email-global", 20, 10 * 60 * 1000)) {
+      return { sent: false, limited: true };
+    }
+    await recordHit(serviceRole, addressKey);
+    await recordHit(serviceRole, "email-global");
 
     // Un seul envoi par minute et par adresse : évite les envois en boucle.
     const existing = await serviceRole.entities.EmailCode.filter({ email: data.email }, { limit: 5 });
@@ -54,6 +66,16 @@ export const verifyEmailCode = createServerFn({ method: "POST" })
   .validator(CodeInput)
   .handler(async ({ data, context }) => {
     const serviceRole = context.getBase44().asServiceRole;
+    const { valueThrottleKey, isThrottled, recordHit } = await import("@/lib/throttle.server");
+
+    // Anti-abus : au maximum 12 essais par adresse et par quart d'heure,
+    // même si le visiteur redemande un nouveau code.
+    const attemptKey = await valueThrottleKey("verify", data.email);
+    if (await isThrottled(serviceRole, attemptKey, 12, 15 * 60 * 1000)) {
+      return { ok: false, locked: true };
+    }
+    await recordHit(serviceRole, attemptKey);
+
     const page = await serviceRole.entities.EmailCode.filter({ email: data.email }, { limit: 5 });
     const now = Date.now();
     const record = (page?.items ?? []).find(
