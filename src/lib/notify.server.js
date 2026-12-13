@@ -1,4 +1,4 @@
-const ADMIN_EMAIL = "hamilarentcar@gmail.com";
+const ADMIN_EMAIL = "hamila24@gmail.com";
 const APP_URL = "https://hamila-drive-tunis.base44.app";
 
 function formatDay(value) {
@@ -140,14 +140,4 @@ export async function sendBookingNotification(base44, type, record, options = {}
     }
   }
 
-  // Notification en temps réel dans la boîte Gmail de l'agence.
-  try {
-    const { sendGmailNotification, buildNotificationHtml } = await import("@/lib/gmail-notify.server");
-    await sendGmailNotification(base44, {
-      subject: `HAMILA — ${variables.titre} (${variables.nom})`,
-      html: buildNotificationHtml(variables),
-    });
-  } catch (error) {
-    console.error("Notification Gmail", error?.message);
-  }
 }
