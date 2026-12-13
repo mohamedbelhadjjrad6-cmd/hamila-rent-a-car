@@ -103,6 +103,9 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
       document_type: data.document_type,
     });
 
+    const { assertEmailVerified } = await import("@/lib/email-code.server");
+    await assertEmailVerified(serviceRole, data.email);
+
     const transfer = await base44.entities.TransferReservation.create({
       full_name: data.full_name.trim(),
       phone,

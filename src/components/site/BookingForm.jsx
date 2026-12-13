@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { createReservationCheckout } from "@/lib/reservation-checkout";
-import { sendEmailCode, verifyEmailCode } from "@/lib/email-code";
+import EmailCodeField from "@/components/site/EmailCodeField";
 import { formatDT, vehicleTitle } from "@/lib/vehicle-format";
 import { findConflict, formatDay } from "@/lib/availability";
 import IdentityFields from "@/components/site/IdentityFields";
@@ -36,14 +36,8 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
     end_date: initialEnd || "",
   });
   const [saving, setSaving] = useState(false);
-  const [codeSent, setCodeSent] = useState(false);
-  const [code, setCode] = useState("");
-  const [codeVerified, setCodeVerified] = useState(false);
-  const [codeBusy, setCodeBusy] = useState(false);
-  const [codeError, setCodeError] = useState("");
+  const [emailCheck, setEmailCheck] = useState({ sent: false, verified: false });
   const startCheckout = useServerFn(createReservationCheckout);
-  const requestCode = useServerFn(sendEmailCode);
-  const checkCode = useServerFn(verifyEmailCode);
   const contact = useSiteContact();
 
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
@@ -77,55 +71,6 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
   const conflict =
     days > 0 ? findConflict(bookings, form.start_date, form.end_date) : null;
 
-  const requestEmailCode = async () => {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
-      setCodeError("Saisissez une adresse e-mail valide.");
-      return;
-    }
-    setCodeBusy(true);
-    setCodeError("");
-    try {
-      const result = await requestCode({
-        data: { email: form.email.trim(), full_name: form.full_name.trim() },
-      });
-      if (result?.sent) {
-        setCodeSent(true);
-      } else {
-        setCodeError(
-          "L'envoi automatique du code est indisponible pour le moment : votre demande sera confirmée par l'agence."
-        );
-      }
-    } catch (err) {
-      setCodeError(err?.message || "Envoi du code impossible, réessayez.");
-    } finally {
-      setCodeBusy(false);
-    }
-  };
-
-  const confirmEmailCode = async () => {
-    if (!/^\d{6}$/.test(code.trim())) {
-      setCodeError("Le code comporte 6 chiffres.");
-      return;
-    }
-    setCodeBusy(true);
-    setCodeError("");
-    try {
-      const result = await checkCode({
-        data: { email: form.email.trim().toLowerCase(), code: code.trim() },
-      });
-      if (result?.ok) {
-        setCodeVerified(true);
-        setCodeError("");
-      } else {
-        setCodeError("Code invalide ou expiré. Demandez un nouveau code.");
-      }
-    } catch (err) {
-      setCodeError(err?.message || "Vérification impossible, réessayez.");
-    } finally {
-      setCodeBusy(false);
-    }
-  };
-
   const submit = async (event) => {
     event.preventDefault();
     if (!form.start_date || form.start_date < today) {
@@ -148,7 +93,7 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
       toast.error("Adresse e-mail invalide : elle sert à vous envoyer la facture.");
       return;
     }
-    if (codeSent && !codeVerified) {
+    if (emailCheck.sent && !emailCheck.verified) {
       toast.error("Saisissez le code reçu par e-mail pour confirmer votre adresse.");
       return;
     }
@@ -239,53 +184,19 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
           type="email"
           required
           value={form.email}
-          onChange={(event) => {
-            set("email", event.target.value);
-            setCodeSent(false);
-            setCodeVerified(false);
-            setCode("");
-            setCodeError("");
-          }}
+          onChange={(event) => set("email", event.target.value)}
           placeholder="vous@exemple.com"
         />
         <p className="text-[11px] text-muted-foreground">
           La facture de votre réservation y sera envoyée. Vérifiez votre adresse avec le code reçu.
         </p>
 
-        <div className="mt-1 border border-border bg-background/70 p-3">
-          {codeVerified ? (
-            <p className="text-[11px] font-semibold text-foreground">Adresse e-mail vérifiée.</p>
-          ) : codeSent ? (
-            <div className="flex items-end gap-2">
-              <div className="flex flex-1 flex-col gap-1">
-                <Label htmlFor="booking-code" className="label-mono text-[10px]">Code reçu</Label>
-                <Input
-                  id="booking-code"
-                  inputMode="numeric"
-                  maxLength={6}
-                  value={code}
-                  onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-                  placeholder="123456"
-                />
-              </div>
-              <Button type="button" variant="outline" onClick={confirmEmailCode} disabled={codeBusy}>
-                {codeBusy ? "…" : "Vérifier"}
-              </Button>
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[11px] text-muted-foreground">
-                Recevez un code à 6 chiffres pour vérifier votre adresse.
-              </p>
-              <Button type="button" variant="outline" onClick={requestEmailCode} disabled={codeBusy}>
-                {codeBusy ? "Envoi…" : "Recevoir le code"}
-              </Button>
-            </div>
-          )}
-          {codeError ? (
-            <p className="mt-2 text-[11px] leading-relaxed text-destructive">{codeError}</p>
-          ) : null}
-        </div>
+        <EmailCodeField
+          idPrefix="booking"
+          email={form.email}
+          fullName={form.full_name}
+          onChange={setEmailCheck}
+        />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border border-border bg-background/70 p-4 sm:col-span-2">
         <div>

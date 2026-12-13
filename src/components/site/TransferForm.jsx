@@ -16,6 +16,7 @@ import { createTransferCheckout } from "@/lib/transfer-checkout";
 import { formatDT } from "@/lib/vehicle-format";
 import { findConflict, formatDay } from "@/lib/availability";
 import IdentityFields from "@/components/site/IdentityFields";
+import EmailCodeField from "@/components/site/EmailCodeField";
 import { normalizeDocument, normalizePhone } from "@/lib/identity";
 
 const DIRECTIONS = [
@@ -44,6 +45,7 @@ const EMPTY = {
 export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
+  const [emailCheck, setEmailCheck] = useState({ sent: false, verified: false });
   const startCheckout = useServerFn(createTransferCheckout);
 
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
@@ -80,6 +82,10 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
     }
     if (!form.id_card_uri) {
       toast.error("Ajoutez la photo de votre pièce d'identité.");
+      return;
+    }
+    if (emailCheck.sent && !emailCheck.verified) {
+      toast.error("Saisissez le code reçu par e-mail pour confirmer votre adresse.");
       return;
     }
 
@@ -229,6 +235,12 @@ export default function TransferForm({ zones, vehicle = null, bookings = [] }) {
           value={form.email}
           onChange={(event) => set("email", event.target.value)}
           placeholder="vous@exemple.com"
+        />
+        <EmailCodeField
+          idPrefix="transfer"
+          email={form.email}
+          fullName={form.full_name}
+          onChange={setEmailCheck}
         />
       </div>
 
