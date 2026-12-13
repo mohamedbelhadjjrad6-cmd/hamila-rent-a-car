@@ -58,16 +58,9 @@ export async function sendGmail(base44, { to, subject, html }) {
   return true;
 }
 
-// Essaie l'envoi intégré (modèle de l'app), puis le compte Gmail de l'agence.
-export async function sendAppEmail(base44, { to, template_name, variables, subject, lines, category = "transactional" }) {
-  if (template_name) {
-    try {
-      await base44.integrations.Core.SendEmail({ to, template_name, category, variables });
-      return { ok: true, via: "base44" };
-    } catch (error) {
-      console.error("SendEmail", error?.message);
-    }
-  }
+// Envoi exclusivement via le compte Gmail connecté de l'agence :
+// aucun appel à l'intégration payante SendEmail, donc aucun crédit consommé.
+export async function sendAppEmail(base44, { to, subject, lines }) {
   try {
     await sendGmail(base44, { to, subject, html: buildHtml(subject, lines || []) });
     return { ok: true, via: "gmail" };

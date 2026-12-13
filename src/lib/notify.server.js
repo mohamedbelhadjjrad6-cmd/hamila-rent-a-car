@@ -1,7 +1,7 @@
 import { sendAppEmail } from "@/lib/gmail-send.server";
 
 const ADMIN_EMAIL = "hamilarentcar@gmail.com";
-const APP_URL = "https://hamila-drive-tunis.base44.app";
+const APP_URL = "https://hamilarentacartunisia.base44.app";
 
 function formatDay(value) {
   if (!value) return "—";
@@ -94,8 +94,6 @@ export async function sendBookingNotification(base44, type, record, options = {}
 
   await sendAppEmail(base44, {
     to: ADMIN_EMAIL,
-    template_name: "NouvelleReservation",
-    variables,
     subject: variables.titre,
     lines: [
       ["Client", variables.nom],
@@ -147,8 +145,6 @@ export async function sendBookingNotification(base44, type, record, options = {}
       };
       await sendAppEmail(base44, {
         to: clientEmail,
-        template_name: "FactureReservation",
-        variables: facture,
         subject: `Votre facture ${numero} — HAMILA RENT A CAR`,
         lines: [
           ["Facture n°", numero],

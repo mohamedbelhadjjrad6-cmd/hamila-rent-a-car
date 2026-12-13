@@ -42,8 +42,6 @@ export const sendEmailCode = createServerFn({ method: "POST" })
     const { sendAppEmail } = await import("@/lib/gmail-send.server");
     const result = await sendAppEmail(serviceRole, {
       to: data.email,
-      template_name: "CodeVerification",
-      variables: { nom: data.full_name || "", code },
       subject: "Votre code de vérification — HAMILA RENT A CAR",
       lines: [
         ["Code", code],
