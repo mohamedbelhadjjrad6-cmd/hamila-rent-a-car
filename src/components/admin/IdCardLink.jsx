@@ -2,7 +2,7 @@ import { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 
-export default function IdCardLink({ cin, fileUri }) {
+export default function IdCardLink({ cin, fileUri, documentType }) {
   const [loading, setLoading] = useState(false);
 
   if (!cin && !fileUri) return null;
@@ -21,7 +21,7 @@ export default function IdCardLink({ cin, fileUri }) {
 
   return (
     <p className="mt-1 text-[11px] text-muted-foreground">
-      CIN {cin || "—"}
+      {documentType === "passeport" ? "Passeport" : "CIN"} {cin || "—"}
       {fileUri ? (
         <>
           {" · "}

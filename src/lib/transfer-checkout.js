@@ -16,7 +16,8 @@ const Input = z.object({
   bags: z.number().int().min(0).max(20).optional(),
   full_name: z.string().min(2).max(120),
   phone: z.string().min(5).max(40),
-  cin: z.string().regex(/^\d{8}$/),
+  document_type: z.enum(["cin", "passeport"]).default("cin"),
+  cin: z.string().trim().min(4).max(20),
   id_card_uri: z.string().min(10).max(400),
   email: z.string().email().max(160),
   payment_method: z.enum(PAYMENT_METHODS).default("dinars"),
@@ -80,19 +81,33 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
       }
     }
 
-    const { normalizePhone } = await import("@/lib/identity");
+    const { normalizePhone, normalizeDocument } = await import("@/lib/identity");
     const phone = normalizePhone(data.phone);
     if (!phone) {
       throw new Error("Numéro de téléphone invalide : indiquez un vrai numéro tunisien à 8 chiffres.");
     }
 
+    const documentNumber = normalizeDocument(data.document_type, data.cin);
+    if (!documentNumber) {
+      throw new Error(
+        data.document_type === "passeport"
+          ? "Numéro de passeport invalide : indiquez le numéro de votre passeport."
+          : "Numéro de carte d'identité invalide : 8 chiffres."
+      );
+    }
+
     const { verifyIdCard } = await import("@/lib/id-verify.server");
-    await verifyIdCard(serviceRole, { id_card_uri: data.id_card_uri, cin: data.cin });
+    await verifyIdCard(serviceRole, {
+      id_card_uri: data.id_card_uri,
+      number: documentNumber,
+      document_type: data.document_type,
+    });
 
     const transfer = await base44.entities.TransferReservation.create({
       full_name: data.full_name.trim(),
       phone,
-      cin: data.cin,
+      cin: documentNumber,
+      document_type: data.document_type,
       id_card_uri: data.id_card_uri,
       email: data.email.trim(),
       vehicle_id: vehicle?.id,

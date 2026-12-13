@@ -107,7 +107,11 @@ function AdminReservations() {
                     {reservation.email}
                   </a>
                 ) : null}
-                <IdCardLink cin={reservation.cin} fileUri={reservation.id_card_uri} />
+                <IdCardLink
+                  cin={reservation.cin}
+                  fileUri={reservation.id_card_uri}
+                  documentType={reservation.document_type}
+                />
               </div>
 
               <div className="w-[150px]">

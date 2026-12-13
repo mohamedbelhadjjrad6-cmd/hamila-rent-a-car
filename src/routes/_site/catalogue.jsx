@@ -39,8 +39,7 @@ function CataloguePage() {
   const [sort, setSort] = useState(SORT_NEW);
   const [quick, setQuick] = useState(EMPTY_QUICK);
 
-  const budgetValue = Number(String(budget).replace(",", "."));
-  const hasBudget = String(budget).trim() !== "" && Number.isFinite(budgetValue) && budgetValue > 0;
+  const hasBudget = budget === "under" || budget === "over";
   const hasDates = Boolean(start && end);
   const days = hasDates ? countDays(start, end) : 0;
 
@@ -50,7 +49,9 @@ function CataloguePage() {
     (vehicle) =>
       (brand === ALL || vehicle.brand === brand) &&
       (model === ALL || vehicle.model === model) &&
-      (!hasBudget || (typeof vehicle.price_per_day === "number" && vehicle.price_per_day <= budgetValue)) &&
+      (!hasBudget ||
+        (typeof vehicle.price_per_day === "number" &&
+          (budget === "under" ? vehicle.price_per_day < 100 : vehicle.price_per_day >= 100))) &&
       (!hasDates || !unavailable.includes(vehicle.id))
   );
 
@@ -125,7 +126,7 @@ function CataloguePage() {
 
       {hasBudget ? (
         <p className="mt-5 text-sm text-muted-foreground">
-          {grouped.length} véhicule{grouped.length > 1 ? "s" : ""} dans votre budget de {budgetValue} DT par jour.
+          {grouped.length} véhicule{grouped.length > 1 ? "s" : ""} à {budget === "under" ? "moins de 100 DT" : "plus de 100 DT"} par jour.
         </p>
       ) : null}
 

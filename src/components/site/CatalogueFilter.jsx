@@ -23,14 +23,16 @@ export default function CatalogueFilter({
     vehicles.filter((vehicle) => brand === ALL || vehicle.brand === brand).map((vehicle) => vehicle.model)
   );
 
-  const prices = [
-    ...new Set(vehicles.map((vehicle) => vehicle.price_per_day).filter((price) => typeof price === "number" && price > 0)),
-  ].sort((a, b) => a - b);
-  const selectedBudget = String(budget).trim();
-  if (selectedBudget !== "" && !prices.includes(Number(selectedBudget))) {
-    prices.push(Number(selectedBudget));
-    prices.sort((a, b) => a - b);
-  }
+  const budgets = [
+    { value: "under", label: "Moins de 100 DT" },
+    { value: "over", label: "Plus de 100 DT" },
+  ];
+  const chipClass = (active) =>
+    `h-9 rounded-md border px-4 font-body text-[12px] transition-colors ${
+      active
+        ? "border-foreground bg-foreground text-background"
+        : "border-border bg-transparent text-foreground hover:border-foreground"
+    }`;
 
   return (
     <div className="mt-8 flex flex-wrap items-end gap-4 border border-border/70 bg-card/40 p-4 md:p-5">
@@ -68,24 +70,24 @@ export default function CatalogueFilter({
         </Select>
       </div>
 
-      <div className="flex min-w-[170px] flex-1 flex-col gap-2">
-        <span className="label-mono text-[10px]">Mon budget par jour (DT)</span>
-        <Select
-          value={selectedBudget === "" ? ALL : selectedBudget}
-          onValueChange={(value) => onBudgetChange(value === ALL ? "" : value)}
-        >
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>Tous les budgets</SelectItem>
-            {prices.map((price) => (
-              <SelectItem key={price} value={String(price)}>
-                Jusqu'à {price} DT / jour
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <div className="flex min-w-[220px] flex-1 flex-col gap-2">
+        <span className="label-mono text-[10px]">Mon budget par jour</span>
+        <div className="flex flex-wrap gap-2">
+          {budgets.map((item) => {
+            const active = budget === item.value;
+            return (
+              <button
+                key={item.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onBudgetChange(active ? "" : item.value)}
+                className={chipClass(active)}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="flex min-w-[170px] flex-1 flex-col gap-2">

@@ -11,7 +11,7 @@ import { sendEmailCode, verifyEmailCode } from "@/lib/email-code";
 import { formatDT, vehicleTitle } from "@/lib/vehicle-format";
 import { findConflict, formatDay } from "@/lib/availability";
 import IdentityFields from "@/components/site/IdentityFields";
-import { normalizeCin, normalizePhone } from "@/lib/identity";
+import { normalizeDocument, normalizePhone } from "@/lib/identity";
 import { useSiteContact } from "@/lib/SiteContactContext";
 import { telHref, whatsappHref } from "@/lib/contact";
 
@@ -19,6 +19,7 @@ const EMPTY = {
   full_name: "",
   phone: "",
   email: "",
+  document_type: "cin",
   cin: "",
   id_card_uri: "",
   id_card_name: "",
@@ -151,12 +152,16 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
       toast.error("Saisissez le code reçu par e-mail pour confirmer votre adresse.");
       return;
     }
-    if (!normalizeCin(form.cin)) {
-      toast.error("Numéro de carte d'identité invalide : 8 chiffres.");
+    if (!normalizeDocument(form.document_type, form.cin)) {
+      toast.error(
+        form.document_type === "passeport"
+          ? "Numéro de passeport invalide : indiquez le numéro de votre passeport."
+          : "Numéro de carte d'identité invalide : 8 chiffres."
+      );
       return;
     }
     if (!form.id_card_uri) {
-      toast.error("Ajoutez la photo de votre carte d'identité.");
+      toast.error("Ajoutez la photo de votre pièce d'identité.");
       return;
     }
 
@@ -179,6 +184,7 @@ export default function BookingForm({ vehicle, bookings = [], initialStart = "",
           full_name: form.full_name.trim(),
           phone: form.phone.trim(),
           email: form.email.trim(),
+          document_type: form.document_type,
           cin: form.cin,
           id_card_uri: form.id_card_uri,
           start_date: form.start_date,

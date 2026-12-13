@@ -1,12 +1,12 @@
-// Vérification de la carte d'identité : la photo doit être une vraie carte
-// d'identité, lisible, et le numéro saisi doit y figurer.
+// Vérification de la pièce d'identité (carte d'identité ou passeport) :
+// la photo doit être un vrai document lisible, et le numéro saisi doit y figurer.
 
 const VERIFICATION_SCHEMA = {
   type: "object",
   properties: {
-    is_id_card: {
+    is_expected_document: {
       type: "boolean",
-      description: "La photo montre bien une carte d'identité nationale (recto ou verso)",
+      description: "La photo montre bien le type de document annoncé par le client (carte d'identité nationale ou passeport)",
     },
     is_real_photo: {
       type: "boolean",
@@ -15,41 +15,45 @@ const VERIFICATION_SCHEMA = {
     },
     is_legible: {
       type: "boolean",
-      description: "Le numéro de la carte est net et lisible sur la photo",
+      description: "Le numéro du document est net et lisible sur la photo",
     },
     document_type: {
       type: "string",
       description: "Type de document visible (carte d'identité nationale, passeport, permis...)",
     },
-    cin: {
+    document_number: {
       type: "string",
-      description: "Numéro de la carte d'identité nationale, 8 chiffres sans espaces",
+      description: "Numéro réellement lu sur le document, sans espaces",
     },
     first_name: { type: "string", description: "Prénom du titulaire" },
     last_name: { type: "string", description: "Nom du titulaire" },
     reason: { type: "string", description: "Courte explication en français" },
   },
-  required: ["is_id_card", "is_real_photo", "is_legible", "cin"],
+  required: ["is_expected_document", "is_real_photo", "is_legible", "document_number"],
 };
 
-export async function verifyIdCard(serviceRole, { id_card_uri, cin }) {
+export async function verifyIdCard(serviceRole, { id_card_uri, number, document_type = "cin" }) {
+  const isPassport = document_type === "passeport";
+  const expected = isPassport ? "un passeport" : "une carte d'identité nationale (CIN)";
+  const documentNumber = String(number || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+
   let result;
   try {
     result = await serviceRole.integrations.Core.InvokeLLM({
       prompt: `Tu es un agent de contrôle de documents d'identité pour une agence de location de voitures en Tunisie.
 
 Analyse la photo fournie et réponds uniquement au format demandé.
-1. Vérifie qu'il s'agit bien d'une carte d'identité nationale (CIN) et non d'un passeport, d'un permis de conduire ou d'un autre document.
+1. Vérifie qu'il s'agit bien de ${expected} et non d'un autre document.
 2. Vérifie qu'il s'agit d'une vraie photo d'un document physique : refuse les logos, captures d'écran, dessins, images générées ou photos d'écran.
 3. Vérifie que le document est net et lisible.
-4. Lis le numéro de la carte d'identité : 8 chiffres.
-5. Le client déclare le numéro ${cin} : indique dans le champ cin le numéro réellement lu sur la photo, sans le corriger pour correspondre à la déclaration.`,
+4. Lis le numéro du document${isPassport ? " (numéro de passeport : lettres et chiffres)" : " (8 chiffres)"}.
+5. Le client déclare le numéro ${documentNumber} : indique dans document_number le numéro réellement lu sur la photo, sans le corriger pour correspondre à la déclaration.`,
       file_urls: [id_card_uri],
       response_json_schema: VERIFICATION_SCHEMA,
     });
   } catch (error) {
-    console.error("Vérification carte d'identité", error?.message);
-    throw new Error("Impossible de vérifier la carte d'identité. Réessayez avec une photo nette.");
+    console.error("Vérification pièce d'identité", error?.message);
+    throw new Error("Impossible de vérifier votre pièce d'identité. Réessayez avec une photo nette.");
   }
 
   let verdict = result;
@@ -62,31 +66,31 @@ Analyse la photo fournie et réponds uniquement au format demandé.
   }
 
   if (!verdict) {
-    throw new Error("Impossible de vérifier la carte d'identité. Réessayez avec une photo nette.");
+    throw new Error("Impossible de vérifier votre pièce d'identité. Réessayez avec une photo nette.");
   }
 
-  if (!verdict.is_id_card) {
+  if (!verdict.is_expected_document) {
     throw new Error(
-      "Le document envoyé n'est pas une carte d'identité. Photographiez le recto de votre CIN."
+      isPassport
+        ? "Le document envoyé n'est pas un passeport. Photographiez la page photo de votre passeport."
+        : "Le document envoyé n'est pas une carte d'identité. Photographiez le recto de votre CIN."
     );
   }
 
   if (!verdict.is_real_photo) {
     throw new Error(
-      "La photo ne semble pas être une vraie carte d'identité. Prenez le document en photo, sans capture d'écran."
+      "La photo ne semble pas être un vrai document. Prenez le document en photo, sans capture d'écran."
     );
   }
 
-  const extracted = String(verdict.cin || "").replace(/\D/g, "");
+  const extracted = String(verdict.document_number || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 
-  if (!verdict.is_legible || extracted.length !== 8) {
-    throw new Error(
-      "Photo de la carte d'identité illisible. Reprenez une photo nette du recto de la carte."
-    );
+  if (!verdict.is_legible || extracted.length < 4) {
+    throw new Error("Document illisible. Reprenez une photo nette du document.");
   }
 
-  if (extracted !== cin) {
-    throw new Error("Le numéro saisi ne correspond pas à la carte d'identité photographiée.");
+  if (extracted !== documentNumber) {
+    throw new Error("Le numéro saisi ne correspond pas au document photographié.");
   }
 
   return verdict;

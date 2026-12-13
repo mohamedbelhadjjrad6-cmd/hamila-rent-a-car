@@ -86,7 +86,11 @@ export default function TransferList({ transfers }) {
                     {transfer.email}
                   </a>
                 ) : null}
-                <IdCardLink cin={transfer.cin} fileUri={transfer.id_card_uri} />
+                <IdCardLink
+                  cin={transfer.cin}
+                  fileUri={transfer.id_card_uri}
+                  documentType={transfer.document_type}
+                />
               </div>
 
               <div className="w-[150px]">

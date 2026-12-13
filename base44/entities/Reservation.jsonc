@@ -23,13 +23,26 @@
       "format": "email",
       "title": "E-mail du client"
     },
+    "document_type": {
+      "type": "string",
+      "title": "Type de pi\u00e8ce d'identit\u00e9",
+      "enum": [
+        "cin",
+        "passeport"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "cin"
+    },
     "cin": {
       "type": "string",
-      "title": "Num\u00e9ro de carte d'identit\u00e9 (CIN)"
+      "title": "Num\u00e9ro de la pi\u00e8ce d'identit\u00e9"
     },
     "id_card_uri": {
       "type": "string",
-      "title": "Photo de la carte d'identit\u00e9"
+      "title": "Photo de la pi\u00e8ce d'identit\u00e9"
     },
     "start_date": {
       "type": "string",
