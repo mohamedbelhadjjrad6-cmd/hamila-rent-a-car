@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireUser } from "@/lib/auth-middleware";
 
 const vehicleFilters = z.object({
   brand: z.string().max(80).optional(),
@@ -129,18 +128,6 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(async (
   const items = page?.items ?? page ?? [];
   return items[0] ?? null;
 });
-
-// Veille concurrentielle automatique : recherche les agences autour de Msaken
-// et repositionne les tarifs. Réservé aux administrateurs.
-export const researchCompetitorPrices = createServerFn({ method: "POST" })
-  .middleware([requireUser])
-  .handler(async ({ context }) => {
-    if (context.user?.role !== "admin") {
-      throw Object.assign(new Error("Forbidden"), { status: 403 });
-    }
-    const { runCompetitorResearch } = await import("@/lib/competitor-research.server");
-    return runCompetitorResearch(context.getBase44());
-  });
 
 export const listReviews = createServerFn({ method: "GET" }).handler(async ({ context }) => {
   const page = await context.getBase44().entities.Review.list({

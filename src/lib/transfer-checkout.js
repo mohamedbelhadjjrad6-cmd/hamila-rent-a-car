@@ -105,7 +105,7 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
       throw new Error("Photo de pièce d'identité invalide. Envoyez-la à nouveau.");
     }
 
-    // Anti-abus : la vérification de la pièce et l'e-mail coûtent des crédits.
+    // Anti-abus : limite les demandes répétées depuis un même visiteur.
     const { clientThrottleKey, isThrottled, recordHit } = await import("@/lib/throttle.server");
     const visitorKey = await clientThrottleKey("transfert");
     const blocked =
@@ -116,13 +116,6 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
     }
     await recordHit(serviceRole, visitorKey);
     await recordHit(serviceRole, "transfert-global");
-
-    const { verifyIdCard } = await import("@/lib/id-verify.server");
-    await verifyIdCard(serviceRole, {
-      id_card_uri: data.id_card_uri,
-      number: documentNumber,
-      document_type: data.document_type,
-    });
 
     const transfer = await serviceRole.entities.TransferReservation.create({
       full_name: data.full_name.trim(),

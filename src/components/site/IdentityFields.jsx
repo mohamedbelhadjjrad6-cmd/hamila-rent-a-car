@@ -107,7 +107,7 @@ export default function IdentityFields({ idPrefix, value, onChange }) {
           <p className="text-[11px] text-foreground">Document chargé : {value.id_card_name}</p>
         ) : null}
         <p className="text-[11px] leading-relaxed text-muted-foreground">
-          La photo est vérifiée automatiquement : le numéro saisi doit apparaître sur le document.
+          L'agence contrôle la pièce avant la remise du véhicule : la photo doit être nette et le numéro lisible.
         </p>
       </div>
     </div>

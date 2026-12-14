@@ -104,7 +104,7 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
       throw new Error("Photo de pièce d'identité invalide. Envoyez-la à nouveau.");
     }
 
-    // Anti-abus : la vérification de la pièce et l'e-mail coûtent des crédits.
+    // Anti-abus : limite les demandes répétées depuis un même visiteur.
     const { clientThrottleKey, isThrottled, recordHit } = await import("@/lib/throttle.server");
     const visitorKey = await clientThrottleKey("location");
     const blocked =
@@ -115,13 +115,6 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
     }
     await recordHit(serviceRole, visitorKey);
     await recordHit(serviceRole, "location-global");
-
-    const { verifyIdCard } = await import("@/lib/id-verify.server");
-    await verifyIdCard(serviceRole, {
-      id_card_uri: data.id_card_uri,
-      number: documentNumber,
-      document_type: data.document_type,
-    });
 
     const reservation = await serviceRole.entities.Reservation.create({
       vehicle_id: vehicle.id,
