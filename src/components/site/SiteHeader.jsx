@@ -52,14 +52,6 @@ export default function SiteHeader() {
               Administration
             </Link>
           ) : null}
-          {user ? (
-            <Link
-              to="/compte"
-              className="hidden items-center gap-2 border border-border px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground md:inline-flex"
-            >
-              Mon compte
-            </Link>
-          ) : null}
           <a
             href={whatsappHref(contact.whatsapp, "Bonjour HAMILA RENT A CAR, je souhaite des informations.")}
             target="_blank"
@@ -92,15 +84,6 @@ export default function SiteHeader() {
                 {item.label}
               </Link>
             ))}
-            {user ? (
-              <Link
-                to="/compte"
-                onClick={() => setOpen(false)}
-                className="label-mono mt-4 border border-border py-3.5 text-center text-foreground"
-              >
-                Mon compte
-              </Link>
-            ) : null}
             {isAdmin ? (
               <Link
                 to="/admin"

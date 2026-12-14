@@ -1,4 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { RegisterPage } from "@/components/auth/RegisterPage";
 
-export const Route = createFileRoute("/register")({ ssr: false, component: RegisterPage });
+// Les inscriptions sont fermées : seuls les comptes de l'agence (administrateurs) se connectent.
+export const Route = createFileRoute("/register")({
+  ssr: false,
+  beforeLoad: () => {
+    throw redirect({ to: "/login" });
+  },
+  component: RegisterPage,
+});

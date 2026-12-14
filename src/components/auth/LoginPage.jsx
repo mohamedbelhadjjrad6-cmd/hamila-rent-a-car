@@ -69,12 +69,6 @@ export function LoginPage() {
           Log in
         </SubmitButton>
       </form>
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        Don't have an account?{" "}
-        <AuthLink to="/register" returnTo={returnTo}>
-          Create one
-        </AuthLink>
-      </p>
     </AuthLayout>
   );
 }

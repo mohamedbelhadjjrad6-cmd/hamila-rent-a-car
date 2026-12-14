@@ -29,14 +29,8 @@ function SuccessPage() {
 
         <div className="mt-10 flex flex-wrap gap-3">
           <Link
-            to="/compte"
-            className="inline-flex h-12 items-center rounded-full bg-brand px-7 font-body text-[11px] uppercase tracking-[0.14em] text-brand-foreground"
-          >
-            Voir mes réservations
-          </Link>
-          <Link
             to="/catalogue"
-            className="inline-flex h-12 items-center rounded-full border border-border px-7 font-body text-[11px] uppercase tracking-[0.14em] text-foreground transition-colors hover:border-foreground"
+            className="inline-flex h-12 items-center rounded-full bg-brand px-7 font-body text-[11px] uppercase tracking-[0.14em] text-brand-foreground"
           >
             Retour au catalogue
           </Link>
