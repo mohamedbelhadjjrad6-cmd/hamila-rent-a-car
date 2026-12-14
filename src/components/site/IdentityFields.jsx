@@ -4,9 +4,11 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { checkIdPhoto } from "@/lib/id-image-quality";
 
 export default function IdentityFields({ idPrefix, value, onChange }) {
   const [uploading, setUploading] = useState(false);
+  const [verified, setVerified] = useState(false);
   const fileRef = useRef(null);
 
   const isPassport = value.document_type === "passeport";
@@ -25,10 +27,18 @@ export default function IdentityFields({ idPrefix, value, onChange }) {
       return;
     }
     setUploading(true);
+    setVerified(false);
     try {
+      // Vérification automatique de la photo : netteté, taille, luminosité.
+      const check = await checkIdPhoto(file);
+      if (!check.ok) {
+        toast.error(check.reason);
+        return;
+      }
       const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
       onChange({ id_card_uri: file_uri, id_card_name: file.name });
-      toast.success(isPassport ? "Passeport chargé" : "Carte d'identité chargée");
+      setVerified(true);
+      toast.success(isPassport ? "Passeport vérifié et chargé" : "Carte d'identité vérifiée et chargée");
     } catch {
       toast.error("Envoi impossible, réessayez.");
     } finally {
@@ -104,10 +114,14 @@ export default function IdentityFields({ idPrefix, value, onChange }) {
               : "Choisir une photo"}
         </button>
         {value.id_card_uri ? (
-          <p className="text-[11px] text-foreground">Document chargé : {value.id_card_name}</p>
+          <p className="text-[11px] text-foreground">
+            Document chargé : {value.id_card_name}
+            {verified ? <span className="ml-2 text-brand">· photo vérifiée automatiquement</span> : null}
+          </p>
         ) : null}
         <p className="text-[11px] leading-relaxed text-muted-foreground">
-          L'agence contrôle la pièce avant la remise du véhicule : la photo doit être nette et le numéro lisible.
+          La photo est contrôlée automatiquement à l'envoi : elle doit être nette, bien éclairée et cadrée sur la
+          carte. L'agence vérifie ensuite la pièce à la remise du véhicule.
         </p>
       </div>
     </div>

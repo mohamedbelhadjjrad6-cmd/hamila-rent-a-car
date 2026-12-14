@@ -104,6 +104,14 @@ export const createReservationCheckout = createServerFn({ method: "POST" })
       throw new Error("Photo de pièce d'identité invalide. Envoyez-la à nouveau.");
     }
 
+    // Vérification automatique de la pièce, sans IA ni crédits :
+    // la photo doit être un vrai fichier image lisible, et le numéro ne doit pas
+    // déjà appartenir à une autre personne.
+    const { verifyIdPhoto, assertDocumentNotReused } = await import("@/lib/id-check.server");
+    const photoCheck = await verifyIdPhoto(serviceRole, data.id_card_uri);
+    if (!photoCheck.ok) throw new Error(photoCheck.reason);
+    await assertDocumentNotReused(serviceRole, { documentNumber, fullName: data.full_name });
+
     // Anti-abus : limite les demandes répétées depuis un même visiteur.
     const { clientThrottleKey, isThrottled, recordHit } = await import("@/lib/throttle.server");
     const visitorKey = await clientThrottleKey("location");
