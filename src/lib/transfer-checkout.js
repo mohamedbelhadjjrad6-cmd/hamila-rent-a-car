@@ -96,6 +96,27 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
       );
     }
 
+    // Adresse e-mail confirmée par code : vérifiée avant toute dépense de crédits.
+    const { assertEmailVerified } = await import("@/lib/email-code.server");
+    await assertEmailVerified(serviceRole, data.email);
+
+    // Seules les photos envoyées depuis le site sont acceptées (aucune adresse distante).
+    if (/^https?:\/\//i.test(data.id_card_uri) || !data.id_card_uri.trim()) {
+      throw new Error("Photo de pièce d'identité invalide. Envoyez-la à nouveau.");
+    }
+
+    // Anti-abus : la vérification de la pièce et l'e-mail coûtent des crédits.
+    const { clientThrottleKey, isThrottled, recordHit } = await import("@/lib/throttle.server");
+    const visitorKey = await clientThrottleKey("transfert");
+    const blocked =
+      (await isThrottled(serviceRole, visitorKey, 10, 60 * 60 * 1000)) ||
+      (await isThrottled(serviceRole, "transfert-global", 60, 60 * 60 * 1000));
+    if (blocked) {
+      throw new Error("Trop de demandes envoyées récemment. Merci de réessayer dans une heure.");
+    }
+    await recordHit(serviceRole, visitorKey);
+    await recordHit(serviceRole, "transfert-global");
+
     const { verifyIdCard } = await import("@/lib/id-verify.server");
     await verifyIdCard(serviceRole, {
       id_card_uri: data.id_card_uri,
@@ -103,10 +124,7 @@ export const createTransferCheckout = createServerFn({ method: "POST" })
       document_type: data.document_type,
     });
 
-    const { assertEmailVerified } = await import("@/lib/email-code.server");
-    await assertEmailVerified(serviceRole, data.email);
-
-    const transfer = await base44.entities.TransferReservation.create({
+    const transfer = await serviceRole.entities.TransferReservation.create({
       full_name: data.full_name.trim(),
       phone,
       cin: documentNumber,

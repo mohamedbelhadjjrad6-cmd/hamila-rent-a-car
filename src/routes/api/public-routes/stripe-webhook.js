@@ -93,6 +93,10 @@ export const Route = createFileRoute("/api/public-routes/stripe-webhook")({
             return Response.json({ received: true });
           }
 
+          if (transfer.status === "payée") {
+            return Response.json({ received: true });
+          }
+
           const paidTransfer = await base44.entities.TransferReservation.update(transfer.id, {
             status: "payée",
             stripe_session_id: session.id,
@@ -126,6 +130,10 @@ export const Route = createFileRoute("/api/public-routes/stripe-webhook")({
 
         if (!amountMatches || !currencyMatches) {
           console.error("Webhook: montant incohérent", reservationId, session.amount_total, session.currency);
+          return Response.json({ received: true });
+        }
+
+        if (reservation.status === "payée") {
           return Response.json({ received: true });
         }
 

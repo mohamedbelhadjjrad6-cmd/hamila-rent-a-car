@@ -86,6 +86,10 @@ export const verifyEmailCode = createServerFn({ method: "POST" })
       await serviceRole.entities.EmailCode.update(record.id, { attempts: attempts + 1 });
       return { ok: false, remaining: Math.max(0, 7 - attempts) };
     }
-    await serviceRole.entities.EmailCode.update(record.id, { verified: true });
+    // Adresse confirmée : on laisse deux heures au client pour terminer sa réservation.
+    await serviceRole.entities.EmailCode.update(record.id, {
+      verified: true,
+      expires_at: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+    });
     return { ok: true };
   });
