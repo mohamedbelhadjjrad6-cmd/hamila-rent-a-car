@@ -1,4 +1,4 @@
-import { sendAppEmail } from "@/lib/gmail-send.server";
+import { sendAppEmail, bytesToBase64 } from "@/lib/gmail-send.server";
 
 const ADMIN_EMAIL = "hamilarentcar@gmail.com";
 const APP_URL = "https://hamilarentacartunisia.base44.app";
@@ -49,6 +49,32 @@ function transferDetails(record) {
     .join(" · ");
 }
 
+// Photo de la pièce d'identité, jointe uniquement à l'e-mail de l'agence.
+// Le client ne reçoit jamais l'image de sa pièce en pièce jointe.
+async function idCardAttachment(base44, record) {
+  const uri = String(record.id_card_uri || "").trim();
+  if (!uri) return null;
+  try {
+    const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: uri, expires_in: 120 });
+    if (!signed_url) return null;
+    const response = await fetch(signed_url);
+    if (!response.ok) return null;
+    const buffer = await response.arrayBuffer();
+    if (!buffer.byteLength || buffer.byteLength > 8 * 1024 * 1024) return null;
+    const mimeType = String(response.headers.get("content-type") || "image/jpeg").split(";")[0].trim();
+    const ext = mimeType === "image/png" ? "png" : mimeType === "image/webp" ? "webp" : "jpg";
+    const safeNumber = String(record.cin || "client").replace(/[^A-Za-z0-9]/g, "") || "client";
+    return {
+      filename: `piece-identite-${safeNumber}.${ext}`,
+      mimeType,
+      base64: bytesToBase64(new Uint8Array(buffer)),
+    };
+  } catch (error) {
+    console.error("Pièce jointe pièce d'identité", error?.message);
+    return null;
+  }
+}
+
 // Prévient l'agence par e-mail à chaque nouvelle réservation et à chaque paiement confirmé.
 export async function sendBookingNotification(base44, type, record, options = {}) {
   const isTransfer = type === "transfert";
@@ -92,14 +118,19 @@ export async function sendBookingNotification(base44, type, record, options = {}
     lien: isTransfer ? `${APP_URL}/admin/transferts` : `${APP_URL}/admin/reservations`,
   };
 
+  // La photo de la pièce part avec l'e-mail de l'agence (jamais avec celui du client).
+  const attachment = await idCardAttachment(base44, record);
+
   await sendAppEmail(base44, {
     to: ADMIN_EMAIL,
     subject: variables.titre,
+    attachment,
     lines: [
       ["Client", variables.nom],
       ["Téléphone", variables.telephone],
       ["E-mail", variables.email],
       ["Pièce d'identité", variables.piece],
+      ["Photo de la pièce", attachment ? "Ci-jointe" : "Non disponible"],
       ["Véhicule", variables.vehicule],
       ["Immatriculation", variables.immatriculation],
       ["Détails", variables.details],

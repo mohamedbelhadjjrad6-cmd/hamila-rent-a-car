@@ -5,9 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { checkIdPhoto } from "@/lib/id-image-quality";
+import { numberPrintedOnCard } from "@/lib/ocr-id";
 
 export default function IdentityFields({ idPrefix, value, onChange }) {
   const [uploading, setUploading] = useState(false);
+  const [reading, setReading] = useState(false);
   const [verified, setVerified] = useState(false);
   const fileRef = useRef(null);
 
@@ -26,6 +28,11 @@ export default function IdentityFields({ idPrefix, value, onChange }) {
       if (fileRef.current) fileRef.current.value = "";
       return;
     }
+    if (!value.cin || value.cin.length < 4) {
+      toast.error("Saisissez d'abord le numéro de la pièce, puis envoyez la photo.");
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
     setUploading(true);
     setVerified(false);
     try {
@@ -35,14 +42,37 @@ export default function IdentityFields({ idPrefix, value, onChange }) {
         toast.error(check.reason);
         return;
       }
+
+      // Lecture du numéro imprimé sur la carte, puis comparaison avec le numéro saisi.
+      setReading(true);
+      const printed = await numberPrintedOnCard(file, value.cin);
+      setReading(false);
+      if (printed === false) {
+        toast.error(
+          "Le numéro saisi ne correspond pas à celui lu sur la photo. Vérifiez le numéro ou reprenez la photo."
+        );
+        return;
+      }
+
       const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
       onChange({ id_card_uri: file_uri, id_card_name: file.name });
       setVerified(true);
-      toast.success(isPassport ? "Passeport vérifié et chargé" : "Carte d'identité vérifiée et chargée");
+      if (printed === true) {
+        toast.success(
+          isPassport ? "Numéro confirmé sur le passeport — document chargé" : "Numéro confirmé sur la carte — document chargé"
+        );
+      } else {
+        toast.success(
+          isPassport
+            ? "Passeport chargé. Numéro non lu automatiquement, l'agence vérifiera."
+            : "Carte chargée. Numéro non lu automatiquement, l'agence vérifiera."
+        );
+      }
     } catch {
       toast.error("Envoi impossible, réessayez.");
     } finally {
       setUploading(false);
+      setReading(false);
       if (fileRef.current) fileRef.current.value = "";
     }
   };
@@ -107,11 +137,13 @@ export default function IdentityFields({ idPrefix, value, onChange }) {
           disabled={uploading}
           className="inline-flex h-11 items-center justify-center border border-input bg-transparent px-4 text-[11px] uppercase tracking-[0.14em] text-foreground transition-colors hover:bg-accent disabled:opacity-50"
         >
-          {uploading
-            ? "Envoi en cours…"
-            : value.id_card_uri
-              ? "Remplacer la photo"
-              : "Choisir une photo"}
+          {reading
+            ? "Lecture de la carte…"
+            : uploading
+              ? "Envoi en cours…"
+              : value.id_card_uri
+                ? "Remplacer la photo"
+                : "Choisir une photo"}
         </button>
         {value.id_card_uri ? (
           <p className="text-[11px] text-foreground">
@@ -121,7 +153,8 @@ export default function IdentityFields({ idPrefix, value, onChange }) {
         ) : null}
         <p className="text-[11px] leading-relaxed text-muted-foreground">
           La photo est contrôlée automatiquement à l'envoi : elle doit être nette, bien éclairée et cadrée sur la
-          carte. L'agence vérifie ensuite la pièce à la remise du véhicule.
+          carte, et le numéro inscrit dessus est lu puis comparé à celui que vous saisissez. L'agence vérifie ensuite
+          la pièce à la remise du véhicule.
         </p>
       </div>
     </div>

@@ -33,19 +33,54 @@ export function buildHtml(subject, lines) {
 </div></body></html>`;
 }
 
-export async function sendGmail(base44, { to, subject, html }) {
-  const client = base44.asServiceRole ?? base44;
-  const { accessToken } = await client.connectors.getConnection("gmail");
-  const encoder = new TextEncoder();
-  const mime = [
+export function bytesToBase64(bytes) {
+  return toBase64(bytes);
+}
+
+// Les lignes base64 ne doivent pas dépasser 76 caractères (norme MIME).
+function wrapBase64(value) {
+  return String(value || "").replace(/(.{76})/g, "$1\r\n");
+}
+
+function buildMime({ to, subject, html, attachment, encoder }) {
+  const headers = [
     `To: ${to}`,
     `Subject: =?UTF-8?B?${toBase64(encoder.encode(subject))}?=`,
     "MIME-Version: 1.0",
+  ];
+  const htmlBody = wrapBase64(toBase64(encoder.encode(html)));
+
+  if (!attachment?.base64) {
+    return [...headers, 'Content-Type: text/html; charset="UTF-8"', "Content-Transfer-Encoding: base64", "", htmlBody].join(
+      "\r\n"
+    );
+  }
+
+  const boundary = `hamila-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  return [
+    ...headers,
+    `Content-Type: multipart/mixed; boundary="${boundary}"`,
+    "",
+    `--${boundary}`,
     'Content-Type: text/html; charset="UTF-8"',
     "Content-Transfer-Encoding: base64",
     "",
-    toBase64(encoder.encode(html)),
+    htmlBody,
+    `--${boundary}`,
+    `Content-Type: ${attachment.mimeType || "image/jpeg"}; name="${attachment.filename}"`,
+    "Content-Transfer-Encoding: base64",
+    `Content-Disposition: attachment; filename="${attachment.filename}"`,
+    "",
+    wrapBase64(attachment.base64),
+    `--${boundary}--`,
   ].join("\r\n");
+}
+
+export async function sendGmail(base44, { to, subject, html, attachment }) {
+  const client = base44.asServiceRole ?? base44;
+  const { accessToken } = await client.connectors.getConnection("gmail");
+  const encoder = new TextEncoder();
+  const mime = buildMime({ to, subject, html, attachment, encoder });
   const response = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
     method: "POST",
     headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
@@ -60,9 +95,9 @@ export async function sendGmail(base44, { to, subject, html }) {
 
 // Envoi exclusivement via le compte Gmail connecté de l'agence :
 // aucun appel à l'intégration payante SendEmail, donc aucun crédit consommé.
-export async function sendAppEmail(base44, { to, subject, lines }) {
+export async function sendAppEmail(base44, { to, subject, lines, attachment }) {
   try {
-    await sendGmail(base44, { to, subject, html: buildHtml(subject, lines || []) });
+    await sendGmail(base44, { to, subject, html: buildHtml(subject, lines || []), attachment });
     return { ok: true, via: "gmail" };
   } catch (error) {
     console.error("Gmail", error?.message);
