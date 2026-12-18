@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
@@ -39,8 +40,13 @@ function optionsLabel(reservation) {
 function AdminReservations() {
   const reservations = Route.useLoaderData();
   const router = useRouter();
+  const [overrides, setOverrides] = useState({});
 
+  // Statut optimiste : le menu affiche le nouveau statut tout de suite et
+  // revient à l'ancien avec un message si l'enregistrement échoue.
   const setStatus = async (reservation, status) => {
+    const previous = overrides[reservation.id] ?? reservation.status ?? "en attente";
+    setOverrides((current) => ({ ...current, [reservation.id]: status }));
     try {
       await base44.entities.Reservation.update(reservation.id, { status });
       if (reservation.vehicle_id && status === "payée") {
@@ -54,6 +60,7 @@ function AdminReservations() {
         status === "payée" ? "Payée : la voiture passe en « Loué »" : "Statut mis à jour"
       );
     } catch (err) {
+      setOverrides((current) => ({ ...current, [reservation.id]: previous }));
       toast.error(err?.message || "Mise à jour impossible");
     }
   };
@@ -75,7 +82,7 @@ function AdminReservations() {
       ) : (
         <div className="mt-6 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           {reservations.map((reservation) => (
-            <div key={reservation.id} className="flex flex-wrap items-center gap-4 p-4 transition-colors hover:bg-[#FAF8F3]">
+            <div key={reservation.id} className="flex flex-wrap items-center gap-4 p-4 transition-colors hover:bg-muted/50">
               <div className="min-w-0 flex-1">
                 <p className="font-display text-base font-medium text-foreground">
                   {reservation.vehicle_label || "Véhicule"}
@@ -84,7 +91,7 @@ function AdminReservations() {
                   {formatDay(reservation.start_date)} → {formatDay(reservation.end_date)}
                 </p>
                 {optionsLabel(reservation) ? (
-                  <p className="mt-1 text-[11px] font-medium text-foreground">{optionsLabel(reservation)}</p>
+                  <p className="mt-1 text-[14px] font-medium text-foreground md:text-[11px]">{optionsLabel(reservation)}</p>
                 ) : null}
                 {reservation.message ? (
                   <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">{reservation.message}</p>
@@ -116,10 +123,10 @@ function AdminReservations() {
 
               <div className="w-[150px]">
                 <Select
-                  value={reservation.status || "en attente"}
+                  value={overrides[reservation.id] ?? reservation.status ?? "en attente"}
                   onValueChange={(value) => setStatus(reservation, value)}
                 >
-                  <SelectTrigger className="h-9">
+                  <SelectTrigger className="h-11">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

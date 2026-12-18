@@ -28,7 +28,7 @@ export default function CatalogueFilter({
     { value: "over", label: "Plus de 100 DT" },
   ];
   const chipClass = (active) =>
-    `h-9 rounded-md border px-4 font-body text-[12px] transition-colors ${
+    `inline-flex min-h-11 items-center rounded-md border px-4 font-body text-[14px] transition-colors md:min-h-9 md:text-[12px] ${
       active
         ? "border-foreground bg-foreground text-background"
         : "border-border bg-transparent text-foreground hover:border-foreground"
@@ -112,7 +112,7 @@ export default function CatalogueFilter({
           onBudgetChange("");
           onSortChange(SORT_NEW);
         }}
-        className="label-mono h-9 border border-border px-4 text-[10px] text-foreground transition-colors hover:border-foreground"
+        className="label-mono inline-flex min-h-11 items-center border border-border px-4 text-[14px] text-foreground transition-colors hover:border-foreground md:min-h-9 md:text-[10px]"
       >
         Réinitialiser
       </button>

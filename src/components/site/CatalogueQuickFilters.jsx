@@ -11,7 +11,7 @@ export function matchesQuick(vehicle, quick) {
 
 export default function CatalogueQuickFilters({ quick, onChange }) {
   const chipClass = (active) =>
-    `rounded-full border px-4 py-2 font-body text-[12px] transition-colors ${
+    `inline-flex min-h-11 items-center rounded-full border px-4 font-body text-[14px] transition-colors md:min-h-9 md:text-[12px] ${
       active
         ? "border-foreground bg-foreground text-background"
         : "border-border bg-transparent text-foreground hover:border-foreground"

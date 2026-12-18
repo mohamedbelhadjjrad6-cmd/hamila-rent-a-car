@@ -1,12 +1,26 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { getSiteSettings } from "@/lib/server-fns";
+import { deleteMyAccount } from "@/lib/account";
+import { useAuth } from "@/lib/AuthContext";
 import { DEFAULT_CONTACT } from "@/lib/contact";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/_authed/admin/reglages")({
   loader: () => getSiteSettings(),
@@ -25,8 +39,24 @@ function SettingsPage() {
     map_url: settings?.map_url ?? DEFAULT_CONTACT.map,
   });
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const { logout } = useAuth();
+  const removeAccount = useServerFn(deleteMyAccount);
 
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+
+  const deleteAccount = async () => {
+    setDeleting(true);
+    try {
+      await removeAccount();
+      toast.success("Votre compte a été supprimé.");
+      logout();
+    } catch (err) {
+      toast.error(err?.message || "Suppression impossible");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const save = async (event) => {
     event.preventDefault();
@@ -112,6 +142,46 @@ function SettingsPage() {
           {saving ? "Enregistrement…" : "Enregistrer"}
         </Button>
       </form>
+
+      <section className="mt-12 border border-destructive/30 bg-destructive/5 p-5 md:p-7">
+        <p className="label-mono text-[10px] text-destructive">Zone sensible</p>
+        <h2 className="mt-3 font-display text-2xl font-semibold tracking-[-0.03em] text-foreground">
+          Supprimer mon compte
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          La suppression est définitive : votre compte est effacé, vous êtes déconnecté immédiatement et vous perdez
+          l'accès à cet espace d'administration. Les réservations et le catalogue du site ne sont pas supprimés.
+        </p>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={deleting}
+              className="mt-5 h-11 rounded-[10px] border-destructive/40 px-6 text-[14px] font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive"
+            >
+              {deleting ? "Suppression…" : "Supprimer mon compte"}
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Supprimer définitivement votre compte ?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Cette action est irréversible. Vous serez déconnecté et ne pourrez plus vous reconnecter avec ce compte.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Annuler</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={deleteAccount}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                Supprimer définitivement
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </section>
     </div>
   );
 }

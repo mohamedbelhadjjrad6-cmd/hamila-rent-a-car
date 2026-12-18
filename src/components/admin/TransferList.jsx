@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
@@ -22,13 +23,18 @@ function formatDay(value) {
 
 export default function TransferList({ transfers }) {
   const router = useRouter();
+  const [overrides, setOverrides] = useState({});
 
+  // Statut optimiste : affiché tout de suite, annulé avec un message en cas d'échec.
   const setStatus = async (transfer, status) => {
+    const previous = overrides[transfer.id] ?? transfer.status ?? "en attente";
+    setOverrides((current) => ({ ...current, [transfer.id]: status }));
     try {
       await base44.entities.TransferReservation.update(transfer.id, { status });
       await router.invalidate();
       toast.success("Statut mis à jour");
     } catch (err) {
+      setOverrides((current) => ({ ...current, [transfer.id]: previous }));
       toast.error(err?.message || "Mise à jour impossible");
     }
   };
@@ -95,10 +101,10 @@ export default function TransferList({ transfers }) {
 
               <div className="w-[150px]">
                 <Select
-                  value={transfer.status || "en attente"}
+                  value={overrides[transfer.id] ?? transfer.status ?? "en attente"}
                   onValueChange={(value) => setStatus(transfer, value)}
                 >
-                  <SelectTrigger className="h-9">
+                  <SelectTrigger className="h-11">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
