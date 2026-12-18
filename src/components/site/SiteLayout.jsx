@@ -30,7 +30,10 @@ export default function SiteLayout({ settings, children }) {
       >
         <SiteHeader />
         <main className="flex-1">
-          <div key={native ? pathname : undefined} className={native ? "native-route-enter" : undefined}>
+          <div
+            key={native ? pathname : undefined}
+            className={native ? "native-route-enter overflow-x-clip" : undefined}
+          >
             {children ?? <Outlet />}
           </div>
         </main>
