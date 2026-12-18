@@ -87,6 +87,24 @@
     @apply bg-background text-foreground font-body;
   }
 
+  /* Pas de rebond élastique de la page. */
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+
+  /* Les commandes ne se sélectionnent pas au toucher.
+     Le texte des articles, descriptions et avis reste sélectionnable. */
+  button,
+  [role="button"],
+  [role="tab"],
+  nav a,
+  .touch-select-none {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
   ::selection {
     background: hsl(var(--brand));
     color: hsl(var(--brand-foreground));
@@ -114,6 +132,19 @@
     -webkit-text-stroke: 1px hsl(var(--foreground));
   }
 
+  .overscroll-y-none {
+    overscroll-behavior-y: none;
+  }
+
+  /* Hauteur de la barre d'onglets native + 8px : le dernier élément passe au-dessus. */
+  .native-tabbar-space {
+    padding-bottom: calc(66px + max(10px, calc(env(safe-area-inset-bottom, 0px) - 8px)));
+  }
+
+  .native-route-enter {
+    animation: native-route-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   .reveal {
     animation: reveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
@@ -128,6 +159,17 @@
 
   .reveal-delay-3 {
     animation-delay: 0.4s;
+  }
+}
+
+@keyframes native-route-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -146,7 +188,16 @@
   .reveal,
   .reveal-delay-1,
   .reveal-delay-2,
-  .reveal-delay-3 {
+  .reveal-delay-3,
+  .native-route-enter {
     animation: none;
+  }
+}
+
+/* Lisibilité mobile : les libellés 10–12px passent à 14px. Le desktop ne change pas. */
+@media (max-width: 767px) {
+  .label-mono {
+    font-size: 14px;
+    letter-spacing: 0.14em;
   }
 }

@@ -15,6 +15,8 @@ import SpecGrid from "@/components/site/SpecGrid";
 import VehicleContact from "@/components/site/VehicleContact";
 import BookingForm from "@/components/site/BookingForm";
 import { formatDT, vehicleTitle } from "@/lib/vehicle-format";
+import { useIsNativeApp } from "@/lib/nativeApp";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_site/vehicule/$vehicleId")({
   validateSearch: (search) => ({
@@ -72,6 +74,7 @@ function swatch(color) {
 function VehiclePage() {
   const { vehicle, bookings: initialBookings, variants = [] } = Route.useLoaderData();
   const { start, end } = Route.useSearch();
+  const native = useIsNativeApp();
   const [bookings, setBookings] = useState(initialBookings);
   const [refreshing, setRefreshing] = useState(false);
   const [selection, setSelection] = useState({ start: start || "", end: end || "" });
@@ -94,7 +97,12 @@ function VehiclePage() {
   const price = formatDT(vehicle.price_per_day);
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-5 py-10 pb-28 md:px-10 md:py-14 md:pb-14">
+    <div
+      className={cn(
+        "mx-auto w-full max-w-[1440px] px-5 py-10 md:px-10 md:py-14 md:pb-14",
+        native ? "pb-[calc(9rem_+_66px)]" : "pb-28"
+      )}
+    >
       <Link to="/catalogue" className="label-mono text-[10px] transition-colors hover:text-foreground">
         ← Retour au catalogue
       </Link>
@@ -221,7 +229,14 @@ function VehiclePage() {
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-5 py-3 backdrop-blur md:hidden">
+      <div
+        className="fixed inset-x-0 z-40 border-t border-border bg-background/95 px-5 py-3 backdrop-blur md:hidden"
+        style={{
+          // Dans l'app installée, la barre reste au-dessus des onglets flottants.
+          bottom: native ? "calc(66px + max(10px, calc(env(safe-area-inset-bottom, 0px) - 8px)))" : 0,
+          paddingBottom: native ? "12px" : "calc(12px + env(safe-area-inset-bottom, 0px))",
+        }}
+      >
         <div className="flex items-center justify-between gap-4">
           <span className="font-display text-lg font-medium text-foreground">{price || "—"}</span>
           <VehicleContact vehicle={vehicle} compact />

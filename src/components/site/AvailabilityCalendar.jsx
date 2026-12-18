@@ -134,7 +134,7 @@ export default function AvailabilityCalendar({ bookings = [], start = "", end = 
           type="button"
           onClick={() => shift(-1)}
           aria-label="Mois précédent"
-          className="flex h-8 w-8 items-center justify-center border border-border text-foreground transition-colors hover:bg-secondary"
+          className="flex h-11 w-11 items-center justify-center border border-border text-foreground transition-colors hover:bg-secondary"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -145,7 +145,7 @@ export default function AvailabilityCalendar({ bookings = [], start = "", end = 
           type="button"
           onClick={() => shift(1)}
           aria-label="Mois suivant"
-          className="flex h-8 w-8 items-center justify-center border border-border text-foreground transition-colors hover:bg-secondary"
+          className="flex h-11 w-11 items-center justify-center border border-border text-foreground transition-colors hover:bg-secondary"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
@@ -153,7 +153,7 @@ export default function AvailabilityCalendar({ bookings = [], start = "", end = 
 
       <div className="mt-4 grid grid-cols-7 gap-1 text-center">
         {WEEKDAYS.map((label, index) => (
-          <span key={`${label}-${index}`} className="label-mono pb-1 text-[9px]">
+          <span key={`${label}-${index}`} className="pb-1 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
             {label}
           </span>
         ))}
@@ -170,7 +170,7 @@ export default function AvailabilityCalendar({ bookings = [], start = "", end = 
               type="button"
               onClick={() => pick(key)}
               aria-label={`${day} ${MONTHS[month.index]} ${month.year}${isBooked ? " — louée" : ""}`}
-              className={`flex h-8 items-center justify-center rounded-[4px] text-[12px] transition-colors ${
+              className={`flex h-11 items-center justify-center rounded-[6px] text-[14px] transition-colors ${
                 isBooked
                   ? "cursor-not-allowed bg-brand font-semibold text-brand-foreground"
                   : isEdge
@@ -189,19 +189,19 @@ export default function AvailabilityCalendar({ bookings = [], start = "", end = 
       </div>
 
       <div className="mt-4 flex items-center gap-4">
-        <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+        <span className="flex items-center gap-1.5 text-[14px] text-muted-foreground md:text-[11px]">
           <span className="h-2.5 w-2.5 rounded-[2px] bg-secondary" /> Libre
         </span>
-        <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+        <span className="flex items-center gap-1.5 text-[14px] text-muted-foreground md:text-[11px]">
           <span className="h-2.5 w-2.5 rounded-[2px] bg-brand" /> Louée
         </span>
-        <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+        <span className="flex items-center gap-1.5 text-[14px] text-muted-foreground md:text-[11px]">
           <span className="h-2.5 w-2.5 rounded-[2px] bg-foreground" /> Choisi
         </span>
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[12px] text-foreground">{hint || summary}</p>
+        <p className="text-[14px] text-foreground md:text-[12px]">{hint || summary}</p>
         {onSelect && start ? (
           <button
             type="button"
@@ -209,7 +209,7 @@ export default function AvailabilityCalendar({ bookings = [], start = "", end = 
               setHint("");
               onSelect({ start: "", end: "" });
             }}
-            className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground underline underline-offset-4"
+            className="inline-flex min-h-11 items-center font-mono text-[14px] uppercase tracking-[0.14em] text-muted-foreground underline underline-offset-4 md:min-h-0 md:text-[10px]"
           >
             Effacer
           </button>
@@ -226,7 +226,7 @@ export default function AvailabilityCalendar({ bookings = [], start = "", end = 
           )}
           target="_blank"
           rel="noreferrer"
-          className="mt-3 inline-flex h-9 items-center rounded-full bg-brand px-4 font-body text-[10px] uppercase tracking-[0.14em] text-brand-foreground"
+          className="mt-3 inline-flex min-h-11 items-center rounded-full bg-brand px-4 font-body text-[14px] uppercase tracking-[0.14em] text-brand-foreground md:min-h-9 md:text-[10px]"
         >
           Réduction : contacter l'agence sur WhatsApp
         </a>
@@ -235,7 +235,7 @@ export default function AvailabilityCalendar({ bookings = [], start = "", end = 
       <div className="mt-5 border-t border-border pt-4">
         <p className="label-mono text-[10px]">Prochaines périodes louées</p>
         {upcoming.length ? (
-          <ul className="mt-2 space-y-1 text-[12px] text-foreground">
+          <ul className="mt-2 space-y-1 text-[14px] text-foreground md:text-[12px]">
             {upcoming.map((period, index) => (
               <li key={`${period.start}-${index}`}>
                 du {formatDay(period.start)} au {formatDay(period.end || period.start)}
@@ -243,7 +243,7 @@ export default function AvailabilityCalendar({ bookings = [], start = "", end = 
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-[12px] text-muted-foreground">
+          <p className="mt-2 text-[14px] text-muted-foreground md:text-[12px]">
             Aucune réservation à venir : la voiture est libre.
           </p>
         )}

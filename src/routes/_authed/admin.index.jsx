@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
+import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { listVehicles } from "@/lib/server-fns";
 import { formatDT, vehicleTitle } from "@/lib/vehicle-format";
@@ -27,13 +28,29 @@ export const Route = createFileRoute("/_authed/admin/")({
 function AdminCatalogue() {
   const vehicles = Route.useLoaderData();
   const router = useRouter();
-  const [busyId, setBusyId] = useState(null);
+  const [pending, setPending] = useState({});
 
+  const clearPending = (id) =>
+    setPending((current) => {
+      const copy = { ...current };
+      delete copy[id];
+      return copy;
+    });
+
+  // Disponibilité optimiste : l'interrupteur bascule tout de suite, puis revient
+  // en arrière avec un message si l'enregistrement échoue.
   const toggleAvailability = async (vehicle) => {
-    setBusyId(vehicle.id);
-    await base44.entities.Vehicle.update(vehicle.id, { available: !vehicle.available });
-    await router.invalidate();
-    setBusyId(null);
+    const next = !(pending[vehicle.id] ?? vehicle.available);
+    setPending((current) => ({ ...current, [vehicle.id]: next }));
+    try {
+      await base44.entities.Vehicle.update(vehicle.id, { available: next });
+      await router.invalidate();
+      clearPending(vehicle.id);
+      toast.success(next ? "Véhicule disponible" : "Véhicule marqué comme loué");
+    } catch (err) {
+      clearPending(vehicle.id);
+      toast.error(err?.message || "Mise à jour impossible");
+    }
   };
 
   const remove = async (vehicle) => {
@@ -68,7 +85,7 @@ function AdminCatalogue() {
         </div>
       ) : (
         <div className="mt-6 overflow-hidden rounded-xl border border-border bg-card">
-          <div className="hidden grid-cols-[1fr_140px_170px_150px] gap-4 border-b border-border bg-[#F8F6F1] px-4 py-3 text-[12px] font-semibold text-muted-foreground md:grid">
+          <div className="hidden grid-cols-[1fr_140px_170px_150px] gap-4 border-b border-border bg-muted px-4 py-3 text-[12px] font-semibold text-muted-foreground md:grid">
             <span>Véhicule</span>
             <span>Tarif / jour</span>
             <span>Disponibilité</span>
@@ -78,7 +95,7 @@ function AdminCatalogue() {
             {vehicles.map((vehicle) => (
               <div
                 key={vehicle.id}
-                className="flex flex-wrap items-center gap-4 px-4 py-3 transition-colors hover:bg-[#FAF8F3] md:grid md:grid-cols-[1fr_140px_170px_150px] md:flex-nowrap"
+                className="flex flex-wrap items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/50 md:grid md:grid-cols-[1fr_140px_170px_150px] md:flex-nowrap"
               >
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <div className="h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
@@ -103,16 +120,17 @@ function AdminCatalogue() {
 
                 <div className="flex items-center gap-2">
                   <Switch
-                    checked={Boolean(vehicle.available)}
-                    disabled={busyId === vehicle.id}
+                    checked={pending[vehicle.id] ?? Boolean(vehicle.available)}
                     onCheckedChange={() => toggleAvailability(vehicle)}
                   />
                   <span
-                    className={`inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-semibold ${
-                      vehicle.available ? "bg-[#DCEEE4] text-[#2F7D5B]" : "bg-[#ECEAE4] text-[#5E6773]"
+                    className={`inline-flex items-center rounded-full px-2.5 py-1 text-[14px] font-semibold md:text-[12px] ${
+                      (pending[vehicle.id] ?? Boolean(vehicle.available))
+                        ? "bg-secondary text-foreground"
+                        : "bg-muted text-muted-foreground"
                     }`}
                   >
-                    {vehicle.available ? "Disponible" : "Loué"}
+                    {(pending[vehicle.id] ?? Boolean(vehicle.available)) ? "Disponible" : "Loué"}
                   </span>
                 </div>
 
@@ -120,7 +138,7 @@ function AdminCatalogue() {
                   <Link
                     to="/admin/vehicules/$vehicleId"
                     params={{ vehicleId: vehicle.id }}
-                    className="rounded-md px-3 py-2 text-[13px] font-semibold text-primary transition-colors hover:bg-muted"
+                    className="inline-flex min-h-11 items-center rounded-md px-3 text-[14px] font-semibold text-primary transition-colors hover:bg-muted md:text-[13px]"
                   >
                     Modifier
                   </Link>
@@ -129,7 +147,7 @@ function AdminCatalogue() {
                     <AlertDialogTrigger asChild>
                       <button
                         type="button"
-                        className="rounded-md px-3 py-2 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-destructive"
+                        className="inline-flex min-h-11 items-center rounded-md px-3 text-[14px] font-semibold text-muted-foreground transition-colors hover:text-destructive md:text-[13px]"
                       >
                         Supprimer
                       </button>

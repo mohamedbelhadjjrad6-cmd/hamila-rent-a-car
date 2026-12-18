@@ -38,7 +38,7 @@ function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F3F1EC] lg:flex">
+    <div className="min-h-screen bg-background lg:flex">
       <aside className="bg-primary text-primary-foreground lg:sticky lg:top-0 lg:h-screen lg:w-[248px] lg:shrink-0">
         <div className="flex items-center justify-between gap-4 px-5 py-4 lg:flex-col lg:items-stretch lg:px-5 lg:py-6">
           <div className="flex items-baseline gap-2">
@@ -53,7 +53,7 @@ function AdminLayout() {
               <Link
                 key={item.to}
                 to={item.to}
-                className="rounded-md px-3 py-2 text-[14px] font-medium text-primary-foreground/70 transition-colors hover:bg-white/6 hover:text-primary-foreground lg:border-l-[3px] lg:border-transparent lg:rounded-none lg:px-4 lg:py-2.5"
+                className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-[14px] font-medium text-primary-foreground/70 transition-colors hover:bg-white/6 hover:text-primary-foreground lg:min-h-0 lg:border-l-[3px] lg:border-transparent lg:rounded-none lg:px-4 lg:py-2.5"
                 activeProps={{ className: "bg-white/10 text-primary-foreground lg:border-brand" }}
                 activeOptions={{ exact: item.to === "/admin" }}
               >
@@ -65,14 +65,14 @@ function AdminLayout() {
           <div className="flex items-center gap-3 lg:mt-auto lg:flex-col lg:items-stretch lg:gap-1 lg:border-t lg:border-white/12 lg:pt-4">
             <Link
               to="/"
-              className="rounded-md px-3 py-2 text-[14px] text-primary-foreground/70 transition-colors hover:text-primary-foreground lg:px-4"
+              className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-[14px] text-primary-foreground/70 transition-colors hover:text-primary-foreground lg:min-h-0 lg:px-4"
             >
               Voir le site
             </Link>
             <button
               type="button"
               onClick={() => logout()}
-              className="rounded-md px-3 py-2 text-left text-[14px] text-primary-foreground/70 transition-colors hover:text-primary-foreground lg:px-4"
+              className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-left text-[14px] text-primary-foreground/70 transition-colors hover:text-primary-foreground lg:min-h-0 lg:px-4"
             >
               Déconnexion
             </button>

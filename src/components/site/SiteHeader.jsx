@@ -22,7 +22,10 @@ export default function SiteHeader() {
   useEffect(() => setMounted(true), []);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-xl">
+    <header
+      className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-xl"
+      style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
+    >
       <div className="mx-auto flex h-[72px] w-full max-w-[1440px] items-center justify-between px-5 md:px-10">
         <Link to="/" className="flex items-baseline gap-3" onClick={() => setOpen(false)}>
           <span className="font-display text-lg font-semibold tracking-[-0.02em] text-foreground">HAMILA</span>
